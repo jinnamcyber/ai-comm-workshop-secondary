@@ -178,7 +178,18 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
 #lesson-voice [hidden]{display:none!important}
 @media(max-width:520px){#lesson-voice{padding:.3rem;gap:.25rem}#lesson-voice button,#lesson-voice summary{min-height:44px;font-size:14px;padding:.25rem .48rem}}
 @media print{#lesson-voice{display:none!important}}
-</style><!-- lesson-voice-css-end --></head>
+</style><!-- lesson-voice-css-end --><style id="classroom-board-layout">
+/* Scale the learning materials with both projector dimensions. Navigation retains its touch size. */
+@media screen and (min-width: 1000px) and (min-height: 620px) {
+  #panelWarmup { --lesson-width: 1680px; --lesson-height: 945px; }
+  #panelCircuit { --lesson-width: 1800px; --lesson-height: 1012px; }
+  #panelSummary { --lesson-width: 1200px; --lesson-height: 675px; }
+  #panelWarmup, #panelCircuit, #panelSummary {
+    zoom: max(1, min(tan(atan2(100vw, var(--lesson-width))), tan(atan2(100vh, var(--lesson-height)))));
+  }
+}
+</style>
+</head>
 <body>
 <header class="topbar">
   <div class="brand">

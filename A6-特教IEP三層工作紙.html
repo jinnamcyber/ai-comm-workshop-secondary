@@ -350,7 +350,20 @@ footer.foot{padding:10px 22px 14px;text-align:right;font-size:.72rem;color:var(-
 #lesson-voice [hidden]{display:none!important}
 @media(max-width:520px){#lesson-voice{padding:.3rem;gap:.25rem}#lesson-voice button,#lesson-voice summary{min-height:44px;font-size:14px;padding:.25rem .48rem}}
 @media print{#lesson-voice{display:none!important}}
-</style><!-- lesson-voice-css-end --></head>
+</style><!-- lesson-voice-css-end --><style id="classroom-board-layout">
+/* Scale the learning materials with both projector dimensions. Navigation retains its touch size. */
+@media screen and (min-width: 1000px) and (min-height: 620px) {
+  #stage1 { --lesson-width: 1760px; --lesson-height: 990px; }
+  #panelA { --lesson-width: 1480px; --lesson-height: 832px; }
+  #panelB { --lesson-width: 1680px; --lesson-height: 945px; }
+  #stage4 { --lesson-width: 1160px; --lesson-height: 652px; }
+  #panelC { --lesson-width: 1600px; --lesson-height: 900px; }
+  #stage1, #panelA, #panelB, #stage4, #panelC {
+    zoom: max(1, min(tan(atan2(100vw, var(--lesson-width))), tan(atan2(100vh, var(--lesson-height)))));
+  }
+}
+</style>
+</head>
 <body>
 <header class="topbar">
   <div class="brand">

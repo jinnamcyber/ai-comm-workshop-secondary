@@ -414,7 +414,77 @@ footer.foot{padding:10px 22px 14px;text-align:right;font-size:.72rem;color:var(-
 #lesson-voice [hidden]{display:none!important}
 @media(max-width:520px){#lesson-voice{padding:.3rem;gap:.25rem}#lesson-voice button,#lesson-voice summary{min-height:44px;font-size:14px;padding:.25rem .48rem}}
 @media print{#lesson-voice{display:none!important}}
-</style><!-- lesson-voice-css-end --></head>
+</style><!-- lesson-voice-css-end --><style id="classroom-board-layout">
+/* Keep the writing prompts beside the shorter of the two working columns. */
+@media screen and (min-width: 901px) {
+  #stage2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto 1fr; gap: 14px; align-items: start; }
+  #stage2 .builder-grid { display: contents; }
+  #stage2 .builder-grid > :first-child { grid-area: 1 / 1 / 3 / 2; }
+  #stage2 .builder-grid > :last-child { grid-area: 1 / 2; }
+  #stage2 .scaffold-panel { grid-area: 2 / 2; align-self: start; }
+  #stage2:has(.used ~ .used ~ .used) .builder-grid > :first-child { grid-area: 1 / 1; }
+  #stage2:has(.used ~ .used ~ .used) .builder-grid > :last-child { grid-area: 1 / 2 / 3 / 3; }
+  #stage2:has(.used ~ .used ~ .used) .scaffold-panel { grid-area: 2 / 1; }
+  .scaffold-grid { display: flex; flex-direction: column; gap: 4px; }
+  .scaffold-item { display: grid; grid-template-columns: 5.7em minmax(0, 1fr); align-items: baseline; padding: 5px 10px; }
+  .scaffold-item .s-body { line-height: 1.35; }
+  .scaffold-panel .card-head, .scaffold-tabs { gap: 6px; }
+  .scaffold-tab { flex: 1; padding-inline: 6px; }
+  .block-pool, .slots-list { gap: 7px; }
+  .block-item { padding: 8px 10px; }
+  .block-body { min-width: 0; }
+  .block-tag { line-height: 1.28; }
+  .block-item .block-body { display: block; }
+  .block-item .block-tag { display: inline; margin-inline-end: .35em; box-decoration-break: clone; }
+  .block-item .block-text { display: inline; }
+  .slot-num { flex-direction: row; gap: 2px; width: 2.65rem; min-height: 44px; }
+  .slot-box { min-height: 48px; padding: 6px 10px; }
+  .slot-box:not(.filled) { font-size: .8rem; }
+  .block-item.used { min-height: 44px; align-items: center; }
+  .block-item.used .block-text, .block-item.used .tts-btn { display: none; }
+  .slot-box.filled { align-items: start; }
+  .slot-box.filled .slot-remove { padding-inline: 6px; }
+
+  #stage3 .sentence-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #stage3 .sent-btn { align-items: baseline; padding: .6rem .7rem; line-height: 1.55; font-size: 1.05rem; }
+  #stage3 .sent-badge { width: 1.35em; height: 1.35em; }
+  #stage4 .card { display: flex; flex-direction: column; gap: .32rem; }
+  #stage4 .card-head, #stage4 .formula-card, #stage4 .check-btn { margin: 0; }
+  #stage4 .formula-card { font-size: .97rem; }
+  #wrapChecklist { flex: 1; display: grid; gap: .32rem; }
+  #stage4 .check-btn { font-size: .97rem; line-height: 1.48; }
+
+  /* The short activities can use the remaining board height until feedback opens. */
+  #stage3:not(:has(.feedback.show)) .sent-btn { min-height: clamp(90px, 13vh, 240px); }
+}
+@media screen and (max-width: 900px) {
+  .scaffold-panel { margin-top: 14px; }
+}
+@media screen and (min-width: 1100px) and (max-height: 1100px) {
+  #stage2 { gap: 10px; }
+  #stage2 .card { padding: 10px 12px; }
+  #stage2 .card-head, #stage2 .scaffold-tabs { margin-bottom: 6px; }
+  #stage2 .card-title { font-size: .93rem; }
+  #stage2 .block-text { font-size: .80rem; line-height: 1.36; }
+  #stage2 .block-item { line-height: 1.32; padding-block: 6px; }
+  #stage2 .slot-row, #stage2 .action-bar { gap: 6px; }
+  #stage2 .slot-box, #stage2 .slot-num { min-height: 44px; }
+  #stage2 .action-bar { margin-top: 7px; }
+  #stage2 .action-bar button, #stage2 .scaffold-tab { min-height: 44px; padding-block: 5px; }
+  #stage2 .scaffold-item { padding-block: 3px; }
+}
+/* Scale the learning materials with both projector dimensions. Navigation retains its touch size. */
+@media screen and (min-width: 1000px) and (min-height: 620px) {
+  #stage1 { --lesson-width: 1440px; --lesson-height: 810px; }
+  #stage2 { --lesson-width: 2280px; --lesson-height: 1282px; }
+  #stage3 { --lesson-width: 1640px; --lesson-height: 922px; }
+  #stage4 { --lesson-width: 1680px; --lesson-height: 945px; }
+  #stage1, #stage2, #stage3, #stage4 {
+    zoom: max(1, min(tan(atan2(100vw, var(--lesson-width))), tan(atan2(100vh, var(--lesson-height)))));
+  }
+}
+</style>
+</head>
 <body>
 <header class="topbar">
   <div class="brand">
@@ -586,7 +656,7 @@ g.observe-changing{animation:observe-appear .32s ease-out both}
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">🧱 議論文重組：結構積木池</h2>
-          <span class="sub-note">點選積木放入右方段落次序</span>
+          <span class="sub-note">點選積木，依次排成文章</span>
         </div>
         <div id="blockPool" class="block-pool"></div>
       </div>
@@ -607,7 +677,7 @@ g.observe-changing{animation:observe-appear .32s ease-out both}
       </div>
     </div>
 
-    <div class="card" style="margin-top:14px;">
+    <div class="card scaffold-panel">
       <div class="card-head">
         <h2 class="card-title">🪜 寫作鷹架（三層難度切換）</h2>
         <button type="button" class="tts-btn" id="btnReadScaffold">🔊 朗讀本層提示</button>
@@ -926,7 +996,7 @@ g.observe-changing{animation:observe-appear .32s ease-out both}
           renderBuilder();
         });
       } else {
-        box.textContent = "請從左方點選一塊積木放入第 " + (idx + 1) + " 段";
+        box.textContent = "選一塊積木放入第 " + (idx + 1) + " 段";
       }
 
       row.appendChild(num);
