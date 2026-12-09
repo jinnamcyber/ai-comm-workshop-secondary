@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-Hant-MO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化學方程式配平｜微粒天平</title>
+<style>
+:root{color-scheme:light;--ink:#182e3c;--muted:#4c6270;--teal:#126452;--line:#c8d7d3;--paper:#fffefb;--blue:#235884;--gold:#92500e}
+*{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:var(--ink);font:clamp(16px,1.18vw,23px)/1.45 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header,main{width:100%;max-width:1800px;margin:auto;padding-inline:clamp(12px,2.5vw,48px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:12px;border-bottom:1px solid #b6c9c0}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(27px,2.45vw,50px);letter-spacing:.035em;line-height:1.2}
+h2{font-size:clamp(19px,1.42vw,29px)}h3{font-size:1em}
+button,select,summary{font:inherit;color:inherit;cursor:pointer}button,select{min-height:44px;padding:6px 12px;border:1px solid #a4b8b0;border-radius:8px;background:#fffefa}button:disabled{opacity:.38;cursor:default}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #aa6019;outline-offset:3px}
+[hidden]{display:none!important}
+.row,.actions,.modes,.section-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.modes{background:#e1ebe4;padding:4px;border-radius:10px;gap:4px}.modes button{font-weight:750;border:0;background:transparent;padding-inline:17px}.modes button[aria-pressed=true]{color:white;background:var(--teal)}.chooser select{max-width:100%}
+.layout{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(285px,.92fr);gap:14px;align-items:start}.desk,.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;min-width:0}
+.desk{overflow:hidden}.desk-head{padding:12px 16px 0}.desk-head p{color:var(--muted);margin-top:2px}.equation{display:flex;align-items:center;justify-content:center;gap:clamp(6px,.9vw,20px);flex-wrap:wrap;padding:14px 10px 12px}.side{display:flex;align-items:center;justify-content:center;gap:clamp(3px,.55vw,13px);flex-wrap:wrap;max-width:100%}
+.term{display:grid;justify-items:center;gap:4px}.formula{background:transparent;min-height:48px;border:1px solid transparent;padding:3px 8px;font:600 clamp(24px,2.55vw,53px)/1.12 Georgia,"Times New Roman",serif;white-space:nowrap}.formula[aria-pressed=true]{background:#f9ecd3;border-color:#c89147}.formula sub,.chem sub{font-size:.60em;line-height:0}.coef,.number{color:var(--blue)}.sign{font:600 clamp(22px,2vw,37px)/1 Georgia,serif;color:#65756d}
+.stepper{display:flex;align-items:center;gap:4px}.stepper button{width:44px;padding:0;color:var(--blue);background:#eef4f8;border-color:#bdd1dc;font-size:22px}.stepper output{min-width:1.2em;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
+.choices{display:flex;flex-wrap:wrap;gap:5px;padding:0 16px 11px;justify-content:center}.choices button{min-height:44px;display:flex;align-items:center;gap:8px}.choices button[aria-pressed=true]{background:#e0eee7;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.choices b{color:var(--muted);font-size:.83em}.chem{font:600 1.1em/1.25 Georgia,"Times New Roman",serif;white-space:nowrap}
+.scale{margin:0 12px;background:#eef4eb;border:1px solid #cad9c9;border-radius:10px;padding:10px 12px 2px}.scale figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}.scale figcaption strong{font-size:1.05em}.small{font-size:.84em;color:var(--muted)}
+.trays{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6%;padding:7px 0 0}
+.tray{display:flex;flex-direction:column;gap:4px;justify-content:flex-end;min-width:0}.tray-name{font-weight:700;color:#3f5e50;text-align:center;line-height:1.3}
+.sample{display:flex;align-items:center;gap:5px;min-width:0;min-height:32px}.sample-label{font:600 clamp(15px,1.2vw,24px)/1.35 Georgia,serif;min-width:2.6em;text-align:right}.sample-label sub{font-size:.67em}.copies{display:flex;align-items:center;gap:2px;min-width:0;flex:1;flex-wrap:wrap}.copies svg{width:clamp(31px,4.6vw,77px);height:clamp(26px,2.8vw,52px);max-width:100%}.times{font-weight:750;color:var(--blue)}
+#balance{display:block;width:100%;height:clamp(35px,4vw,75px)}.beam{stroke:#376452;stroke-width:6;stroke-linecap:round}.plate{fill:#4a7867}
+.board-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px 0}.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:750}.feedback{margin:10px 12px 12px;border-inline-start:4px solid #a7bab0;background:#f3f5ee;padding:8px 12px;line-height:1.45}.feedback.good{background:#e4f1e9;border-color:var(--teal)}.feedback.try{background:#fff1db;border-color:#bd782e}
+.sidebar{display:grid;gap:10px;min-width:0}.panel{padding:12px 15px}.section-head{justify-content:space-between}.toggle{font-size:.87em}
+.totals{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums}.totals th,.totals td{padding:2px 3px;border-bottom:1px solid #d9e2dd}.totals thead th{font-size:.80em;color:var(--muted)}.totals tbody th{text-align:left}
+.element{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;min-height:44px;border:1px solid transparent;background:transparent;font-weight:750}.element[aria-pressed=true]{border-color:#96b3a7;background:#ecf2ec}.dot{height:.85em;width:.85em;border-radius:50%;border:1px solid #526167;background:var(--color);display:inline-block}.ok{color:#19644d}.diff{color:#8b460c}
+.calc{margin-top:7px;font-size:.91em}.calc span{display:block}.hidden-count{padding:15px 0;color:var(--muted)}
+.zoom-content{display:flex;align-items:center;gap:14px;margin:6px 0}.zoom-content svg{width:clamp(65px,7vw,118px);height:65px;background:#fbf3df;border-radius:7px}.zoom-content strong{font-size:1.15em}.zoom-content p{font-size:.89em;color:var(--muted)}.zoom-detail{font-size:.95em}
+.context{border-left:3px solid #82a59b;padding:0 0 0 10px;margin-top:10px;font-size:.91em}
+.questions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0 22px;align-items:start}.questions details{background:var(--paper);border-top:2px solid #98b3a4;padding:0 10px}.questions summary{min-height:48px;padding:10px 0;font-weight:700}.questions p{margin-bottom:10px}.questions svg{display:block;max-width:350px;width:100%;margin:7px auto}
+@media(max-width:930px){.layout{grid-template-columns:minmax(0,1.55fr) minmax(245px,.85fr);gap:8px}.panel{padding:10px}.formula{padding:2px}.choices{padding-inline:5px}.choices button{padding-inline:7px}.scale{padding-inline:7px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.questions{grid-template-columns:1fr;gap:5px}.formula{font-size:clamp(23px,4.3vw,34px)}.trays{gap:5%}.copies svg{width:clamp(32px,7.3vw,53px);height:31px}}
+@media(max-width:540px){header{gap:8px;flex-wrap:wrap;padding-block:9px}.actions button{padding:5px 9px}.modes button{flex:1;padding-inline:8px}.chooser{gap:5px}.chooser select{flex:1;min-width:0}.sidebar{grid-template-columns:1fr}.equation{gap:5px;padding:9px 4px}.equation.editing{flex-direction:column}.editing .arrow{transform:rotate(90deg);font-size:18px}.choices{display:grid;grid-template-columns:1fr}.choices button{justify-content:flex-start}.trays{gap:4%}.sample{flex-wrap:wrap;gap:0}.sample-label{text-align:left;min-width:0;margin-right:3px}.copies svg{width:29px;height:28px}.scale{margin-inline:6px}.desk-head{padding-inline:10px}.desk,.panel{border-radius:10px}}
+
+header .actions{margin-inline-start:auto}
+header .chooser{margin-inline-start:auto}
+main{padding-block-start:12px}
+.balance-status{display:inline-block;font-size:.83em;font-weight:650;margin-inline-start:6px;color:#365f50}
+.tray{justify-content:flex-start}
+#leftPan,#rightPan{margin-top:auto}
+.copies{--atom-size:clamp(19px,1.55vw,30px);gap:4px}
+.copies svg{width:calc(var(--cols)*var(--atom-size) + 6px);height:calc(var(--rows)*var(--atom-size) + 6px);box-sizing:content-box;padding:1px;border-radius:6px;background:#ffffffb5;outline:1px solid #d6e2d9}
+.sample+.sample{margin-top:3px}
+@media(min-width:1100px) and (max-height:800px){
+ header{padding-block:8px}main{padding-block-start:9px}
+ .panel{padding:9px 13px}.calc{margin-top:4px}.calc b{display:block}.calc span{display:inline-block;margin-right:10px}
+ .zoom-content{margin-block:3px}.context{margin-top:6px}.questions{margin-block:9px}
+}
+@media(max-width:1100px){
+ header{flex-wrap:wrap;gap:6px 14px}header .chooser{order:4;margin-inline-start:0;width:100%}header .modes{margin-inline-start:auto}
+}
+@media(max-width:590px){
+ header h1{width:100%}header .modes{margin-left:0}.actions{gap:3px}.modes button{padding-inline:7px}.actions button{padding-inline:6px}
+ .copies{--atom-size:15px}.copies svg{padding:0}.sample-label{font-size:14px}.scale figcaption .small{font-size:12px}
+}
+</style>
+<style id="classroom-board-layout">
+@media screen and (min-width: 901px) {
+  header, main { max-width: none; padding-inline: clamp(18px, 1.6vw, 48px); }
+}
+/* Scale the learning materials with both projector dimensions. Navigation retains its touch size. */
+@media screen and (min-width: 1000px) and (min-height: 620px) {
+  main { --lesson-width: 1880px; --lesson-height: 1058px; }
+  main {
+    zoom: max(1, min(tan(atan2(100vw, var(--lesson-width))), tan(atan2(100vh, var(--lesson-height)))));
+  }
+}
+@media screen {
+  header, main { padding-inline: clamp(8px, 1.2vw, 24px); }
+  body { font-size: clamp(17px, 1.45vw, 25px); }
+  .formula { min-width: 44px; }
+  .layout { align-items: stretch; }
+  .desk { display: flex; flex-direction: column; }
+  .scale { flex: 1; display: flex; flex-direction: column; }
+  .trays { flex: 1; }
+}
+@media screen and (min-width: 720px) and (max-width: 850px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 600px) {
+  .section-head { gap: 5px; }
+  .choices button { min-width: 0; flex-wrap: wrap; }
+}
+</style>
+</head><body>
+<header><h1>化學方程式配平</h1><nav class="modes" aria-label="選擇活動"><button data-mode="identify" aria-pressed="true">辨識配平</button><button data-mode="build" aria-pressed="false">係數挑戰</button></nav>
+<div class="chooser row" id="chooser" hidden><label for="reaction">反應</label><select id="reaction"></select><span class="small" id="progress"></span></div><div class="actions"><button id="reset">重設本題</button><button id="full">全螢幕</button></div></header>
+<main>
+<div class="layout"><section class="desk" aria-labelledby="taskTitle">
+<div class="desk-head"><h2 id="taskTitle"></h2><p id="instruction"></p></div>
+<div id="equation" class="equation"></div><div id="options" class="choices" aria-label="合成氨的三個寫法"></div>
+<figure class="scale"><figcaption><strong>微粒天平 <span id="balanceStatus" class="balance-status"></span></strong><span class="small">每組圓球代表一份化學式的原子組成</span></figcaption>
+<div class="trays"><div class="tray"><div class="tray-name">反應物</div><div id="leftPan"></div></div><div class="tray"><div class="tray-name">生成物</div><div id="rightPan"></div></div></div>
+<svg xmlns="http://www.w3.org/2000/svg" id="balance" viewBox="0 0 800 68" preserveAspectRatio="none" role="img" aria-labelledby="balanceTitle">
+<title id="balanceTitle">兩側相對質量示意</title><path d="M372 65 L400 26 L428 65 Z" fill="#a9baaa"/><path d="M364 65h72" stroke="#536d60" stroke-width="4" stroke-linecap="round"/>
+<g id="hardware"><line class="beam" x1="184" x2="616" y1="31" y2="31"/><g id="panLeft"><path class="plate" d="M8 0h352l-16 6H24z"/><path d="M184 2v12" stroke="#376452" stroke-width="4"/></g><g id="panRight"><path class="plate" d="M440 0h352l-16 6H456z"/><path d="M616 2v12" stroke="#376452" stroke-width="4"/></g><circle cx="400" cy="31" r="6" fill="#bd802f"/></g>
+</svg></figure>
+<div id="operations" class="board-actions" hidden><button id="check" class="primary">核對配平</button><button id="hint">提示</button></div>
+<p id="message" class="feedback" role="status"></p></section>
+<aside class="sidebar"><section class="panel"><div class="section-head"><h2>原子盤點</h2><button id="toggleCounts" class="toggle" aria-controls="tally" aria-expanded="true">隱藏盤點</button></div>
+<div id="tally"><table class="totals"><thead><tr><th scope="col">元素</th><th scope="col">左</th><th scope="col">右</th><th scope="col">比較</th></tr></thead><tbody id="counts"></tbody></table><div id="calculation" class="calc"></div></div>
+<p class="hidden-count" id="countPrompt" hidden>逐種元素數一數，然後打開盤點核對。</p></section>
+<section class="panel"><h2>化學式放大鏡</h2><div class="zoom-content"><div id="zoomModel"></div><div><strong id="zoomTitle"></strong><p id="zoomName"></p></div></div><p class="zoom-detail" id="zoomDetail"></p>
+<p id="context" class="context"></p></section></aside></div>
+<div class="questions" aria-label="課堂討論">
+<details><summary>改係數同改下標，有咩分別？</summary><p>2H₂O 表示兩個水分子。H₂O₂ 表示過氧化氫，每個分子有兩個氧原子。改下標會改變化學式所表示嘅物質。</p><svg xmlns="http://www.w3.org/2000/svg" data-observe-svg="balance" viewBox="0 0 420 145" role="img" aria-labelledby="m-title"><title id="m-title">兩個水分子，共四個氫原子及兩個氧原子</title><desc>每組 H、O、H 代表一個水分子。係數 2 對整個水分子生效。</desc><rect width="420" height="145" rx="8" fill="#e3eef4"/><g fill="#243d53" font-family="sans-serif" font-size="28" text-anchor="middle"><text x="62" y="84">2H₂O</text><text x="128" y="84">=</text></g><g id="water-pair" stroke="#57829b" stroke-width="4"><path d="m162 84 38-34 38 34m40 0 38-34 38 34"/><g fill="#36768b"><circle cx="200" cy="50" r="22"/><circle cx="316" cy="50" r="22"/></g><g fill="#fff"><circle cx="162" cy="84" r="17"/><circle cx="238" cy="84" r="17"/><circle cx="278" cy="84" r="17"/><circle cx="354" cy="84" r="17"/></g></g><g text-anchor="middle" font-size="19" font-family="sans-serif"><g fill="#fff"><text x="200" y="57">O</text><text x="316" y="57">O</text></g><g fill="#243d53"><text x="162" y="91">H</text><text x="238" y="91">H</text><text x="278" y="91">H</text><text x="354" y="91">H</text></g></g></svg></details>
+<details><summary>由邊種元素開始配會容易啲？</summary><p>可以先揀左右各只出現喺一個化學式嘅元素。例如配平 CH₄ + O₂ → CO₂ + H₂O，先處理碳同氫，然後用 O₂ 補足右邊需要嘅氧。</p></details>
+<details><summary>原子數相等，仲要檢查咩？</summary><p>核對反應物同生成物嘅化學式，再睇所有係數有冇公因數。例如 4H₂ + 2O₂ → 4H₂O 嘅係數都可以除以 2。</p></details>
+</div>
+</main><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs id="models"></defs></svg>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = formula => formula.replace(/(\d+)/g, '<sub>$1</sub>');
+const subscript = formula => formula.replace(/\d/g, digit => '₀₁₂₃₄₅₆₇₈₉'[Number(digit)]);
+// Rounded relative atomic masses are used only for the beam illustration.
+const elements = {
+  H:['氫',1,'#fcfaf0','#20363a'], O:['氧',16,'#aa4037','#fff'], N:['氮',14,'#3569a5','#fff'],
+  C:['碳',12,'#394a53','#fff'], Fe:['鐵',56,'#976033','#fff'], Mg:['鎂',24,'#8ecaa8','#17382d'],
+  Al:['鋁',27,'#b7c7d4','#1f3541'], Ca:['鈣',40,'#a895c4','#231735'], Na:['鈉',23,'#cca6c5','#301e31'],
+  Cl:['氯',35.5,'#639248','#fff']
+};
+// Rows are counting diagrams. They specify the composition of one formula unit.
+const species = {
+  H2:['氫氣',['H H']], O2:['氧氣',['O O']], H2O:['水',['O','H H']],
+  Mg:['鎂',['Mg']], MgO:['氧化鎂',['Mg O']], Al:['鋁',['Al']], Al2O3:['氧化鋁',['Al Al','O O O']],
+  CaCO3:['碳酸鈣',['Ca C','O O O']], CaO:['氧化鈣',['Ca O']], CO2:['二氧化碳',['O C O']],
+  NaHCO3:['碳酸氫鈉',['Na H C','O O O']], Na2CO3:['碳酸鈉',['Na Na C','O O O']],
+  'Ca(OH)2':['氫氧化鈣',['O Ca O','H H']], HCl:['氯化氫',['H Cl']], CaCl2:['氯化鈣',['Cl Ca Cl']],
+  C2H6:['乙烷',['H H H','C C','H H H']], CH4:['甲烷',['H','H C H','H']],
+  H2O2:['過氧化氫',['H O','O H']], CO:['一氧化碳',['C O']], Fe2O3:['氧化鐵',['Fe Fe','O O O']], Fe:['鐵',['Fe']],
+  N2:['氮氣',['N N']], NH3:['氨',['H','H N H']], N2H4:['聯氨',['H H','N N','H H']]
+};
+const reactions = [
+  {name:'氫與氧生成水',left:['H2','O2'],right:['H2O'],context:'水分子嘅氫、氧原子數比係 2：1。試比較生成一個同兩個水分子時，右邊需要幾多個氧原子。'},
+  {name:'鎂與氧生成氧化鎂',left:['Mg','O2'],right:['MgO'],context:'鎂同氧形成氧化鎂。每份 MgO 只有一個氧原子，一個 O₂ 分子可以供應幾多份？'},
+  {name:'氧化鋁的生成',left:['Al','O2'],right:['Al2O3'],context:'鋁表面有氧化鋁薄層。觀察 O₂ 同 Al₂O₃ 嘅下標，氧原子數最少要去到幾多先兩邊都分得盡？'},
+  {name:'碳酸鈣分解',left:['CaCO3'],right:['CaO','CO2'],context:'貝殼含有碳酸鈣。睇吓一份 CaCO₃ 嘅三個氧原子喺分解後分到邊兩種產物。'},
+  {name:'碳酸氫鈉分解',left:['NaHCO3'],right:['Na2CO3','CO2','H2O'],context:'烘焙用嘅梳打粉含有碳酸氫鈉。試由生成物 Na₂CO₃ 入面嘅兩個鈉原子倒推反應物係數。'},
+  {name:'氫氧化鈣與鹽酸中和',left:['Ca(OH)2','HCl'],right:['CaCl2','H2O'],context:'每份 Ca(OH)₂ 有兩組 OH。點開化學式，睇吓括號外嘅 2 點樣影響氧同氫。'},
+  {name:'乙烷完全燃燒',left:['C2H6','O2'],right:['CO2','H2O'],context:'乙烷完全燃燒會生成二氧化碳同水。先固定碳、氫，再檢查 O₂ 係數可唔可以寫成整數。'},
+  {name:'甲烷完全燃燒',left:['CH4','O2'],right:['CO2','H2O'],context:'以天然氣中嘅甲烷為例，完全燃燒需要氧氣。廚房爐火涉及嘅反應，可以用方程式比較各物質嘅比例。'},
+  {name:'過氧化氫分解',left:['H2O2'],right:['H2O','O2'],context:'雙氧水係過氧化氫嘅水溶液。過氧化氫分解時生成水同氧氣，試追蹤氧原子嘅去向。'},
+  {name:'一氧化碳還原氧化鐵',left:['Fe2O3','CO'],right:['Fe','CO2'],context:'橋樑會用到鋼材。高爐煉鐵其中一個反應係一氧化碳奪取氧化鐵嘅氧。邊種物質得到氧？'}
+];
+const ammonia = {left:['N2','H2'],right:['NH3'],context:'氨可用作製造氮肥嘅原料。呢條題目指定生成氨，配平要保留氨嘅化學式 NH₃。'};
+const proposals = [
+  {right:'NH3',values:[1,1,1],text:'A 保留咗氨嘅化學式，但左邊有兩個氮原子，右邊得一個。氫原子數亦未相等。'},
+  {right:'NH3',values:[1,3,2],text:'B 正確。左右各有兩個氮原子、六個氫原子，生成物係 NH₃，係數亦已經最簡。'},
+  {right:'N2H4',values:[1,2,1],text:'C 嘅天平係水平，氮同氫嘅數目都相等。不過 N₂H₄ 係聯氨；題目指定生成嘅氨係 NH₃。'}
+];
+const models = new Map();
+for (const [index,[formula,[name,rows]]] of Object.entries(species).entries()) {
+  const lines = rows.map(row => row.split(' '));
+  const counts = {};
+  const width = Math.max(...lines.map(row => row.length)) * 28, height = lines.length * 26 + 2;
+  const atoms = lines.map((line,y) => line.map((el,x) => {
+    counts[el] = (counts[el] || 0) + 1;
+    const cx = (width-line.length*28)/2 + x*28+14, cy = y*26+14;
+    return '<circle cx="'+cx+'" cy="'+cy+'" r="12.5" fill="'+elements[el][2]+'" stroke="#45584e" stroke-width="1.2"/>'+
+      '<text x="'+cx+'" y="'+(cy+4.4)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="'+elements[el][3]+'">'+el+'</text>';
+  }).join('')).join('');
+  const id = 'unit-'+index;
+  models.set(formula,{id,counts,name,width,height});
+  $('models').insertAdjacentHTML('beforeend','<symbol id="'+id+'" viewBox="0 0 '+width+' '+height+'">'+atoms+'</symbol>');
+}
+function modelSvg(formula) {
+  const m = models.get(formula);
+  return '<svg style="--cols:'+(m.width/28)+';--rows:'+(m.height/28)+'" viewBox="0 0 '+m.width+' '+m.height+'" aria-hidden="true" focusable="false"><use href="#'+m.id+'"/></svg>';
+}
+const attempts = reactions.map(r=>({
+  values:Array(r.left.length+r.right.length).fill(1), done:false, element:r.left[0].match(/[A-Z][a-z]?/)[0], zoom:0, message:'',tone:''
+}));
+const recognition = {choice:null,element:'N',zoom:2};
+let mode='identify', current=0, countsOpen=true;
+function active() {
+  if(mode==='build')return {reaction:reactions[current],state:attempts[current],values:attempts[current].values};
+  const proposal = proposals[recognition.choice ?? 0];
+  return {reaction:{...ammonia,right:[proposal.right]},state:recognition,values:proposal.values};
+}
+function quantities(formulas,values,offset) {
+  const result={};
+  formulas.forEach((formula,i)=>{
+    for(const [el,n] of Object.entries(models.get(formula).counts))result[el]=(result[el]||0)+n*values[i+offset];
+  });
+  return result;
+}
+function tally(reaction,values) {
+  const left=quantities(reaction.left,values,0), right=quantities(reaction.right,values,reaction.left.length);
+  return {left,right,symbols:[...new Set([...Object.keys(left),...Object.keys(right)])]};
+}
+function mass(counts) {return Object.entries(counts).reduce((sum,[el,n])=>sum+elements[el][1]*n,0);}
+function term(formula,i) {
+  const steps=mode==='build'?'<div class="stepper"><button data-change="-1" data-i="'+i+'" aria-label="減少 '+formula+' 的係數">−</button><output id="val'+i+'"></output><button data-change="1" data-i="'+i+'" aria-label="增加 '+formula+' 的係數">＋</button></div>':'';
+  return '<div class="term"><button class="formula" type="button" data-zoom="'+i+'" aria-label="放大 '+subscript(formula)+'"><span class="coef" id="coef'+i+'"></span>'+fmt(formula)+'</button>'+steps+'</div>';
+}
+function buildBoard() {
+  const {reaction,values}=active(), build=mode==='build';
+  $('chooser').hidden=$('operations').hidden=!build;
+  $('options').hidden=build;
+  $('equation').classList.toggle('editing',build);
+  $('taskTitle').textContent=build?reaction.name:'合成氨，邊個寫法啱？';
+  $('instruction').textContent=build?'用 ＋ 或 − 調整係數。點化學式可以放大睇。':'氮氣同氫氣反應生成氨。揀一個寫法，再睇天平同生成物。';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  const side=(atoms,offset)=>'<div class="side">'+atoms.map((f,i)=>term(f,i+offset)).join('<span class="sign">+</span>')+'</div>';
+  $('equation').innerHTML=side(reaction.left,0)+'<span class="sign arrow" aria-label="生成">→</span>'+side(reaction.right,reaction.left.length);
+  $('counts').innerHTML=tally(reaction,values).symbols.map(el=>'<tr><th scope="row"><button class="element" data-element="'+el+'" aria-label="查看 '+el+' 的算式"><i class="dot" style="--color:'+elements[el][2]+'"></i>'+el+'</button></th><td></td><td></td><td></td></tr>').join('');
+  $('context').textContent=reaction.context;
+  refresh();
+}
+function drawSamples(formulas,values,offset) {
+  return formulas.map((formula,i)=>{
+    const n=values[i+offset],symbol=modelSvg(formula);
+    const copies=n<=4?symbol.repeat(n):symbol+'<span class="times">× '+n+'</span>';
+    return '<div class="sample" aria-label="'+n+' 份 '+subscript(formula)+'"><span class="sample-label">'+fmt(formula)+'</span><div class="copies" aria-hidden="true">'+copies+'</div></div>';
+  }).join('');
+}
+function showBeam(left,right) {
+  const l=mass(left),r=mass(right);
+  const delta=l===r?0:Math.sign(r-l)*(4+Math.min(11,24*Math.abs(r-l)/(l+r)));
+  const beam=$('hardware').querySelector('line');
+  beam.setAttribute('y1',31-delta); beam.setAttribute('y2',31+delta);
+  $('panLeft').setAttribute('transform','translate(0 '+(17-delta)+')');
+  $('panRight').setAttribute('transform','translate(0 '+(17+delta)+')');
+  $('balanceStatus').textContent=l===r?'水平':l>r?'左盤較重':'右盤較重';
+  $('balanceTitle').textContent=l===r?'天平水平，兩邊相對質量相等。':l>r?'左盤較低，反應物一側較重。':'右盤較低，生成物一側較重。';
+}
+function drawTally(reaction,values,state,{left,right}) {
+  for(const b of $('counts').querySelectorAll('[data-element]')){
+    const el=b.dataset.element,l=left[el]||0,r=right[el]||0,cells=b.closest('tr').cells;
+    b.setAttribute('aria-pressed',String(el===state.element));
+    cells[1].textContent=l;cells[2].textContent=r;
+    cells[3].textContent=l===r?'相等':l>r?'左多 '+(l-r):'右多 '+(r-l);
+    cells[3].className=l===r?'ok':'diff';
+  }
+  const e=state.element;
+  const terms=(side,offset)=>side.flatMap((f,i)=>{const n=models.get(f).counts[e];return n?[values[i+offset]+' × '+n]:[];}).join(' + ') || '0';
+  $('calculation').innerHTML='<b>'+e+' 嘅原子數</b><span>左　'+terms(reaction.left,0)+' = '+(left[e]||0)+'</span><span>右　'+terms(reaction.right,reaction.left.length)+' = '+(right[e]||0)+'</span>';
+}
+function drawZoom(formula,coefficient) {
+  const model=models.get(formula);
+  $('zoomModel').innerHTML=modelSvg(formula);
+  $('zoomTitle').innerHTML='<span class="chem">'+(coefficient===1?'':'<span class="number">'+coefficient+'</span>')+fmt(formula)+'</span>';
+  $('zoomName').textContent=model.name+' · 圖示為一份原子組成';
+  $('zoomDetail').textContent=Object.entries(model.counts).map(([el,n])=>el+'：'+coefficient+' × '+n+' = '+coefficient*n).join('　');
+}
+function refresh() {
+  const {reaction,state,values}=active(), all=reaction.left.concat(reaction.right), counts=tally(reaction,values);
+  values.forEach((v,i)=>{
+    $('coef'+i).textContent=v===1?'':v;
+    if(mode==='build')$('val'+i).textContent=v;
+  });
+  for(const b of $('equation').querySelectorAll('[data-change]')){const next=values[+b.dataset.i]+Number(b.dataset.change);b.disabled=next<1||next>12;}
+  for(const b of $('equation').querySelectorAll('[data-zoom]'))b.setAttribute('aria-pressed',String(Number(b.dataset.zoom)===state.zoom));
+  $('leftPan').innerHTML=drawSamples(reaction.left,values,0);
+  $('rightPan').innerHTML=drawSamples(reaction.right,values,reaction.left.length);
+  showBeam(counts.left,counts.right);drawTally(reaction,values,state,counts);drawZoom(all[state.zoom],values[state.zoom]);
+  $('progress').textContent='已配平 '+attempts.filter(a=>a.done).length+' / '+reactions.length+' 題';
+  let message,tone;
+  if(mode==='build'){
+    message=state.message||'觀察左右兩邊，再用最簡整數比寫出方程式。';tone=state.tone;
+  }else{
+    const choice=recognition.choice;
+    message=choice===null?'先睇生成物，再比較左右每種元素嘅原子數。':proposals[choice].text;
+    tone=choice===null?'':choice===1?'good':'try';
+    for(const b of $('options').children)b.setAttribute('aria-pressed',String(Number(b.dataset.option)===choice));
+  }
+  if($('message').textContent!==message)$('message').textContent=message;
+  $('message').className='feedback '+tone;
+}
+function gcd(a,b){while(b){[a,b]=[b,a%b];}return a;}
+function verify(check) {
+  const {reaction,state,values}=active(),{left,right,symbols}=tally(reaction,values);
+  const missing=symbols.find(el=>left[el]!==right[el]),divisor=values.reduce(gcd);
+  state.tone='try';
+  if(missing){
+    state.element=missing;
+    state.message=countsOpen?missing+' 喺左邊有 '+left[missing]+' 個，右邊有 '+right[missing]+' 個。試調整含 '+missing+' 嘅化學式前面嘅係數。':'再數一數 '+missing+'：左右兩邊各有幾多個？';
+  }else if(divisor>1){
+    state.message='各元素嘅原子數已經相等。所有係數都可以除以 '+divisor+'，再寫成最簡整數比。';
+  }else if(check){
+    state.done=true;state.tone='good';state.message='配平正確！每種元素嘅原子數都相等，係數亦係最簡整數比。';
+  }else{
+    state.tone='';state.message='兩邊各元素數目相等。再檢查所有係數有冇公因數，然後核對。';
+  }
+  refresh();
+}
+reactions.forEach((r,i)=>$('reaction').add(new Option(r.name,i)));
+$('options').innerHTML=proposals.map((p,i)=>{
+  const formulas=['N2','H2',p.right].map((f,j)=>(p.values[j]===1?'':p.values[j])+fmt(f));
+  return '<button type="button" data-option="'+i+'" aria-pressed="false"><b>'+['A','B','C'][i]+'</b><span class="chem">'+formulas[0]+' + '+formulas[1]+' → '+formulas[2]+'</span></button>';
+}).join('');
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;buildBoard();});
+$('options').onclick=event=>{
+  const b=event.target.closest('[data-option]');if(!b)return;
+  recognition.choice=Number(b.dataset.option);recognition.zoom=2;buildBoard();
+};
+$('reaction').onchange=event=>{current=Number(event.target.value);buildBoard();};
+$('equation').onclick=event=>{
+  const b=event.target.closest('button');if(!b)return;
+  const {state,values}=active();
+  if(b.hasAttribute('data-change')){
+    const i=Number(b.dataset.i);values[i]+=Number(b.dataset.change);state.zoom=i;
+    state.done=false;state.message='';state.tone='';
+  }else{state.zoom=Number(b.dataset.zoom);}
+  refresh();
+};
+$('counts').onclick=event=>{const b=event.target.closest('[data-element]');if(b){active().state.element=b.dataset.element;refresh();}};
+$('toggleCounts').onclick=()=>{
+  countsOpen=!countsOpen;
+  $('tally').hidden=!countsOpen;$('countPrompt').hidden=countsOpen;
+  $('toggleCounts').setAttribute('aria-expanded',String(countsOpen));
+  $('toggleCounts').textContent=countsOpen?'隱藏盤點':'顯示盤點';
+  if(mode==='build'&&!attempts[current].done){attempts[current].message='';attempts[current].tone='';}
+  refresh();
+};
+$('check').onclick=()=>verify(true);$('hint').onclick=()=>verify(false);
+$('reset').onclick=()=>{
+  if(mode==='identify'){Object.assign(recognition,{choice:null,element:'N',zoom:2});}
+  else{const a=attempts[current];a.values.fill(1);a.done=false;a.message='';a.tone='';a.zoom=0;a.element=Object.keys(models.get(reactions[current].left[0]).counts)[0];}
+  buildBoard();
+};
+$('full').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{}
+};
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';});
+buildBoard();
+</script>
+</body></html>

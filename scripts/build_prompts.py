@@ -57,11 +57,11 @@ def main():
     paths = sorted((ROOT / "prompts").glob("*.md"))
     library = {path.stem: read_prompt(path) for path in paths}
     slugs = re.findall(r"\bslug:\s*'([^']+)'", home.read_text())
-    if len(slugs) != 20 or set(slugs) != set(library):
+    if len(slugs) != len(set(slugs)) or set(slugs) != set(library):
         raise ValueError("Expected one Markdown file per homepage lesson")
     selected = re.findall(r"\bslug:\s*'([^']+)'", deck.read_text())
-    if len(selected) != 12 or len(set(selected)) != 12:
-        raise ValueError("Expected twelve unique workshop examples in the deck")
+    if not selected or len(selected) != len(set(selected)) or not set(selected) <= set(slugs):
+        raise ValueError("Expected unique workshop examples from the catalogue in the deck")
     embed(home, {slug: library[slug] for slug in slugs})
     embed(home, {slug.split("-", 1)[0]: preview(slug) for slug in slugs}, "previewLibrary")
     embed(deck, {slug: library[slug]["good"] for slug in selected})
