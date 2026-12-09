@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中學作品牆</title>
+<style>
+:root{--ink:#f4f1ff;--mut:#b9b3dd;--acc:#7ae0ff;--acc2:#9ff0b8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 30%,#2a1f6b 0%,#1b1446 45%,#0b2a45 100%);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:18px;padding:14px 24px}
+h1{margin:0;font-size:clamp(22px,2.4vw,34px);letter-spacing:.08em}
+#count{color:var(--mut);font-size:clamp(14px,1.4vw,20px)}
+.sp{flex:1}
+.qrmini{display:flex;align-items:center;gap:12px;background:#fff;color:#222;border-radius:14px;padding:6px 14px 6px 6px;font-weight:700;font-size:clamp(13px,1.3vw,18px)}
+.qrmini img{width:clamp(64px,7vw,110px);height:clamp(64px,7vw,110px);display:block}
+.qrmini{text-decoration:none}header{flex-wrap:wrap}#grid{flex:1;overflow:auto;padding:6px 24px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;align-content:start}
+.c{background:#ffffff14;border:1px solid #ffffff2a;border-radius:20px;padding:18px 20px;cursor:pointer;text-align:left;color:inherit;font:inherit;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;transition:transform .15s,background .15s}
+.c:hover,.c:focus-visible{transform:translateY(-3px);background:#ffffff24;outline:2px solid var(--acc)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.c .t{font-size:clamp(18px,1.8vw,26px);font-weight:800;line-height:1.3;word-break:break-word}
+.c .n{margin-top:8px;color:var(--acc);font-size:clamp(14px,1.3vw,18px)}
+.c .m{margin-top:10px;display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px}
+.tag{border-radius:999px;padding:2px 10px;background:#7ae0ff26;color:var(--acc);font-weight:700}
+.tag.l{background:#9ff0b826;color:var(--acc2)}
+#empty{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--mut);font-size:clamp(18px,2.2vw,28px);text-align:center;pointer-events:none}
+#viewer{position:fixed;inset:0;background:#0b0b1ff0;display:none;flex-direction:column;z-index:9}
+#viewer.on{display:flex}
+#vbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#1b1446}
+#vt{font-weight:800;font-size:clamp(16px,1.8vw,24px);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vbar button,#vbar a{border:0;border-radius:999px;padding:8px 18px;font:inherit;font-size:16px;font-weight:700;color:#06263a;background:linear-gradient(90deg,var(--acc),var(--acc2));cursor:pointer;text-decoration:none}
+#vbar button.x{background:#ffffff24;color:var(--ink)}
+#frame{flex:1;border:0;width:100%;background:#fff}
+#linkview{flex:1;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;text-align:center;padding:30px}
+#linkview a{font-size:clamp(20px,2.6vw,34px);padding:16px 38px}
+#linkview .u{color:var(--mut);word-break:break-all;max-width:80vw;font-size:16px}
+.ic{width:1em;height:1em;vertical-align:-.13em;margin-right:.3em;flex:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>中學作品牆</h1><div id="count">載入中…</div><div class="sp"></div>
+  <a class="qrmini" href="share.html"><img id="qrimg" alt="QR" src="share-qr.svg"><span>掃碼或撳呢度交作品</span></a>
+</header>
+<div id="grid"></div>
+<div id="empty"><div style="font-size:3em"><svg class="ic" style="margin:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div><div>掃右上角 QR，將作品傳上嚟<br>交咗嘅作品會喺呢度顯示</div></div>
+<div id="viewer">
+  <div id="vbar"><div id="vt"></div><a id="vopen" target="_blank" rel="noopener noreferrer" style="display:none">新分頁打開<svg class="ic" style="margin:0 0 0 .3em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a><button class="x" id="vx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>關閉</button></div>
+  <iframe id="frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="作品預覽"></iframe>
+  <div id="linkview"><div id="lt" style="font-size:clamp(18px,2vw,26px)"></div><a id="lopen" class="b" target="_blank" rel="noopener noreferrer">打開作品連結<svg class="ic" style="margin:0 0 0 .3em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a><div class="u" id="lu"></div></div>
+</div>
+<script src="wall-api.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+let signature = null, loading = false, opened = null, returnFocus = null;
+function closeWork() {
+  opened = null;
+  byId('viewer').classList.remove('on');
+  byId('frame').srcdoc = '';
+  returnFocus?.focus();
+}
+async function openWork(work, button) {
+  opened = work.id;
+  returnFocus = button;
+  byId('vt').textContent = work.title + ' · ' + work.name;
+  byId('viewer').classList.add('on');
+  byId('vx').focus();
+  byId('frame').style.display = work.has_html ? 'block' : 'none';
+  byId('linkview').style.display = work.has_html ? 'none' : 'flex';
+  if (work.has_html) {
+    byId('frame').srcdoc = '<p>載入中…</p>';
+    try {
+      const html = await wallApi.html(work.id);
+      if (opened === work.id) byId('frame').srcdoc = html;
+    } catch {
+      if (opened === work.id) byId('frame').srcdoc = '<p>未能載入，請關閉後再試。</p>';
+    }
+  } else {
+    const link = byId('lopen');
+    link.removeAttribute('href');
+    try {
+      const url = new URL(work.link);
+      if (['https:', 'http:'].includes(url.protocol)) link.href = url.href;
+    } catch {}
+    byId('lt').textContent = work.title;
+    byId('lu').textContent = work.link;
+  }
+}
+function card(work) {
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'c';
+  for (const [className, text] of [['t',work.title], ['n',work.name], ['m',work.has_html ? '打開 HTML 試玩' : '打開分享連結']]) {
+    const line = document.createElement('div');
+    line.className = className; line.textContent = text; button.append(line);
+  }
+  button.onclick = () => openWork(work, button);
+  return button;
+}
+async function refresh() {
+  if (loading) return;
+  loading = true;
+  try {
+    const rows = await wallApi.list();
+    byId('count').textContent = rows.length + ' 份作品';
+    byId('empty').style.display = rows.length ? 'none' : 'flex';
+    const ids = rows.map(r => r.id).join(',');
+    if (signature !== ids) {
+      byId('grid').replaceChildren(...rows.map(card));
+      signature = ids;
+    }
+  } catch {
+    byId('count').textContent = '連線中斷，稍後自動再試';
+    byId('empty').style.display = 'none';
+  } finally { loading = false; }
+}
+byId('vx').onclick = closeWork;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened) closeWork(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+</script>
+</body>
+</html>

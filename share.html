@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中學作品提交</title>
+<style>
+:root{--bg1:#1b1446;--bg2:#0e3b5c;--ink:#f4f1ff;--mut:#b9b3dd;--acc:#7ae0ff;--acc2:#9ff0b8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));padding:22px 18px 40px}
+.card{max-width:480px;margin:0 auto}
+h1{margin:.2em 0 .1em;font-size:28px;letter-spacing:.06em;text-align:center}
+p.sub{margin:0 0 18px;color:var(--mut);font-size:15px;line-height:1.6;text-align:center}
+label{display:block;margin:14px 2px 6px;font-size:15px;font-weight:700}
+label small{font-weight:400;color:var(--mut)}
+input[type=text],input[type=url],textarea{width:100%;border-radius:14px;border:2px solid #ffffff33;background:#ffffff14;color:var(--ink);font:inherit;font-size:18px;padding:12px 14px;outline:none}
+textarea{height:90px;resize:vertical;font-size:15px}
+input:focus,textarea:focus{border-color:var(--acc)}
+.file{display:block;border:2px dashed #ffffff55;border-radius:14px;padding:14px;text-align:center;color:var(--mut);font-size:16px;cursor:pointer}
+.file{position:relative}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file:focus-within{outline:2px solid var(--acc)}
+.file.has{border-color:var(--acc2);color:var(--acc2)}
+.or{text-align:center;color:var(--mut);font-size:13px;margin:10px 0 0}
+button{width:100%;margin-top:20px;border:0;border-radius:999px;padding:16px;font:inherit;font-size:20px;font-weight:700;color:#06263a;background:linear-gradient(90deg,var(--acc),var(--acc2));cursor:pointer}
+button:disabled{opacity:.5}
+.msg{min-height:1.6em;margin-top:14px;font-size:17px;text-align:center}
+.ok{color:#9ff0b8}.err{color:#ffb4b4}
+.hint{margin-top:16px;color:var(--mut);font-size:13px;line-height:1.7;text-align:center}
+.ic{width:1em;height:1em;vertical-align:-.13em;margin-right:.3em;flex:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>中學作品提交</h1>
+  <p class="sub">將你用 Gemini Canvas 做嘅教具傳上去，<br>講者會即場打開，同大家一齊討論。</p>
+
+  <label for="name">你嘅稱呼 <small>（例：陳老師）</small></label>
+  <input id="name" type="text" maxlength="30" autocomplete="off">
+
+  <label for="title">作品名 <small>（例：初二英文閱讀找證據）</small></label>
+  <input id="title" type="text" maxlength="60" autocomplete="off">
+
+  <label for="link">方法一：貼 Canvas 分享連結</label>
+  <input id="link" type="url" inputmode="url" placeholder="https://…" autocomplete="off">
+
+  <div class="or">— 或者 —</div>
+
+  <label>方法二：上傳 HTML 檔 <small>（最多 5 MiB）</small></label>
+  <label class="file" id="fl"><input id="file" type="file" accept=".html,.htm,text/html"><span id="fn">撳呢度揀檔案</span></label>
+
+  <div class="or">— 或者 —</div>
+
+  <label for="code">方法三：直接貼 HTML 代碼</label>
+  <textarea id="code" placeholder="<!doctype html>…" spellcheck="false"></textarea>
+
+  <button id="go"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>傳上去</button>
+  <div class="msg" id="msg" role="status"></div>
+  <div class="hint">三種方法揀一種就得。作品會公開顯示喺工作坊大螢幕，請勿包含學生個人資料。</div>
+  <p class="sub"><a href="works.html" style="color:var(--acc)">睇中學作品牆 ↗</a></p>
+</div>
+<script src="wall-api.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+const maxBytes = 5 * 1024 * 1024;
+let submissionId = null;
+function status(text, ok = false) {
+  byId('msg').textContent = text;
+  byId('msg').className = 'msg ' + (ok ? 'ok' : 'err');
+}
+for (const id of ['name','title','file','link','code']) {
+  byId(id).addEventListener('input', () => { submissionId = null; });
+}
+byId('file').addEventListener('change', () => {
+  const f = byId('file').files[0];
+  byId('fn').textContent = f ? f.name : '撳呢度揀檔案';
+});
+byId('go').addEventListener('click', async () => {
+  const name = byId('name').value.trim(), title = byId('title').value.trim();
+  const link = byId('link').value.trim(), code = byId('code').value.trim();
+  const file = byId('file').files[0];
+  if (!name || !title) return status('請填寫稱呼同作品名。');
+  if ([link, code, file].filter(Boolean).length !== 1) return status('請揀一種提交方法：貼分享連結、揀 HTML 檔，或者貼代碼。');
+  if (link) {
+    try { if (!['https:', 'http:'].includes(new URL(link).protocol) || link.length > 4096) throw new Error(); }
+    catch { return status('請貼完整嘅 http 或 https 作品連結。'); }
+  }
+  if (file && !/\.html?$/i.test(file.name)) return status('請揀 .html 或 .htm 檔案。');
+  if ((file ? file.size : new Blob([code]).size) > maxBytes) return status('檔案超過 5 MiB，請改交 Canvas 分享連結。');
+  const controls = [...document.querySelectorAll('input,textarea,#go')];
+  controls.forEach(el => el.disabled = true);
+  status('提交緊…', true);
+  try {
+    const html = file ? await file.text() : code;
+    if (!link && !html.trim()) throw new Error('HTML 內容係空白，請揀另一個檔案。');
+    submissionId ||= crypto.randomUUID();
+    await wallApi.submit({id:submissionId, name, title, link:link || null, html:html || null});
+    for (const id of ['title','link','code','file']) byId(id).value = '';
+    byId('fn').textContent = '撳呢度揀檔案';
+    submissionId = null;
+    status('已提交，可以喺中學作品牆打開。', true);
+  } catch (err) {
+    status(err instanceof TypeError ? '連線中斷，請再試。' : err.message);
+  } finally {
+    controls.forEach(el => el.disabled = false);
+  }
+});
+</script>
+</body>
+</html>
