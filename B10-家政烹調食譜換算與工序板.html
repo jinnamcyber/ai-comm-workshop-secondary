@@ -245,6 +245,13 @@ button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch
   #lesson-voice:has(details[open], [data-voice-caption]:not([hidden])) { flex-basis: 100%; }
   #lesson-voice input[type=file] { max-width: 100%; }
 }
+@media screen and (min-width: 1100px) {
+  .lesson-header:not(:has(details[open], [data-voice-caption]:not([hidden]))) > .topbar { flex-basis: 45%; }
+}
+@media screen and (max-width: 600px) {
+  .lesson-header .topbar { padding-block: 4px; }
+  .lesson-header .top-actions button { min-height: 44px; padding-block: 5px; }
+}
 @media screen {
   body { padding-inline: clamp(8px, 1.1vw, 20px); }
 }
@@ -264,6 +271,9 @@ button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch
 @media screen and (max-width: 600px) {
   .recipe-bar { gap: 5px; }
   .recipe-tab { min-height: 48px; }
+}
+@media screen and (min-width: 740px) and (max-width: 900px) {
+  .ing-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr)); }
 }
 </style>
 </head>

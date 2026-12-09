@@ -186,6 +186,13 @@ footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2)}
   #lesson-voice:has(details[open], [data-voice-caption]:not([hidden])) { flex-basis: 100%; }
   #lesson-voice input[type=file] { max-width: 100%; }
 }
+@media screen and (min-width: 1100px) {
+  .lesson-header:not(:has(details[open], [data-voice-caption]:not([hidden]))) > .topbar { flex-basis: 45%; }
+}
+@media screen and (max-width: 600px) {
+  .lesson-header .topbar { padding-block: 4px; }
+  .lesson-header .top-actions button { min-height: 44px; padding-block: 5px; }
+}
 @media screen {
   body { padding-inline: clamp(8px, 1.1vw, 20px); }
 }
@@ -203,6 +210,11 @@ footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2)}
   .pacing-bar { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); }
   .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr)); }
   .tabs .tab { min-width: 0; }
+}
+@media screen and (min-width: 700px) and (max-width: 900px) {
+  #stage1 .sent-big { font-size: clamp(1.45rem, 3.9vw, 2rem); }
+  #stage1 .compare-box { justify-content: center; }
+  #stage1 .grid-2 { margin-block: auto; }
 }
 </style>
 </head>

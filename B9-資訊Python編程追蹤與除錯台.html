@@ -260,6 +260,13 @@ button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch
   #lesson-voice:has(details[open], [data-voice-caption]:not([hidden])) { flex-basis: 100%; }
   #lesson-voice input[type=file] { max-width: 100%; }
 }
+@media screen and (min-width: 1100px) {
+  .lesson-header:not(:has(details[open], [data-voice-caption]:not([hidden]))) > .topbar { flex-basis: 45%; }
+}
+@media screen and (max-width: 600px) {
+  .lesson-header .topbar { padding-block: 4px; }
+  .lesson-header .top-actions button { min-height: 44px; padding-block: 5px; }
+}
 @media screen {
   body { padding-inline: clamp(8px, 1.1vw, 20px); }
 }
@@ -272,13 +279,16 @@ button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch
   .prog-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media screen {
-  .hook-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hook-code { white-space: break-spaces; overflow-wrap: anywhere; }
   .hook-card, .workspace > *, .summary-grid > * { min-width: 0; }
-  .code-line > span:last-child, .debug-code-line > span:last-child { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+  .code-line > span:last-child, .debug-code-line > span:last-child { white-space: break-spaces; overflow-wrap: anywhere; min-width: 0; }
 }
 @media screen and (max-width: 600px) {
   .task-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .code-line, .debug-code-line { gap: 5px; padding-inline: 6px; }
+}
+@media screen and (min-width: 720px) and (max-width: 850px) and (orientation: portrait) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>

@@ -69,6 +69,13 @@
   #lesson-voice:has(details[open], [data-voice-caption]:not([hidden])) { flex-basis: 100%; }
   #lesson-voice input[type=file] { max-width: 100%; }
 }
+@media screen and (min-width: 1100px) {
+  .lesson-header:not(:has(details[open], [data-voice-caption]:not([hidden]))) > .topbar { flex-basis: 45%; }
+}
+@media screen and (max-width: 600px) {
+  .lesson-header .topbar { padding-block: 4px; }
+  .lesson-header .top-actions button { min-height: 44px; padding-block: 5px; }
+}
 @media screen {
   .frame { padding-inline: clamp(8px, 1.1vw, 20px); }
 }
@@ -86,6 +93,13 @@
 @media screen {
   .vertbuttons button { min-height: 44px; }
   #liveLp [data-handle] circle:first-child { stroke: transparent; stroke-width: 32px; vector-effect: non-scaling-stroke; }
+}
+@media screen and (min-width: 720px) and (max-width: 850px) and (orientation: portrait) {
+  .stage-panel { grid-template-columns: minmax(0, 1fr); }
+  .figure .plot { max-height: min(40svh, 430px); }
+}
+@media screen {
+  #liveLp { touch-action: pinch-zoom; }
 }
 </style>
 </head>
@@ -289,7 +303,7 @@ $('geoCopy').onclick=async()=>{
 };
 
 const px=x=>55+44*x,py=y=>292-36*y;
-let selected=null,showBest=false;
+let selected=0,showBest=false;
 const val=(pt,a)=>a*pt[0]+2*pt[1],xy=pt=>'('+pt.join(', ')+')';
 function feasible(h){
   const corners=[[0,0],[6,0],[6,5],[0,5]],out=[];
@@ -317,7 +331,6 @@ function draw(id,h,a,idx,revealed,live=false){
   if(revealed&&winners.length>1)body+=line(...winners[0],...winners[1],'class="opt"');
   for(const [i,[x,y]] of vs.entries()){
     body+='<circle cx="'+px(x)+'" cy="'+py(y)+'" r="'+(i===idx?6:4.5)+'" class="'+(i===idx?'chosen':'mark')+'"/>';
-    if(live) body+=label(x+.16,y+.24,xy([x,y]),'tag','paint-order="stroke" stroke="#fffdf7" stroke-width="3"');
     if(revealed&&val([x,y],a)===max)body+='<circle cx="'+px(x)+'" cy="'+py(y)+'" r="9" fill="none" stroke="#99471e" stroke-width="2.2"/>';
   }
   if(live){
@@ -328,7 +341,7 @@ function draw(id,h,a,idx,revealed,live=false){
 }
 function render(){
   const h=Number($('hours').value),a=Number($('rate').value),vs=feasible(h);
-  if(selected!==null && selected>=vs.length) selected=null;
+  selected=Math.min(selected,vs.length-1);
   $('hoursValue').value=h;$('rateValue').value=a;
   $('constraints').textContent='x, y ≥ 0　｜　x ≤ 6　｜　y ≤ 5　｜　x + y ≤ '+h;
   $('objective').textContent='Z = '+(a===1?'':a)+'x + 2y';
@@ -336,17 +349,15 @@ function render(){
     const b=document.createElement('button');b.type='button';b.textContent=xy(pt);b.setAttribute('aria-pressed',i===selected);
     b.onclick=()=>{selected=i;render();};return b;
   }));
-  const chosen=vs[selected],z=chosen ? val(chosen,a) : null;
-  $('tested').textContent=chosen ? '所選頂點：'+a+' × '+chosen[0]+' + 2 × '+chosen[1]+' = '+z+' 元。' : '先估哪個頂點收益最高，再點選頂點看代入結果。';
+  const chosen=vs[selected],z=val(chosen,a);
+  $('tested').textContent='所選頂點：'+a+' × '+chosen[0]+' + 2 × '+chosen[1]+' = '+z+' 元。';
   const max=Math.max(...vs.map(pt=>val(pt,a))),win=vs.filter(pt=>val(pt,a)===max);
   $('optimum').textContent=showBest?'收起最高收益':'揭示最高收益';
   $('optResult').textContent=!showBest?'先比較各頂點，預測哪個方案的收益最高。':win.length===1?'最高收益 '+max+' 元，唯一最優頂點為 '+xy(win[0])+'。':'最高收益 '+max+' 元，'+xy(win[0])+' 至 '+xy(win[1])+' 的整條線段同為最優。';
   draw('liveLp',h,a,selected,showBest,true);
-  const geoLines=['(x >= 0) && (y >= 0) && (x <= 6) && (y <= 5) && (x + y <= '+h+')'];
-  if(chosen) geoLines.push(a+' * x + 2 * y = '+z);
-  setGeo(geoLines);
+  setGeo(['(x >= 0) && (y >= 0) && (x <= 6) && (y <= 5) && (x + y <= '+h+')',a+' * x + 2 * y = '+z]);
 }
-function parameterChanged(){selected=null;showBest=false;render();}
+function parameterChanged(){selected=0;showBest=false;render();}
 bindRange('hours',parameterChanged);bindRange('rate',parameterChanged);
 $('optimum').onclick=()=>{showBest=!showBest;render();};
 const lpSvg=$('liveLp');let dragHour=null;
@@ -362,7 +373,7 @@ lpSvg.addEventListener('pointermove',e=>{
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])lpSvg.addEventListener(type,()=>{dragHour=null;});
 function startLesson(){
-  $('hours').value=8;$('rate').value=3;selected=null;showBest=false;
+  $('hours').value=8;$('rate').value=3;selected=0;showBest=false;
   draw('warmLp',8,3,null,false);draw('quizLp',8,3,null,false);draw('solvedLp',8,3,2,true);render();
 }
 

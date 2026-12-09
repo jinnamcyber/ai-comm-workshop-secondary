@@ -64,6 +64,13 @@
   #lesson-voice:has(details[open], [data-voice-caption]:not([hidden])) { flex-basis: 100%; }
   #lesson-voice input[type=file] { max-width: 100%; }
 }
+@media screen and (min-width: 1100px) {
+  .lesson-header:not(:has(details[open], [data-voice-caption]:not([hidden]))) > .topbar { flex-basis: 45%; }
+}
+@media screen and (max-width: 600px) {
+  .lesson-header .topbar { padding-block: 4px; }
+  .lesson-header .top-actions button { min-height: 44px; padding-block: 5px; }
+}
 @media screen {
   .frame { padding-inline: clamp(8px, 1.1vw, 20px); }
 }
@@ -85,6 +92,13 @@
   .case-nav select { flex: 1; }
   .pairboard { padding: 10px; min-height: 0; }
   .pairrow { grid-template-columns: max-content repeat(2, minmax(0, 1fr)); gap: 5px; }
+}
+@media screen and (max-width: 600px) {
+  .letters button { min-width: 44px; }
+}
+@media screen and (min-width: 720px) and (max-width: 850px) and (orientation: portrait) {
+  .stage-panel { grid-template-columns: minmax(0, 1fr); }
+  .figure .plot { max-height: min(40svh, 430px); }
 }
 </style>
 </head>

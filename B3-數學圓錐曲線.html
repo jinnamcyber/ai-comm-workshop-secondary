@@ -71,6 +71,13 @@
   #lesson-voice:has(details[open], [data-voice-caption]:not([hidden])) { flex-basis: 100%; }
   #lesson-voice input[type=file] { max-width: 100%; }
 }
+@media screen and (min-width: 1100px) {
+  .lesson-header:not(:has(details[open], [data-voice-caption]:not([hidden]))) > .topbar { flex-basis: 45%; }
+}
+@media screen and (max-width: 600px) {
+  .lesson-header .topbar { padding-block: 4px; }
+  .lesson-header .top-actions button { min-height: 44px; padding-block: 5px; }
+}
 @media screen {
   .frame { padding-inline: clamp(8px, 1.1vw, 20px); }
 }
@@ -87,6 +94,10 @@
 }
 @media screen {
   #liveConic .drag-hit { stroke: transparent; stroke-width: 32px; vector-effect: non-scaling-stroke; }
+}
+@media screen and (min-width: 720px) and (max-width: 850px) and (orientation: portrait) {
+  .stage-panel { grid-template-columns: minmax(0, 1fr); }
+  .figure .plot { max-height: min(40svh, 430px); }
 }
 </style>
 </head>
@@ -330,7 +341,7 @@ function draw(id,k,c,t,s,live=false){
   for(let i=-7;i<=7;i++){grid+=svgLine(i,-4.4,i,4.4,'class="grid"');if(i%2===0&&i!==0)labels+=svgText(i,-.43,i,'axis','text-anchor="middle"');}
   for(let i=-4;i<=4;i++){grid+=svgLine(-7.35,i,7.35,i,'class="grid"');if(i%2===0&&i!==0)labels+=svgText(-.19,i-.11,i,'axis','text-anchor="end"');}
   const d1=Math.hypot(m.x-m.f1[0],m.y-m.f1[1]),d2=Math.hypot(m.x-m.f2[0],m.y-m.f2[1]);
-  let body='<title>'+config[k].name+'的焦點與軌跡</title><desc>'+desc+'</desc><defs><clipPath id="'+g+'clip"><rect x="15" y="10" width="530" height="322"/></clipPath></defs><g id="'+g+'grid">'+grid+'</g><g id="'+g+'axes">'+svgLine(-7.35,0,7.45,0,'class="axisline"')+svgLine(0,-4.4,0,4.45,'class="axisline"')+labels+svgText(7.48,-.18,'x','mathtext')+svgText(.2,4.42,'y','mathtext')+'</g>';
+  let body='<title>'+config[k].name+'的焦點與軌跡</title><desc>'+desc+'</desc><defs><clipPath id="'+g+'clip"><rect x="15" y="10" width="530" height="322"/></clipPath></defs><g id="'+g+'grid">'+grid+'</g><g id="'+g+'axes">'+svgLine(-7.35,0,7.45,0,'class="axisline"')+svgLine(0,-4.4,0,4.45,'class="axisline"')+labels+svgText(7.48,-.18,'x','mathtext')+svgText(.2,4.16,'y','mathtext')+'</g>';
   body+='<g id="'+g+'locus" clip-path="url(#'+g+'clip)">';
   if(para)body+=svgLine(-c,-4.55,-c,4.55,'class="directrix"')+svgText(-c-.17,4,'準線','tag','text-anchor="end"');
   if(k==='hyperbola')for(const t of [-1,1])body+=svgLine(-9,-9*m.b/2*t,9,9*m.b/2*t,'class="asym"');

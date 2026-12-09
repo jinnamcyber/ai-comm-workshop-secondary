@@ -65,7 +65,7 @@ main{padding-block-start:12px}
 }
 /* Scale the learning materials with both projector dimensions. Navigation retains its touch size. */
 @media screen and (min-width: 1000px) and (min-height: 620px) {
-  main { --lesson-width: 1880px; --lesson-height: 1058px; }
+  main { --lesson-width: 1500px; --lesson-height: 850px; }
   main {
     zoom: max(1, min(tan(atan2(100vw, var(--lesson-width))), tan(atan2(100vh, var(--lesson-height)))));
   }
@@ -86,6 +86,13 @@ main{padding-block-start:12px}
 @media screen and (max-width: 600px) {
   .section-head { gap: 5px; }
   .choices button { min-width: 0; flex-wrap: wrap; }
+}
+@media screen and (min-width: 720px) {
+  .copies { --atom-size: clamp(22px, 2.25vw, 38px); }
+  .zoom-content svg { height: clamp(75px, 12svh, 135px); }
+}
+@media screen {
+  .formula { padding-block: .16em .24em; line-height: 1.25; }
 }
 </style>
 </head><body>

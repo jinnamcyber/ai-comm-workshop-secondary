@@ -234,6 +234,13 @@ footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);padd
   #lesson-voice:has(details[open], [data-voice-caption]:not([hidden])) { flex-basis: 100%; }
   #lesson-voice input[type=file] { max-width: 100%; }
 }
+@media screen and (min-width: 1100px) {
+  .lesson-header:not(:has(details[open], [data-voice-caption]:not([hidden]))) > .topbar { flex-basis: 45%; }
+}
+@media screen and (max-width: 600px) {
+  .lesson-header .topbar { padding-block: 4px; }
+  .lesson-header .top-actions button { min-height: 44px; padding-block: 5px; }
+}
 @media screen {
   body { padding-inline: clamp(8px, 1.1vw, 20px); }
 }
@@ -246,8 +253,9 @@ footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);padd
   .warmup-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media screen {
-  .bars-stage { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(3px, .7vw, 12px); }
-  .bar-ptr { max-width: 100%; padding-inline: 2px; }
+  .bars-stage { --bar-height: clamp(108px, 22svh, 280px); grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(3px, .7vw, 12px); }
+  .bar-col { height: auto; }
+.bar-ptr { white-space: normal; overflow-wrap: anywhere; text-align: center; max-width: 100%; padding-inline: 2px; }
 }
 @media screen and (max-width: 600px) {
   .bars-stage { padding-inline: 4px; }
@@ -785,7 +793,7 @@ g.observe-changing{animation:observe-appear .32s ease-out both}
       return `<div class="bar-col">
         <span class="bar-ptr ${ptrCls}">${ptrText}</span>
         <span class="bar-val">${val}</span>
-        <div class="bar-rect ${cls}" style="height:${pct}%"></div>
+        <div class="bar-rect ${cls}" style="height:calc(var(--bar-height, 180px) * ${pct} / 100)"></div>
         <span class="bar-idx">[${i}]</span>
       </div>`;
     }).join('');
