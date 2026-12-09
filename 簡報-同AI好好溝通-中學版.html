@@ -68,7 +68,8 @@ p{margin:0}
 /* ---------- 1 title ---------- */
 .title{align-items:flex-start}
 .title h1{font-size:7.2em;line-height:1.08}
-.floaty{position:absolute;right:5vw;top:15vh;width:44vw;height:70vh;pointer-events:none}
+.floaty{position:absolute;right:5vw;top:50%;width:min(44vw,82vh);aspect-ratio:1.12;transform:translateY(-50%);pointer-events:none}
+.title .lead,.title .qrcard{max-width:44vw}
 .hero-art{position:absolute;left:8%;top:12%;width:88%;aspect-ratio:3/2;object-fit:cover;border-radius:2.2em;box-shadow:0 3vh 8vh rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.15);animation:bob 9s ease-in-out infinite}
 .blind-head{display:flex;align-items:center;gap:3vw}
 .blind-head .blind-art{height:28vh;aspect-ratio:3/2;object-fit:cover;border-radius:1.6em;box-shadow:0 2vh 6vh rgba(0,0,0,.45);margin-left:auto}
@@ -111,10 +112,10 @@ p{margin:0}
 .msg.a{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:.3em}
 .typing::after{content:"▍";animation:blink 1s steps(1) infinite;margin-left:.1em}
 @keyframes blink{50%{opacity:0}}
-.guesses{position:relative;height:56vh}
-.guess{position:absolute;padding:.55em .95em;border-radius:1em;font-size:1.25em;font-weight:700;background:rgba(255,193,77,.14);border:1px dashed var(--amber);color:var(--amber);opacity:0;transform:scale(.6);transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.guesses{min-height:56vh;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:repeat(5,auto);align-content:space-evenly;align-items:center;justify-items:center;gap:.45em}
+.guess{max-width:100%;padding:.5em .7em;border-radius:1em;font-size:1.2em;font-weight:700;text-align:center;background:rgba(255,193,77,.14);border:1px dashed var(--amber);color:var(--amber);opacity:0;transform:scale(.6);transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1)}
 .guess.in{opacity:1;transform:scale(1)}
-.brain{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:7em;color:var(--cyan);line-height:1}.brain .i{stroke-width:1.2}
+.brain{grid-column:2;grid-row:1 / span 5;font-size:4.5em;color:var(--cyan);line-height:1}.brain .i{stroke-width:1.2}
 
 /* ---------- builder ---------- */
 .builder{display:grid;grid-template-columns:1fr 1.15fr;gap:2.4vw;align-items:stretch;height:70vh}
@@ -130,12 +131,12 @@ p{margin:0}
 .meter .track{flex:1;height:.9em;border-radius:1em;background:rgba(255,255,255,.08);overflow:hidden}
 .meter .fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--amber),var(--green));transition:width .6s}
 .out{display:flex;flex-direction:column;gap:1.2vh;min-height:0}
-.promptbox{padding:1.05em 1.25em;font-size:1.18em;line-height:1.68;min-height:9.5em;max-height:27vh;overflow:auto}
+.promptbox{flex:none;padding:.9em 1.2em;font-size:1.18em;line-height:1.55;min-height:7em}
 .promptbox .seg{border-bottom:3px solid var(--c);padding-bottom:.05em;animation:pop .5s}
 .promptbox .empty{color:var(--ink-3)}
 @keyframes pop{from{background:color-mix(in srgb,var(--c) 40%,transparent)}to{background:transparent}}
 .preview{position:relative;flex:1;border-radius:1.4em;overflow:hidden;border:1px solid var(--line);background:#F7F3EC;min-height:0}
-.preview iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform-origin:0 0;pointer-events:none;transition:filter .8s}
+.preview iframe{position:absolute;left:50%;top:50%;width:1600px;height:900px;border:0;pointer-events:none;transition:filter .8s}
 .preview.live iframe{pointer-events:auto}
 .preview .fog{pointer-events:none}
 .preview .live-tip{position:absolute;left:.6em;bottom:.6em;z-index:4;display:none;align-items:center;gap:.4em;padding:.4em 1em;border-radius:999px;background:rgba(30,126,90,.92);color:#fff;font-weight:800;font-size:1em;pointer-events:none;animation:pop2 1.6s ease-in-out infinite alternate}
@@ -145,6 +146,13 @@ p{margin:0}
 @keyframes pop2{from{transform:translateY(0)}to{transform:translateY(-.25em)}}
 .fog .i{width:1.1em;height:1.1em;margin-right:.3em}
 .fog{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.3em;font-size:2.1em;font-weight:900;color:#0B1028;transition:opacity .8s;background:radial-gradient(circle,rgba(247,243,236,.25),rgba(247,243,236,.82))}
+@media (orientation:portrait){
+  .builder{grid-template-columns:1fr;height:auto}
+  .toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .out .preview{width:100%;flex:none;aspect-ratio:16/9}
+  .out .promptbox{min-height:0}
+  .slide[data-builder]{font-size:min(2.65vw,1.55vh)}
+}
 
 /* ---------- vs & compare ---------- */
 .vs{display:grid;grid-template-columns:1fr 1.9fr;gap:2vw;align-items:stretch}
@@ -161,6 +169,32 @@ p{margin:0}
 .keys{display:flex;gap:.6em;flex-wrap:wrap;margin-top:.8em}
 .keys span{font-size:1.05em;padding:.32em .85em;border-radius:1em;border:2px solid var(--c);color:var(--c);font-weight:700;cursor:pointer;transition:transform .12s,background .2s}
 .keys span:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--c) 16%,transparent)}
+
+.talk-slide{gap:2vh;padding-inline:8vw}
+.talk-head{display:flex;align-items:center;justify-content:space-between;gap:1.5em}
+.talk-panel:not([hidden]){display:grid;gap:2vh}
+.quiz-example{padding:1.25em 1.6em;border-left:.3em solid var(--cyan)}
+.quiz-example p{color:var(--ink-2);font-size:1.22em}
+.quiz-example blockquote{margin:.45em 0 0;font-size:2.05em;font-weight:750;line-height:1.45}
+.quiz-statement{font-size:1.65em;line-height:1.5}
+.quiz-controls,.quiz-choices,.quiz-paging{display:flex;align-items:center;gap:.75em}
+.quiz-controls{justify-content:space-between;flex-wrap:wrap}
+.quiz-choices .btn{min-width:4em;justify-content:center;font-size:1.4em}
+.quiz-choices [aria-pressed="true"]{background:var(--cyan);color:var(--bg)}
+.quiz-paging button:disabled{opacity:.4;cursor:default}
+.quiz-feedback{min-height:4.5em;font-size:1.35em;line-height:1.55}
+.quiz-feedback strong{color:var(--amber);margin-right:.6em}
+@media(max-width:650px) and (orientation:portrait){
+  .talk-slide{font-size:clamp(14px,3.8vw,18px);overflow-y:auto;justify-content:safe center}
+  .talk-head{align-items:flex-start;flex-direction:column;gap:.7em}
+  .talk-head h2{font-size:1.9em}
+  .talk-panel:not([hidden]){gap:.8em}
+  .quiz-example{padding:.85em 1em}
+  .quiz-example blockquote{font-size:1.4em}
+  .quiz-statement,.quiz-feedback{font-size:1.1em}
+  .quiz-paging .btn{padding:.65em .9em}
+  #talkCompare .vs.even{grid-template-columns:1fr}
+}
 
 /* ---------- WHY funnel ---------- */
 .why-bar{padding:1.1em 1.4em;display:flex;flex-direction:column;gap:.7em}
@@ -198,24 +232,44 @@ p{margin:0}
 .trap .bk p{font-size:1.26em;line-height:1.6}
 
 /* ---------- showcase ---------- */
-.wall-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5vw;flex-wrap:wrap}
+.slide[data-wall]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-content:stretch;gap:1.6vh;padding:5vh 8vw 8.5vh}
+[data-wall] .lead{max-width:none;font-size:1.2em}
+.wall-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.2vh 1.5vw;flex-wrap:wrap}
 .wall-tabs{display:flex;gap:.7em}
-.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vw}
+.wall-stage{container-type:size;min-width:0;min-height:0;display:grid;place-items:center;--wall-gap:min(1.2vw,1.6vh)}
+/* Two rows of 16:10 cards must fit between the heading and the footer. */
+.wall{width:min(100%,calc((100cqh - var(--wall-gap)) * 2.4 + 2 * var(--wall-gap)));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--wall-gap)}
 .tile{position:relative;border-radius:1em;overflow:hidden;cursor:pointer;background:#F7F3EC;aspect-ratio:16/10;border:1px solid var(--line);transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .35s}
 .tile:hover{transform:translateY(-.6vh) scale(1.03);box-shadow:0 2vh 5vh rgba(0,0,0,.45);z-index:2}
 .tile iframe{position:absolute;left:0;top:0;width:1600px;height:1000px;border:0;transform-origin:0 0;pointer-events:none}
-.tile .cp{position:absolute;top:.5em;right:.5em;z-index:3;display:flex;align-items:center;gap:.35em;padding:.35em .8em;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(11,16,40,.82);color:#fff;font:700 .78em inherit;cursor:pointer;backdrop-filter:blur(6px)}
+.tile .cp{position:absolute;top:.5em;right:.5em;z-index:3;display:flex;align-items:center;gap:.35em;padding:.35em .8em;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(11,16,40,.82);color:#fff;font:700 .78em var(--font);cursor:pointer;backdrop-filter:blur(6px)}
 .tile .cp:hover{background:var(--blue)}
 .tile .cap{position:absolute;left:0;right:0;bottom:0;padding:1.6em .8em .6em;background:linear-gradient(transparent,rgba(11,16,40,.94));font-size:1.02em;font-weight:800}
 .tile .cap small{display:block;font-weight:500;color:var(--ink-2);font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .ph{position:absolute;inset:0;display:grid;place-items:center;color:#5B6478;font-size:1.2em}
+@media (max-width:700px) and (orientation:portrait){
+  .slide[data-wall]{font-size:clamp(11px,3vw,16px);padding-block:4.5vh 8.5vh}
+  .wall-head h2{font-size:2.15em}
+  .wall-tabs{flex-wrap:wrap;gap:.4em}
+  .wall-tabs .btn{font-size:1em;padding:.5em .75em}
+  .wall{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,calc((100cqh - 2 * var(--wall-gap)) * 8 / 9 + var(--wall-gap)))}
+  .tile{aspect-ratio:4/3}
+  .tile .cap{padding:.45em .55em;line-height:1.25;background:rgba(11,16,40,.88)}
+  .tile .cap small{white-space:normal}
+}
 .viewer{position:fixed;inset:0;z-index:30;background:rgba(5,8,22,.94);display:none;flex-direction:column;padding:2vh 2vw;gap:1.4vh}
 .viewer.on{display:flex;animation:zoomin .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes zoomin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .viewer header{display:flex;align-items:center;gap:1em}
-.viewer header h3{flex:1;font-size:1.5em}
-.viewer header q{color:var(--ink-2);font-size:1.1em;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer header h3{flex:1;min-width:0;font-size:1.5em;overflow-wrap:anywhere}
+.viewer header q{max-width:34vw;font-size:1.1em;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
+.viewer header .btn{flex:none}
 .viewer iframe{flex:1;border:0;border-radius:1.2em;background:#F7F3EC;width:100%}
+@media(max-width:650px) and (orientation:portrait){
+  .viewer header{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:.5em;font-size:clamp(12px,3.4vw,16px)}
+  .viewer header h3,.viewer header q{grid-column:1/-1;max-width:none}
+  .viewer header .btn{justify-content:center;padding:.5em .7em}
+}
 
 /* ---------- gemini steps ---------- */
 .gsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:1vw;counter-reset:s}
@@ -230,6 +284,10 @@ p{margin:0}
 
 /* ---------- QR placeholder & end ---------- */
 .qrcard{display:flex;align-items:center;gap:1.4em;padding:1.1em 1.4em;flex-wrap:wrap}
+.workshop-qr{display:grid;justify-items:center;gap:.7em;padding:1em;color:var(--ink);text-decoration:none}
+.workshop-qr img{display:block;width:min(21vw,36vh);height:auto;image-rendering:pixelated}
+.workshop-qr strong{font:700 2.3em/1.1 var(--mono);white-space:nowrap;color:var(--amber)}
+.workshop-qr:hover strong,.workshop-qr:focus-visible strong{text-decoration:underline}
 .qr-slot{width:15.5em;height:15.5em;border-radius:.9em;flex:none;background:rgba(255,255,255,.06);border:2px dashed var(--amber);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;text-align:center;padding:1.2em;color:var(--amber)}
 .qrcard.sm .qr-slot{width:10.5em;height:10.5em;padding:.8em}
 .qr-slot b{font-size:1.15em;line-height:1.35}
@@ -263,10 +321,10 @@ p{margin:0}
   <div class="floaty">
     <svg xmlns="http://www.w3.org/2000/svg" class="hero-art" viewBox="0 0 480 320" role="img" aria-labelledby="art-lesson-title art-lesson-desc"><title id="art-lesson-title">一齊設計白板教材</title><desc id="art-lesson-desc">一位老師指住白板上嘅圓錐曲線，旁邊有一張可編輯嘅對話卡。</desc><rect width="480" height="320" rx="24" fill="#1d3348"/><circle cx="420" cy="36" r="171" fill="#23445b"/><path d="M0 255Q200 210 480 260V320H0Z" fill="#315568"/><g id="lesson-board"><rect x="106" y="34" width="328" height="194" rx="13" fill="#133047" stroke="#87c9c1" stroke-width="6"/><path d="M147 185H326M184 202V69" stroke="#799caa" stroke-width="3"/><path d="M146 159Q215 3 293 169" stroke="#ffd163" stroke-width="7" fill="none"/><circle cx="253" cy="101" r="7" fill="#e98e71"/><path d="M338 77h62m-62 18h42m-42 18h51" stroke="#89cfc7" stroke-width="6" stroke-linecap="round"/></g><g id="teacher"><path d="M32 288q7-80 58-97q36-9 58 31l15 66" fill="#df997d"/><path d="M67 201l-8 68m62-62l12 65" stroke="#f8cc9f" stroke-width="7"/><ellipse cx="96" cy="163" rx="31" ry="35" fill="#e9b795"/><path d="M62 162q-10-52 35-49q42 2 37 43q-21-4-35-18q-8 15-37 24Z" fill="#26303d"/><path d="M139 217l35-19 18-37" stroke="#edb89a" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M191 164l34-44" stroke="#f4d99c" stroke-width="4" stroke-linecap="round"/></g><g id="reply"><path d="M262 204h148q15 0 15 15v47q0 15-15 15h-94l-26 17v-17h-28q-14 0-14-15v-47q0-15 14-15Z" fill="#a4d8cb"/><path d="M271 234h117m-117 18h83" stroke="#244e56" stroke-width="6" stroke-linecap="round"/></g></svg>
     <div class="bub t" style="left:0;top:2%;animation-delay:-1s">整個線性規劃教學網頁</div>
-    <div class="bub a" style="left:60%;top:4%;animation-delay:-3s">初中定高中？<svg class="i"><use href="#ic-think"/></svg></div>
+    <div class="bub a" style="right:0;top:4%;animation-delay:-3s">初中定高中？<svg class="i"><use href="#ic-think"/></svg></div>
     <div class="bub a" style="left:-4%;top:40%;animation-delay:-2s">白板定學生機？</div>
-    <div class="bub t" style="left:4%;top:76%;animation-delay:-.5s">我教高中，要拖限制線、比較頂點…</div>
-    <div class="bub a" style="left:66%;top:80%;animation-delay:-2.5s">明白晒！<svg class="i"><use href="#ic-sparkle"/></svg></div>
+    <div class="bub t" style="left:4%;bottom:13%;animation-delay:-.5s">我教高中，要拖限制線、比較頂點…</div>
+    <div class="bub a" style="right:0;bottom:-4%;animation-delay:-2.5s">明白晒！<svg class="i"><use href="#ic-sparkle"/></svg></div>
   </div>
 </section>
 
@@ -392,17 +450,39 @@ p{margin:0}
   </div>
 </section>
 
-<!-- 9 LOGIC NOT SPELL (NEW!) -->
-<section class="slide" data-title="唔使背咒語！自己打一樣得">
-  <div class="tag">複製之前 · 解除迷思</div>
-  <div class="kicker">老師最常問：我唔跟範本字眼，自己用口語打得唔得？</div>
-  <h2>用字唔係咒語，<span class="grad">邏輯</span>先係關鍵</h2>
+<!-- 9 PROMPT QUIZ -->
+<section class="slide talk-slide" data-title="口語 Prompt：五題是非">
+  <div class="talk-head">
+    <h2>咁樣問 <span class="grad">AI</span>，得唔得？</h2>
+    <button type="button" class="btn tab" id="talkSwitch" aria-controls="talkQuiz talkCompare">睇數學科寫法對照</button>
+  </div>
+  <div class="talk-panel" id="talkQuiz">
+    <div class="kicker" id="quizCount"></div>
+    <div class="glass quiz-example">
+      <p id="quizContext"></p>
+      <blockquote id="quizPrompt"></blockquote>
+    </div>
+    <p class="quiz-statement" id="quizStatement"></p>
+    <div class="quiz-controls">
+      <div class="quiz-choices" role="group" aria-labelledby="quizStatement">
+        <button class="btn ghost" id="quizTrue" type="button" aria-pressed="false">是</button>
+        <button class="btn ghost" id="quizFalse" type="button" aria-pressed="false">非</button>
+      </div>
+      <div class="quiz-paging">
+        <button class="btn tab" id="quizPrev" type="button">上一題</button>
+        <button class="btn tab" id="quizNext" type="button">下一題</button>
+      </div>
+    </div>
+    <p class="quiz-feedback" role="status" aria-live="polite"><strong id="quizVerdict"></strong><span id="quizReason"></span></p>
+  </div>
+  <div class="talk-panel" id="talkCompare" hidden>
+  <div class="kicker">同一個高中數學教學需要，可以點講？</div>
   <div class="vs even" id="compareBox">
-    <div class="glass good f">
+    <div class="glass good">
       <h3><svg class="i"><use href="#ic-note"/></svg> 範本寫法（整齊書面語）</h3>
       <p class="goodtxt"><span class="e" style="--c:var(--cyan)" data-k="0">我係澳門中學數學老師，對象係高中學生。</span><span class="e" style="--c:var(--blue)" data-k="1">學生識畫兩條直線，但容易揀到違反其中一個限制嘅頂點。</span><span class="e" style="--c:var(--violet)" data-k="2">請做 40 分鐘白板單檔 HTML：畀學生先估最佳頂點，再拖動限制線；同步更新可行域、頂點座標同目標值。</span><span class="e" style="--c:var(--pink)" data-k="3">繁體中文、大字大掣、免登入離線可用。</span></p>
     </div>
-    <div class="glass casual f">
+    <div class="glass casual">
       <h3><svg class="i"><use href="#ic-chat"/></svg> 自己把口講（廣東話口語）</h3>
       <p class="goodtxt"><span class="e" style="--c:var(--cyan)" data-k="0">我教緊高中數學，班學生識睇直線圖，</span><span class="e" style="--c:var(--blue)" data-k="1">但成日漏睇一個限制，揀到可行域外面嘅點。</span><span class="e" style="--c:var(--violet)" data-k="2">幫我整頁喺電子白板用嘅網頁，左邊可以郁條限制線，右邊見到每個頂點同目標值，畀佢哋先估再驗證。</span><span class="e" style="--c:var(--pink)" data-k="3">字要夠大後排睇到，用繁體，唔使上網登入。</span></p>
     </div>
@@ -410,7 +490,8 @@ p{margin:0}
   <div class="keys" data-flash-group="compareBox" style="margin-top:0">
     <span style="--c:var(--cyan)" data-k="0">① 對象（對照兩邊）</span><span style="--c:var(--blue)" data-k="1">② 目的</span><span style="--c:var(--violet)" data-k="2">③ 形式</span><span style="--c:var(--pink)" data-k="3">④ 限制</span>
   </div>
-  <p class="glass warn f"><svg class="i"><use href="#ic-bulb"/></svg> <b>範本係拐杖，唔係規矩</b>：就算你唔係一次過打晒一段，而係好似平時同同事傾偈咁<b>分兩三句慢慢補充</b>，只要對話入面有齊呢個邏輯，AI 一樣做出同樣質素！</p>
+  <p class="glass warn"><svg class="i"><use href="#ic-bulb"/></svg> 你可以好似同同事傾偈咁，<b>分兩三句慢慢補充</b>。例如先話畀 AI 知學生點樣揀錯頂點，試完先講白板上邊啲字要再放大。</p>
+  </div>
 </section>
 
 <!-- 10 FEEDBACK -->
@@ -458,8 +539,8 @@ p{margin:0}
       <button class="btn tab" type="button" data-grp="B">第二組：數理・資訊・家政 (6)</button>
     </div>
   </div>
-  <div class="wall" id="wall"></div>
-  <p class="lead" style="font-size:1.2em">撳任何一張卡即場試玩 · 唔使登入、單檔離線 · <span class="hl">複製 Prompt 入 Gemini Chat／Work，再改成自己班嘅課題</span></p>
+  <div class="wall-stage"><div class="wall" id="wall"></div></div>
+  <p class="lead">撳任何一張卡即場試玩 · 唔使登入、單檔離線 · <span class="hl">複製 Prompt 入 Gemini Chat／Work，再改成自己班嘅課題</span></p>
 </section>
 
 <!-- 14 GEMINI -->
@@ -483,10 +564,14 @@ p{margin:0}
   <div class="kicker">兩條路任揀：自己打定改範例都得</div>
   <h2>實作：<span class="grad">揀課題同 Prompt</span></h2>
   <div class="row" style="gap:3vw;align-items:center;flex-wrap:nowrap">
-    <div class="glass qrcard"><div><strong>中學示範教件</strong><p>先試玩，再揀一份 Prompt。</p><a class="btn" href="index.html" target="_blank" rel="noopener">打開教件庫 ↗</a></div></div>
+    <a class="glass workshop-qr" href="https://is.gd/elctpaitraining" target="_blank" rel="noopener">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA9gAAAPYAQAAAAAJUWzcAAAD2ElEQVR42u3dQW7cMAwFULLo/a/Mrhq4EqnYToui6MsiSMYz8wBp80FQVFb8tZ9vwWaz2Ww2m81ms9lsNpvNZrPZbDabzWaz2Ww2m81ms9lsNpvNZrPZ7H/F/n79J7t3LA3qGVE/fy+fqssb7nyb/Waz2Ww2m81ms5e4XVv2ju6V9lFsKb2GDN9+v/1ms9lsNpvNZrNjrp+39fCPV66pu62f76G9/Tb7zWaz2Ww2m81m38/nh5+PWH4N6nFJ4GnN2Ww2m81ms9nsP5/Pa6uiX6vlS27fO1usOZvNZrPZbDab/S6f11A5vz6qLr23PedlzdlsNpvNZrPZ7Lf5PG/Xzw+ZPI8jXOw3m81ms9lsNpsdN+a3HNrOrxG9hnks+VnB3Jqz2Ww2m81ms9lP5ysuRe/qntY86aU++x77zWaz2Ww2m81mP5p/nkNjeQ65Pboont1QF/PP2Ww2m81ms9nsd/0tT1P64e+9R91+s9lsNpvNZrPZcTwfumfpJVRXN1Nxb4w5XGBkzdlsNpvNZrPZ7HhYP28PhLad59dX9rfF8dCo/Waz2Ww2m81ms8/95zGPTDwcF43j3+3H7TebzWaz2Ww2mx337g9tQ/X1btDl/tApgcfxkf1ms9lsNpvNZrMP+bzmu0TbjvS6cYVomq/IZrPZbDabzWbHl+af75NYcj7vOU1Q//Q+I/vNZrPZbDabzWY/mq+4HxGt+ebQGMK5+edsNpvNZrPZbPYX7w+tuR7e1sbbES6HA6f2m81ms9lsNpvNvj9f8dzosjyKaGakx9zNbr/ZbDabzWaz2eyn/ec55+3zXaLTOHT952w2m81ms9lsdjyZr5jdVJY9k+fQjj41wOhvYbPZbDabzWazX+TzGq4firlZJYd29Hb6ojVns9lsNpvNZrOf3k+UQ6v5ktj3R1NWT2vOZrPZbDabzWZ/4f7Q/DWo770ue/De0/t+Ian+czabzWaz2Ww2O17NPz+Mc9mL7TUUz3MI9vabzWaz2Ww2m82OY/08h1r6NWDnjcHm01FTa85ms9lsNpvNZr87H7o3oi+F9KXb/HyA1Jqz2Ww2m81ms9nv+s9zrnjX3NOyBPjsPpj6W9hsNpvNZrPZ7OfnQ+PYr1LdOdD82QnTZnLzW9hsNpvNZrPZ7N+Yz9t7i5ajoMvblqf6z9lsNpvNZrPZ7Bf5vOZxizGUynP+hsMBUvvNZrPZbDabzWbHPF8xj7PQ98aVw1HQmnvU7TebzWaz2Ww2m/2V+efWnM1ms9lsNpvNZrPZbDabzWaz2Ww2m81ms9lsNpvNZrPZbDabzWaz/3v7B3ihBMDed68+AAAAAElFTkSuQmCC" alt="工作坊 Notion 教材 QR Code">
+      <strong>is.gd/elctpaitraining</strong>
+      <span>電腦輸入網址，手機掃碼</span>
+    </a>
     <div class="steps" style="grid-template-columns:1fr;gap:1.2vh;flex:1">
       <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>1</b><p><strong>先揀一個真實課題</strong>：諗下下星期堂上最想解決嘅教學位</p></div>
-      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>2</b><p><strong>揀你順手嘅起手式</strong>：直接用<strong>自己把口打</strong>（跟足對象／目的／形式／限制），或者到教件庫<strong>複製範例改自己課題</strong></p></div>
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>2</b><p>你可以<strong>自己寫 Prompt</strong>，亦可以<strong>任揀一份教件，複製佢嘅 Prompt</strong>，改成你班嘅課題、程度同課堂活動。</p></div>
       <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>3</b><p>打開 <strong>Gemini Chat／Work</strong>，生成第一版後<strong>至少做兩輪具體回饋</strong></p></div>
     </div>
   </div>
@@ -673,9 +758,13 @@ const openViewer = idx => {
 
 const fitFrames = () => {
   wall.querySelectorAll('.tile').forEach(t => { const f = t.querySelector('iframe'); if (f) f.style.transform = `scale(${t.clientWidth / 1600})`; });
-  const pv = $('preview'), pf = pv && pv.querySelector('iframe');
-  if (pf) pf.style.transform = `scale(${Math.max(pv.clientWidth / 1600, pv.clientHeight / 900)})`;
 };
+const preview = $('preview');
+const previewFrame = preview.querySelector('iframe');
+new ResizeObserver(() => {
+  const scale = Math.min(preview.clientWidth / 1600, preview.clientHeight / 900);
+  previewFrame.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}).observe(preview);
 
 const renderWall = () => {
   wall.innerHTML = '';
@@ -772,9 +861,13 @@ cloud.addEventListener('click', e => {
 
 /* ---------- chat sim ---------- */
 const GUESS = ['初中定高中？','限制條件係乜？','繁體定簡體？','白板定手機？','要唔要登入？','教新課定講錯題？','要唔要畫可行域？','可唔可以重試？','學生程度點？','40 分鐘點編排？'];
-const POS = [[8,6],[50,4],[2,26],[60,24],[10,72],[52,70],[28,86],[0,50],[60,48],[28,12]];
 const gWrap = $('guesses');
-GUESS.forEach((g, i) => { const d = document.createElement('div'); d.className = 'guess'; d.textContent = g; d.style.left = POS[i][0] + '%'; d.style.top = POS[i][1] + '%'; gWrap.appendChild(d); });
+GUESS.forEach(g => {
+  const bubble = document.createElement('div');
+  bubble.className = 'guess';
+  bubble.textContent = g;
+  gWrap.appendChild(bubble);
+});
 let chatTimers = [];
 const runChat = on => {
   chatTimers.forEach(clearTimeout); chatTimers = [];
@@ -868,9 +961,85 @@ const ov = $('ov');
 slides.forEach((s, i) => { const b = document.createElement('button'); b.innerHTML = `<small>${i + 1}</small>${s.dataset.title || ''}`; b.onclick = () => { go(i, 0); toggleOv(false); }; ov.appendChild(b); });
 const toggleOv = on => { $('overview').classList.toggle('on', on); ov.querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === cur)); };
 
+/* ---------- teacher prompt quiz ---------- */
+const promptQuiz = [
+  {
+    context: 'AI 啱啱出咗十題葡文練習，每題下面都有答案。老師覆佢：',
+    prompt: '多咗喎。留頭三題，答案放晒最尾，畀我印。',
+    statement: '老師要再貼一次嗰三題，AI 先知要留邊幾題。',
+    answer: false,
+    reason: '同一段對話已經有齊十題。「頭三題」講明留邊幾題，「答案放晒最尾」連印出嚟點排都交代咗。'
+  },
+  {
+    context: '初一英文堂，老師想出幾題畀學生即堂做。',
+    prompt: '我班學生成日撈亂 yesterday 同 tomorrow。整四句，一句留個窿，畀佢哋揀返啱嗰個。',
+    statement: '老師冇用「填充題」呢個名，AI 都知道學生要做咩。',
+    answer: true,
+    reason: '「四句」「一句留個窿」「揀返啱嗰個」已經描述咗成個做法。開頭嗰兩個英文詞就係選項。'
+  },
+  {
+    context: '老師試玩緊 AI 啱啱整好嘅白板問答，每十秒會自動跳題。',
+    prompt: '喂，未講完就跳咗。個 timer 拆咗佢，我撳『下一題』先好轉。',
+    statement: '改完之後，老師可以用呢句說話驗收個白板。',
+    answer: true,
+    reason: '停喺同一題等十幾秒，題目應該仲喺度。撳「下一題」先至轉，就係老師想要嘅效果。'
+  },
+  {
+    context: '中文科老師貼咗三句描寫心情嘅句子，想示範點樣寫得生動啲。',
+    prompt: '『佢好緊張』我會寫『佢揸住張講稿，隻手一路震』。頭先嗰三句都咁改，留返本身嗰種心情。',
+    statement: '「都咁改」太含糊，老師要補返個寫作手法嘅名稱，AI 先有依據。',
+    answer: false,
+    reason: '睇「好緊張」點樣變成「隻手一路震」，就見到老師想用動作寫出心情。「留返本身嗰種心情」仲講清楚改寫嘅界線。'
+  },
+  {
+    context: '老師準備提醒家長今個星期五嘅校外活動。',
+    prompt: '星期五去科學館，朝早八點學校門口等，帶水。幫我寫兩句 WhatsApp 畀家長。',
+    statement: '就咁打一段，AI 已經知道寫畀邊個、要提邊幾件事，同埋寫幾長。',
+    answer: true,
+    reason: '「畀家長」講明寫畀邊個，「兩句 WhatsApp」講明寫幾長。行程、集合時間、地點同要帶嘅嘢亦齊晒。就算冇分欄，AI 都有足夠資料起稿。'
+  }
+];
+let quizIndex = 0;
+const quizPicks = Array(promptQuiz.length).fill(null);
+function renderPromptQuiz() {
+  const item = promptQuiz[quizIndex];
+  const pick = quizPicks[quizIndex];
+  $('quizCount').textContent = '是非題　' + (quizIndex + 1) + ' / ' + promptQuiz.length;
+  $('quizContext').textContent = item.context;
+  $('quizPrompt').textContent = '「' + item.prompt + '」';
+  $('quizStatement').textContent = '判斷呢個講法：' + item.statement;
+  $('quizTrue').setAttribute('aria-pressed', String(pick === true));
+  $('quizFalse').setAttribute('aria-pressed', String(pick === false));
+  $('quizPrev').disabled = quizIndex === 0;
+  $('quizNext').textContent = quizIndex === promptQuiz.length - 1 ? '重新開始' : '下一題';
+  const verdict = pick === item.answer ? '答啱喇！' : '答案係「' + (item.answer ? '是' : '非') + '」。';
+  $('quizVerdict').textContent = pick === null ? '' : verdict;
+  $('quizReason').textContent = pick === null ? '' : item.reason;
+}
+function answerPromptQuiz(pick) {
+  quizPicks[quizIndex] = pick;
+  renderPromptQuiz();
+}
+$('quizTrue').onclick = () => answerPromptQuiz(true);
+$('quizFalse').onclick = () => answerPromptQuiz(false);
+$('quizPrev').onclick = () => { quizIndex--; renderPromptQuiz(); };
+$('quizNext').onclick = () => {
+  if (quizIndex === promptQuiz.length - 1) { quizPicks.fill(null); quizIndex = 0; }
+  else { quizIndex++; }
+  renderPromptQuiz();
+};
+renderPromptQuiz();
+const showTalkQuiz = showQuiz => {
+  $('talkQuiz').hidden = !showQuiz;
+  $('talkCompare').hidden = showQuiz;
+  $('talkSwitch').textContent = showQuiz ? '睇數學科寫法對照' : '返去做是非題';
+};
+$('talkSwitch').onclick = () => showTalkQuiz($('talkQuiz').hidden);
+
 /* ---------- navigation ---------- */
 const frags = s => [...s.querySelectorAll('.f')];
 const enter = (s, on) => {
+  if (on && s.classList.contains('talk-slide')) showTalkQuiz(true);
   if (s.hasAttribute('data-cloud')) { if (on) setTimeout(() => buildCloud(true), 80); else { cloudTimers.forEach(clearTimeout); cloud.innerHTML = ''; } }
   if (s.hasAttribute('data-chat')) runChat(on);
   if (s.hasAttribute('data-wall')) { loadWall(on); if (on) setTimeout(fitFrames, 50); }
@@ -893,6 +1062,7 @@ const next = () => { const f = frags(slides[cur]).find(x => !x.classList.contain
 const prev = () => { const fs = frags(slides[cur]).filter(x => x.classList.contains('in')); if (fs.length) fs[fs.length - 1].classList.remove('in'); else if (cur > 0) go(cur - 1, 'all'); };
 const overlayOpen = () => $('viewer').classList.contains('on') || $('reveal').classList.contains('on');
 document.addEventListener('keydown', e => {
+  if ([' ', 'Enter'].includes(e.key) && e.target.closest('.talk-slide.on button')) return;
   if (e.target.closest && e.target.closest('input,textarea')) return;
   if (e.key === 'Escape') { if ($('viewer').classList.contains('on')) $('vclose').click(); $('reveal').classList.remove('on'); toggleOv(false); return; }
   if (overlayOpen()) return;
