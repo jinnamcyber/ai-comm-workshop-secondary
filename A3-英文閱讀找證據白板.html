@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>閱讀理解「找證據」螢光筆白板</title>
+<style>
+:root{
+  --bg:#FAF9F6; --card:#FFFFFF; --ink:#1B2A4A; --ink-2:#51607A; --line:#DCE3EE;
+  --primary:#1B2A4A; --primary-soft:#EEF2F7;
+  --accent:#C85A32; --accent-soft:#FBECE6;
+  --good:#1E8E5A; --good-soft:#E2F5EC;
+  --hint:#D98A1F; --hint-soft:#FDF2DC;
+  --radius:20px;
+  --shadow:0 6px 0 rgba(27,42,74,.08), 0 14px 28px rgba(27,42,74,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px 12px;gap:14px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;user-select:none}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.76rem;padding:7px 15px;border-radius:999px;border:2px solid rgba(200,90,50,.28)}
+.title{font-size:1.3rem;font-weight:900;color:var(--primary)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.btn{min-height:60px;padding:10px 18px;border-radius:15px;font-weight:800;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.14);transition:transform .08s, box-shadow .08s, background .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(27,42,74,.14)}
+.btn-primary{background:var(--primary);color:#fff;border-color:#111C33;box-shadow:0 4px 0 #0D1628}
+.btn-accent{background:var(--accent);color:#fff;border-color:#A54320;box-shadow:0 4px 0 #8A3618}
+.btn-good{background:var(--good);color:#fff;border-color:#146E44;box-shadow:0 4px 0 #105A37}
+.btn-soft{background:var(--primary-soft);color:var(--primary);border-color:#CBD6E6;box-shadow:0 4px 0 rgba(27,42,74,.12)}
+.btn-toggle.active{background:var(--hint-soft);color:#7E4D08;border-color:var(--hint);box-shadow:0 4px 0 rgba(217,138,31,.3)}
+
+/* Header timer */
+.timer-wrap{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:15px;padding:4px 8px;min-height:60px}
+.timer-display{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;font-size:.9rem;color:var(--primary);min-width:62px;text-align:center}
+.timer-display.urgent{color:var(--accent);animation:pop .7s infinite}
+.t-mini{min-height:46px;padding:4px 10px;border-radius:10px;font-size:.74rem;font-weight:900;background:#fff;color:var(--primary);border:2px solid #CBD6E6}
+.t-mini.running{background:var(--accent);color:#fff;border-color:#A54320}
+
+/* 4-stage lesson pacing bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-btn{min-height:60px;padding:10px 12px;border-radius:16px;font-weight:800;font-size:.82rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.08);display:flex;align-items:center;justify-content:center;gap:6px}
+.stage-btn:active{transform:translateY(3px)}
+.stage-btn.active{background:var(--primary);color:#fff;border-color:#111C33;box-shadow:0 4px 0 #0D1628}
+.stage-time{font-size:.7rem;opacity:.85;background:rgba(27,42,74,.08);padding:2px 8px;border-radius:999px}
+.stage-btn.active .stage-time{background:rgba(255,255,255,.18);color:#fff}
+
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{flex:1;min-width:260px;min-height:58px;padding:10px 18px;border-radius:16px;font-weight:800;font-size:.86rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.08)}
+.tab.active{background:var(--accent);color:#fff;border-color:#A54320;box-shadow:0 4px 0 #8A3618}
+
+.stage-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.stage-panel.active{display:flex}
+
+.grid{flex:1;display:grid;grid-template-columns:1.18fr 1fr;gap:16px;align-items:stretch}
+.grid-2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.passage-title{font-size:1.05rem;font-weight:900;color:var(--primary)}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Clickable sentences */
+.passage-box{display:flex;flex-direction:column;gap:8px;flex:1}
+.sent-btn{width:100%;text-align:left;padding:11px 14px;border-radius:14px;background:var(--primary-soft);border:2px solid transparent;line-height:1.58;font-size:.88rem;font-weight:600;color:var(--ink);transition:background .15s, border-color .15s;display:flex;gap:10px;align-items:flex-start}
+.sent-num{flex-shrink:0;width:30px;height:30px;border-radius:999px;background:#D4DFEE;color:var(--primary);font-size:.74rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+.sent-btn.selected{background:#FFF0B8;border-color:var(--hint);box-shadow:inset 0 -3px 0 rgba(217,138,31,.4)}
+.sent-btn.selected .sent-num{background:var(--hint);color:#fff}
+.sent-btn.verified{background:var(--good-soft);border-color:var(--good);animation:pop .3s ease}
+.sent-btn.verified .sent-num{background:var(--good);color:#fff}
+
+.gloss{display:none;background:var(--accent-soft);color:var(--accent);font-size:.72rem;font-weight:800;padding:1px 7px;border-radius:6px;margin:0 2px}
+.show-gloss .gloss{display:inline}
+.show-gloss .vocab-word{text-decoration:underline dotted var(--accent);text-underline-offset:4px;font-weight:800}
+
+/* Question pane */
+.q-nav{display:flex;gap:8px}
+.q-pill{flex:1;min-height:48px;border-radius:12px;font-weight:900;font-size:.8rem;background:var(--primary-soft);color:var(--ink-2);border:2px solid #CBD6E6}
+.q-pill.active{background:var(--primary);color:#fff;border-color:#111C33}
+.q-pill.done{background:var(--good-soft);color:#115334;border-color:var(--good)}
+
+.step-box{background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:4px}
+.step-tag{font-size:.72rem;font-weight:900;color:var(--accent)}
+.ev-status{font-size:.82rem;font-weight:800;color:var(--ink-2)}
+.ev-status.has-pick{color:#7E4D08}
+.ev-status.matched{color:#115334}
+
+.q-stem{font-size:.94rem;font-weight:900;line-height:1.45;color:var(--primary)}
+.options{display:flex;flex-direction:column;gap:9px}
+.opt-btn{min-height:58px;width:100%;text-align:left;padding:11px 14px;border-radius:14px;font-size:.84rem;font-weight:800;background:#fff;border:2px solid #C6D1E2;box-shadow:0 3px 0 rgba(27,42,74,.1);display:flex;align-items:center;gap:12px}
+.opt-btn:active{transform:translateY(2px)}
+.opt-letter{width:32px;height:32px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.opt-btn.picked{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.opt-btn.picked .opt-letter{background:var(--primary);color:#fff}
+.opt-btn.correct{background:var(--good-soft);border-color:var(--good);color:#115334;animation:pop .28s ease}
+.opt-btn.correct .opt-letter{background:var(--good);color:#fff}
+
+.feedback{border-radius:14px;padding:12px 14px;font-size:.82rem;line-height:1.5;display:none;border:2px solid transparent}
+.feedback.show{display:block;animation:pop .25s ease}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#115334}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#7E4D08}
+
+.controls{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}
+.controls .btn{flex:1;min-width:130px}
+
+/* Warmup & Strategy boxes */
+.info-box{background:var(--primary-soft);border-left:6px solid var(--primary);border-radius:14px;padding:14px 16px;font-size:.86rem;line-height:1.55}
+.vocab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.vocab-card{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+
+footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2)}
+@keyframes pop{0%{transform:scale(.97)}55%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.04vw,19px)}
+  body{padding:10px 14px 8px;gap:9px}
+  .card{padding:12px 14px;gap:8px}
+  .btn,.tab,.opt-btn,.stage-btn,.timer-wrap{min-height:50px}
+  .sent-btn{padding:8px 10px;line-height:1.45}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,19px)}
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .grid,.grid-2,.vocab-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">英文 · 中學閱讀</span>
+    <h1 class="title">閱讀理解「找證據」螢光筆白板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-wrap" aria-label="課堂計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button class="t-mini" data-min="1" type="button">1'</button>
+      <button class="t-mini" data-min="3" type="button">3'</button>
+      <button class="t-mini" data-min="5" type="button">5'</button>
+      <button class="t-mini" id="btnTimerStop" type="button">⏹</button>
+    </div>
+    <button class="btn" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn" id="btnReset" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" role="tablist" aria-label="40分鐘課堂節奏">
+  <button class="stage-btn active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-btn" data-stage="2" type="button">② 互動講解 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<nav class="tabs" role="tablist" aria-label="閱讀文章選擇">
+  <button class="tab active" data-passage="green" type="button">🚌 Macao's Green Transport（澳門綠色交通）</button>
+  <button class="tab" data-passage="ai" type="button">🤖 AI &amp; Student Study Habits（AI 與學習習慣）</button>
+</nav>
+
+<!-- STAGE 1: Pre-reading Warm-up (5') -->
+<section class="stage-panel active" id="stage1">
+  <div class="grid-2">
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--accent)">① 導入暖身（5 分鐘）· 讀前預測與生活連結</strong>
+      <div class="passage-title" id="warmTitle"></div>
+      <div class="info-box" id="warmPrompt"></div>
+      <div class="info-box" style="border-left-color:var(--accent);background:var(--accent-soft);color:#782E14">
+        <strong>🎯 今日閱讀策略：</strong>先抓題目關鍵字（Keywords）→ 回到原文用螢光筆鎖定證據句（Locate Evidence）→ 最後才選 A/B/C/D，拒絕「憑感覺亂猜」！
+      </div>
+      <button class="btn btn-primary" style="margin-top:auto" type="button" onclick="window._goStage(2)">進入 ② 互動講解（帶讀與生字掃描） →</button>
+    </section>
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--primary)">讀前核心詞彙預熱（點擊朗讀）</strong>
+      <div class="vocab-grid" id="warmVocab"></div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 2: Guided Reading & Strategy Demo (15') -->
+<section class="stage-panel" id="stage2">
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <div class="passage-title" id="teachTitle"></div>
+        <div class="tool-row">
+          <button class="btn btn-toggle" id="btnTeachGloss" type="button">📖 生字小提示</button>
+          <button class="btn btn-soft" id="btnTeachRead" type="button">🔊 朗讀全文</button>
+        </div>
+      </div>
+      <div style="font-size:.76rem;color:var(--ink-2);font-weight:700">點擊任意句子即可高亮並單句朗讀，方便教師在白板逐句拆解主旨。</div>
+      <div class="passage-box" id="teachPassageBox"></div>
+    </section>
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--accent)">② 互動講解（15 分鐘）· 文本結構導覽</strong>
+      <div class="info-box" id="teachStructure"></div>
+      <div class="info-box" style="border-left-color:var(--good);background:var(--good-soft);color:#115334">
+        <strong>👩‍🏫 教師示範「三步找證據」：</strong><br>
+        1. 圈出題目疑問詞（Why / How / What）與名詞。<br>
+        2. 快速掃讀原文，找出同義詞替換（如 <code>cut</code> = <code>reduce</code>）。<br>
+        3. 畫上螢光筆並口頭驗證邏輯是否完全對應。
+      </div>
+      <button class="btn btn-accent" style="margin-top:auto" type="button" onclick="window._goStage(3)">進入 ③ 實作挑戰（找證據答題） →</button>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 3: Evidence Highlighter Challenge (15') -->
+<section class="stage-panel" id="stage3">
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <div class="passage-title" id="passageTitle"></div>
+        <div class="tool-row">
+          <button class="btn btn-toggle" id="btnGloss" type="button">📖 生字小提示</button>
+          <button class="btn btn-soft" id="btnReadAll" type="button">🔊 朗讀全文</button>
+        </div>
+      </div>
+      <div style="font-size:.76rem;color:var(--ink-2);font-weight:700">
+        🖍️ 步驟 1：點擊文章中支持答案的句子畫上螢光筆（黃色＝已選，綠色＝正確證據）。
+      </div>
+      <div class="passage-box" id="passageBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="q-nav" id="qNav"></div>
+      <div class="step-box">
+        <span class="step-tag">STEP 1 · 先在左邊點選證據句</span>
+        <div class="ev-status" id="evStatus">尚未在左方文章點選證據句</div>
+      </div>
+      <div class="q-stem" id="qStem"></div>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+      <div class="controls">
+        <button class="btn btn-primary" id="btnCheck" type="button">✓ 核對證據與答案</button>
+        <button class="btn btn-good" id="btnNext" type="button">下一題 →</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 4: Exit Ticket & Summary (5') -->
+<section class="stage-panel" id="stage4">
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <strong style="font-size:.82rem;color:var(--accent)">④ 總結檢核（5 分鐘）· 本篇證據地圖回顧</strong>
+        <span class="chip" id="summaryScore">已完成：0 / 4 題</span>
+      </div>
+      <div id="evidenceRecap" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--primary)">離堂思考（Exit Ticket）</strong>
+      <div class="info-box" id="exitReflection"></div>
+      <div class="info-box" style="border-left-color:var(--good);background:var(--good-soft);color:#115334">
+        <strong>📌 同義替換（Paraphrasing）筆記：</strong><br>
+        英文閱讀題常不直接照抄原文單字，例如 <code>cut carbon emissions</code> 對應 <code>reduce carbon emissions</code>、<code>road jams</code> 對應 <code>traffic jams</code>。找證據時要留意「意思相同」的表達！
+      </div>
+      <button class="btn btn-primary" style="margin-top:auto" type="button" onclick="window._goStage(3)">返回 ③ 繼續挑戰未完成題目</button>
+    </section>
+  </div>
+</section>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  const PASSAGES = {
+    green: {
+      title: "Macao's Green Transport",
+      warmPrompt: "你每天上學乘搭甚麼交通工具？如果澳門想減少空氣污染與交通擠塞，你覺得最有效的方法是甚麼？請同學先舉手分享 2 個想法。",
+      structure: "<strong>文章脈絡（共 7 句）：</strong><br>• 第 1 句：點出澳門人口稠密與交通問題。<br>• 第 2–4 句：政府三大綠色措施（電動巴士、輕軌、遮蔭行人步道）。<br>• 第 5–6 句：學校推廣與市民感受。<br>• 第 7 句：專家總結綠色交通關鍵。",
+      exitQ: "請每位同學用一句英文或中文說出：除了文章提到的措施外，我們在日常生活中還可以怎樣支持澳門綠色出行？",
+      vocabs: [
+        { en: "carbon emissions", zh: "碳排放" },
+        { en: "commuters", zh: "通勤者" },
+        { en: "pedestrian walkways", zh: "行人步道" },
+        { en: "densely populated", zh: "人口稠密的" }
+      ],
+      sentences: [
+        { html: "As one of the most <span class='vocab-word'>densely populated</span><span class='gloss'>人口稠密</span> cities in the world, Macao faces heavy traffic every morning.", plain: "As one of the most densely populated cities in the world, Macao faces heavy traffic every morning." },
+        { html: "To cut <span class='vocab-word'>carbon emissions</span><span class='gloss'>碳排放</span>, the government has replaced hundreds of diesel buses with electric and hybrid models since 2020.", plain: "To cut carbon emissions, the government has replaced hundreds of diesel buses with electric and hybrid models since 2020." },
+        { html: "The Light Rapid Transit (LRT) now links Taipa, Cotai, and Barra, helping <span class='vocab-word'>commuters</span><span class='gloss'>通勤者</span> avoid road jams across the bridges.", plain: "The Light Rapid Transit (LRT) now links Taipa, Cotai, and Barra, helping commuters avoid road jams across the bridges." },
+        { html: "In addition, shaded <span class='vocab-word'>pedestrian walkways</span><span class='gloss'>行人步道</span> with lifts allow students and elderly residents to walk safely in hot weather.", plain: "In addition, shaded pedestrian walkways with lifts allow students and elderly residents to walk safely in hot weather." },
+        { html: "Local schools also encourage teenagers to take public transport instead of private cars by offering green-travel <span class='vocab-word'>challenges</span><span class='gloss'>挑戰活動</span>.", plain: "Local schools also encourage teenagers to take public transport instead of private cars by offering green-travel challenges." },
+        { html: "Although parking spaces remain <span class='vocab-word'>limited</span><span class='gloss'>有限的</span>, many families agree that cleaner air makes the city much more comfortable.", plain: "Although parking spaces remain limited, many families agree that cleaner air makes the city much more comfortable." },
+        { html: "Transport experts believe that combining clean buses, rail lines, and safe footpaths is the <span class='vocab-word'>key</span><span class='gloss'>關鍵</span> to a greener Macao.", plain: "Transport experts believe that combining clean buses, rail lines, and safe footpaths is the key to a greener Macao." }
+      ],
+      questions: [
+        { stem: "Q1. Why has the government replaced diesel buses with electric and hybrid models?", evidence: 1, options: ["To reduce carbon emissions", "To build more parking spaces", "To replace the LRT stations", "To make bus tickets free"], answer: 0, explain: "第 2 句明確提到 'To cut carbon emissions...'，即為了減少碳排放。" },
+        { stem: "Q2. How does the Light Rapid Transit (LRT) help daily commuters?", evidence: 2, options: ["It provides free umbrellas on rainy days", "It helps them avoid traffic jams across the bridges", "It replaces all private cars in Cotai", "It only operates on weekends"], answer: 1, explain: "第 3 句指出輕軌 'helping commuters avoid road jams across the bridges'。" },
+        { stem: "Q3. What makes walking easier for students and elderly residents in hot weather?", evidence: 3, options: ["Extra underground car parks", "Faster taxis in the city centre", "Shaded pedestrian walkways with lifts", "Longer school holidays"], answer: 2, explain: "第 4 句說明 'shaded pedestrian walkways with lifts' 讓步行更安全舒適。" },
+        { stem: "Q4. According to transport experts, what is the key to a greener Macao?", evidence: 6, options: ["Closing all bridges to buses", "Combining clean buses, rail lines, and safe footpaths", "Building wider highways for private cars", "Stopping school green-travel challenges"], answer: 1, explain: "第 7 句總結：結合環保巴士、軌道交通與安全步行系統才是關鍵。" }
+      ]
+    },
+    ai: {
+      title: "AI & Student Study Habits",
+      warmPrompt: "你平時溫習或做功課時有用過 AI 工具嗎？你覺得 AI 最能幫到你的地方是甚麼，又有哪些潛在風險？",
+      structure: "<strong>文章脈絡（共 7 句）：</strong><br>• 第 1–3 句：中學生使用 AI 的普遍情況與正面幫助。<br>• 第 4–5 句：老師的擔憂（過度依賴與資訊失準）。<br>• 第 6–7 句：學校引導策略與總結（把 AI 當成耐心的導師而非捷徑）。",
+      exitQ: "如果下週有一份英文寫作功課，你會怎樣制定一條「負責任使用 AI」的個人守則？",
+      vocabs: [
+        { en: "summarize", zh: "撮要／總結" },
+        { en: "critical thinking", zh: "批判性思維" },
+        { en: "inaccurate", zh: "不準確的" },
+        { en: "responsible", zh: "負責任的" }
+      ],
+      sentences: [
+        { html: "Over the past two years, AI study tools have become common among <span class='vocab-word'>secondary</span><span class='gloss'>中學</span> students around the world.", plain: "Over the past two years, AI study tools have become common among secondary students around the world." },
+        { html: "Many learners use AI to <span class='vocab-word'>summarize</span><span class='gloss'>撮要／總結</span> long articles, check grammar mistakes, or practise English conversation after class.", plain: "Many learners use AI to summarize long articles, check grammar mistakes, or practise English conversation after class." },
+        { html: "A recent school survey showed that students who ask AI for <span class='vocab-word'>step-by-step</span><span class='gloss'>循序漸進的</span> hints understand Maths problems better.", plain: "A recent school survey showed that students who ask AI for step-by-step hints understand Maths problems better." },
+        { html: "However, teachers warn that copying full essays directly from AI stops students from building <span class='vocab-word'>critical thinking</span><span class='gloss'>批判性思維</span> skills.", plain: "However, teachers warn that copying full essays directly from AI stops students from building critical thinking skills." },
+        { html: "AI systems can also produce <span class='vocab-word'>inaccurate</span><span class='gloss'>不準確的</span> dates or fake sources, so students must verify facts with trusted textbooks.", plain: "AI systems can also produce inaccurate dates or fake sources, so students must verify facts with trusted textbooks." },
+        { html: "To guide <span class='vocab-word'>responsible</span><span class='gloss'>負責任的</span> use, several schools now ask students to attach a short reflection explaining how they used AI.", plain: "To guide responsible use, several schools now ask students to attach a short reflection explaining how they used AI." },
+        { html: "When used as a patient tutor rather than a shortcut, AI can make independent learning more <span class='vocab-word'>effective</span><span class='gloss'>有效的</span>.", plain: "When used as a patient tutor rather than a shortcut, AI can make independent learning more effective." }
+      ],
+      questions: [
+        { stem: "Q1. According to the survey, which habit helps students understand Maths better?", evidence: 2, options: ["Copying the final answer immediately", "Asking AI for step-by-step hints", "Avoiding textbooks completely", "Using AI only before exams"], answer: 1, explain: "第 3 句指出向 AI 索取 step-by-step hints 的學生更能理解數學題。" },
+        { stem: "Q2. What is teachers' main worry when students copy full essays from AI?", evidence: 3, options: ["It stops them from developing critical thinking skills", "It makes their computers run too slowly", "It increases electricity bills at home", "It makes essays too short to grade"], answer: 0, explain: "第 4 句提醒直接照抄會阻礙培養 critical thinking skills。" },
+        { stem: "Q3. Why should students still check AI answers against trusted textbooks?", evidence: 4, options: ["Textbooks are always shorter than AI replies", "AI can generate inaccurate dates or fake sources", "AI cannot read English sentences", "Teachers forbid using the internet"], answer: 1, explain: "第 5 句提到 AI 可能產生 inaccurate dates or fake sources，故必須核實。" },
+        { stem: "Q4. How are some schools encouraging responsible AI use in assignments?", evidence: 5, options: ["By banning all tablets in classrooms", "By letting AI grade every student automatically", "By asking students to add a short reflection on how they used AI", "By removing all writing homework"], answer: 2, explain: "第 6 句指出學校要求學生附上簡短反思（short reflection）。" }
+      ]
+    }
+  };
+
+  let stage = 1, passageKey = "green", qIdx = 0;
+  let selectedSent = null, selectedOpt = null, teachSent = 0;
+  let showGloss = false, solvedMap = {};
+  let timerSec = 0, timerId = null;
+
+  const $ = id => document.getElementById(id);
+
+  function playDing(){
+    try{
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      const ctx = new Ctx(), now = ctx.currentTime;
+      [523.25, 783.99].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.08);
+        g.gain.setValueAtTime(0.001, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.13, now + i * 0.08 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.32);
+      });
+    }catch(e){}
+  }
+
+  function speakText(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB"; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* Timer */
+  function updateTimerDisplay(){
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    const el = $("timerDisplay");
+    el.textContent = `⏱ ${m}:${s}`;
+    el.classList.toggle("urgent", timerSec > 0 && timerSec <= 10);
+  }
+  function stopTimer(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    document.querySelectorAll(".t-mini[data-min]").forEach(b => b.classList.remove("running"));
+  }
+  document.querySelectorAll(".t-mini[data-min]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopTimer();
+      timerSec = Number(btn.dataset.min) * 60;
+      btn.classList.add("running");
+      updateTimerDisplay();
+      timerId = setInterval(() => {
+        if(timerSec > 0){ timerSec--; updateTimerDisplay(); if(timerSec === 0){ stopTimer(); playDing(); } }
+      }, 1000);
+    });
+  });
+  $("btnTimerStop").addEventListener("click", () => { stopTimer(); timerSec = 0; updateTimerDisplay(); });
+
+  function goStage(n){
+    stage = n;
+    document.querySelectorAll(".stage-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.stage) === n));
+    document.querySelectorAll(".stage-panel").forEach((p, i) => p.classList.toggle("active", i + 1 === n));
+    renderAll();
+  }
+  window._goStage = goStage;
+  document.querySelectorAll(".stage-btn").forEach(b => b.addEventListener("click", () => goStage(Number(b.dataset.stage))));
+
+  function currentPassage(){ return PASSAGES[passageKey]; }
+  function currentQ(){ return currentPassage().questions[qIdx]; }
+  function isSolved(i = qIdx){ return !!solvedMap[passageKey + "-" + i]; }
+
+  function showFeedback(kind, html){
+    const fb = $("feedbackBox");
+    fb.className = "feedback show " + kind;
+    fb.innerHTML = html;
+  }
+  function clearFeedback(){
+    $("feedbackBox").className = "feedback";
+    $("feedbackBox").innerHTML = "";
+  }
+
+  function renderWarmup(){
+    const p = currentPassage();
+    $("warmTitle").textContent = p.title;
+    $("warmPrompt").textContent = p.warmPrompt;
+    const vg = $("warmVocab");
+    vg.innerHTML = "";
+    p.vocabs.forEach(v => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "vocab-card"; btn.style.textAlign = "left";
+      btn.innerHTML = `<strong style="color:var(--primary);font-size:.94rem">🔊 ${v.en}</strong><span style="font-size:.8rem;color:var(--ink-2)">${v.zh}</span>`;
+      btn.addEventListener("click", () => speakText(v.en));
+      vg.appendChild(btn);
+    });
+  }
+
+  function renderTeach(){
+    const p = currentPassage();
+    $("teachTitle").textContent = p.title;
+    $("teachStructure").innerHTML = p.structure;
+    $("btnTeachGloss").classList.toggle("active", showGloss);
+    const box = $("teachPassageBox");
+    box.className = "passage-box" + (showGloss ? " show-gloss" : "");
+    box.innerHTML = "";
+    p.sentences.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sent-btn" + (teachSent === i ? " selected" : "");
+      btn.innerHTML = `<span class="sent-num">${i + 1}</span><span>${s.html}</span>`;
+      btn.addEventListener("click", () => {
+        teachSent = i;
+        speakText(s.plain);
+        renderTeach();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderChallenge(){
+    const p = currentPassage(), q = currentQ(), solved = isSolved();
+    $("passageTitle").textContent = p.title;
+    $("btnGloss").classList.toggle("active", showGloss);
+
+    const box = $("passageBox");
+    box.className = "passage-box" + (showGloss ? " show-gloss" : "");
+    box.innerHTML = "";
+    p.sentences.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "sent-btn";
+      if(solved && i === q.evidence) btn.classList.add("verified");
+      else if(selectedSent === i) btn.classList.add("selected");
+      btn.innerHTML = `<span class="sent-num">${i + 1}</span><span>${s.html}</span>`;
+      btn.addEventListener("click", () => {
+        if(isSolved()) return;
+        selectedSent = i; clearFeedback(); renderChallenge();
+      });
+      box.appendChild(btn);
+    });
+
+    const nav = $("qNav");
+    nav.innerHTML = "";
+    p.questions.forEach((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "q-pill" + (i === qIdx ? " active" : "") + (isSolved(i) ? " done" : "");
+      b.textContent = (isSolved(i) ? "✓ " : "") + "Q" + (i + 1);
+      b.addEventListener("click", () => {
+        qIdx = i;
+        selectedSent = isSolved(i) ? p.questions[i].evidence : null;
+        selectedOpt = isSolved(i) ? p.questions[i].answer : null;
+        renderChallenge();
+      });
+      nav.appendChild(b);
+    });
+
+    const evEl = $("evStatus");
+    if(solved){ evEl.className = "ev-status matched"; evEl.textContent = `✅ 已鎖定正確證據：第 ${q.evidence + 1} 句`; }
+    else if(selectedSent !== null){ evEl.className = "ev-status has-pick"; evEl.textContent = `🖍️ 已用黃色螢光筆標記：第 ${selectedSent + 1} 句`; }
+    else { evEl.className = "ev-status"; evEl.textContent = "尚未在左方文章點選證據句"; }
+
+    $("qStem").textContent = q.stem;
+    const optBox = $("optionsBox");
+    optBox.innerHTML = "";
+    ["A", "B", "C", "D"].forEach((L, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opt-btn";
+      if(solved && i === q.answer) b.classList.add("correct");
+      else if(selectedOpt === i) b.classList.add("picked");
+      b.innerHTML = `<span class="opt-letter">${L}</span><span>${q.options[i]}</span>`;
+      b.addEventListener("click", () => {
+        if(isSolved()) return;
+        selectedOpt = i; clearFeedback(); renderChallenge();
+      });
+      optBox.appendChild(b);
+    });
+
+    if(solved) showFeedback("good", `<strong>證據與答案完全吻合！</strong>${q.explain}`);
+    else clearFeedback();
+  }
+
+  function renderSummary(){
+    const p = currentPassage();
+    const doneCount = p.questions.filter((_, i) => isSolved(i)).length;
+    $("summaryScore").textContent = `本篇已完成：${doneCount} / ${p.questions.length} 題`;
+    $("exitReflection").textContent = p.exitQ;
+    const rec = $("evidenceRecap");
+    rec.innerHTML = "";
+    p.questions.forEach((q, i) => {
+      const row = document.createElement("div");
+      row.className = "info-box";
+      row.style.borderLeftColor = isSolved(i) ? "var(--good)" : "var(--hint)";
+      row.innerHTML = `<strong>Q${i + 1}（證據：第 ${q.evidence + 1} 句）</strong><br>${q.explain}`;
+      rec.appendChild(row);
+    });
+  }
+
+  function renderAll(){
+    renderWarmup();
+    renderTeach();
+    renderChallenge();
+    renderSummary();
+  }
+
+  $("btnCheck").addEventListener("click", () => {
+    const q = currentQ();
+    if(isSolved()) return;
+    if(selectedSent === null){ showFeedback("hint", "<strong>請先完成步驟 1：</strong>在左方文章點擊支持答案的句子。"); return; }
+    if(selectedOpt === null){ showFeedback("hint", "<strong>請先完成步驟 2：</strong>選擇 A / B / C / D 選項。"); return; }
+    const evOk = selectedSent === q.evidence, optOk = selectedOpt === q.answer;
+    if(evOk && optOk){
+      solvedMap[passageKey + "-" + qIdx] = true;
+      playDing(); renderAll();
+    }else if(!evOk && optOk){
+      showFeedback("hint", `<strong>答案方向正確，但證據句可更精準！</strong>你選了第 ${selectedSent + 1} 句，試找直接提及題目關鍵詞的句子。`);
+    }else if(evOk && !optOk){
+      showFeedback("hint", `<strong>第 ${selectedSent + 1} 句正是關鍵證據！</strong>請重讀該句重點詞彙，再重新選擇 A / B / C / D。`);
+    }else{
+      showFeedback("hint", "<strong>再找找看！</strong>先抓題目關鍵字，回到左邊文章掃讀（可開啟「📖 生字小提示」）。");
+    }
+  });
+
+  $("btnNext").addEventListener("click", () => {
+    qIdx = (qIdx + 1) % currentPassage().questions.length;
+    selectedSent = isSolved(qIdx) ? currentQ().evidence : null;
+    selectedOpt = isSolved(qIdx) ? currentQ().answer : null;
+    renderChallenge();
+  });
+
+  function toggleGloss(){ showGloss = !showGloss; renderTeach(); renderChallenge(); }
+  $("btnGloss").addEventListener("click", toggleGloss);
+  $("btnTeachGloss").addEventListener("click", toggleGloss);
+
+  function readPassage(){ speakText(currentPassage().sentences.map(s => s.plain).join(" ")); }
+  $("btnReadAll").addEventListener("click", readPassage);
+  $("btnTeachRead").addEventListener("click", readPassage);
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      passageKey = btn.dataset.passage;
+      qIdx = 0; teachSent = 0;
+      selectedSent = isSolved(0) ? currentQ().evidence : null;
+      selectedOpt = isSolved(0) ? currentQ().answer : null;
+      renderAll();
+    });
+  });
+
+  $("btnReset").addEventListener("click", () => {
+    stopTimer(); timerSec = 0; updateTimerDisplay();
+    solvedMap = {}; qIdx = 0; selectedSent = null; selectedOpt = null;
+    try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+    goStage(1);
+  });
+
+  $("btnFullscreen").addEventListener("click", () => {
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }catch(e){}
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

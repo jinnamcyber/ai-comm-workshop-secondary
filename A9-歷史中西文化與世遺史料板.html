@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>澳門歷史城區與中西文化交流史料探究板</title>
+<style>
+:root{
+  --bg:#F9F4EA; --card:#FFFFFF; --ink:#2A1E17; --ink-2:#5E4B3E; --line:#E2D5C1;
+  --primary:#8C431E; --primary-soft:#F9E8DC;
+  --accent:#235E5B; --accent-soft:#E1F0EE;
+  --good:#1E7E5A; --good-soft:#E2F3EC;
+  --hint:#B87414; --hint-soft:#FDF2DC;
+  --radius:20px;
+  --shadow:0 6px 0 rgba(42,30,23,.08), 0 14px 28px rgba(42,30,23,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+  --serif:"Songti TC","Noto Serif TC","PMingLiU","PingFang TC",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.2vw,25px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px 12px;gap:14px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;user-select:none}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:var(--primary);color:#FFFBF5;font-weight:900;font-size:.76rem;padding:7px 14px;border-radius:10px;letter-spacing:.06em;box-shadow:0 3px 0 #5F2B11}
+.title{font-size:1.25rem;font-weight:900;color:var(--ink);letter-spacing:.02em}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.btn{min-height:58px;padding:10px 18px;border-radius:15px;font-weight:800;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(42,30,23,.14);transition:transform .08s,box-shadow .08s,background .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(42,30,23,.14)}
+.btn-primary{background:var(--primary);color:#fff;border-color:#692F12;box-shadow:0 4px 0 #53240C}
+.btn-accent{background:var(--accent);color:#fff;border-color:#184543;box-shadow:0 4px 0 #123634}
+.btn-soft{background:var(--accent-soft);color:var(--accent);border-color:#B8DBD7;box-shadow:0 4px 0 rgba(35,94,91,.16)}
+.btn-warm{background:var(--primary-soft);color:var(--primary);border-color:#E5C2AA;box-shadow:0 4px 0 rgba(140,67,30,.15)}
+
+.timer-wrap{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:2px solid #E5C2AA;border-radius:15px;padding:4px 8px;min-height:58px}
+.timer-display{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;font-size:.88rem;color:var(--primary);min-width:86px;text-align:center}
+.timer-display.urgent{color:#B42318;animation:pop .7s infinite}
+.t-mini{min-height:46px;padding:4px 10px;border-radius:10px;font-size:.74rem;font-weight:900;background:#fff;color:var(--ink);border:2px solid #E5C2AA;box-shadow:0 2px 0 rgba(140,67,30,.14)}
+.t-mini:active{transform:translateY(2px);box-shadow:none}
+.t-mini.running{background:var(--primary);color:#fff;border-color:#5F2B11}
+
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-btn{min-height:58px;padding:10px 12px;border-radius:16px;font-weight:800;font-size:.82rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(42,30,23,.1);display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s}
+.stage-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(42,30,23,.1)}
+.stage-btn.active{background:var(--primary);color:#fff;border-color:#5F2B11;box-shadow:0 4px 0 #4B200B}
+.stage-time{font-size:.7rem;opacity:.9;background:rgba(42,30,23,.08);padding:2px 8px;border-radius:999px}
+.stage-btn.active .stage-time{background:rgba(255,255,255,.22);color:#fff}
+
+.keli-banner{background:var(--accent-soft);border:2px solid #B5DAD6;border-left:6px solid var(--accent);border-radius:16px;padding:12px 16px;font-size:.82rem;line-height:1.55;color:#173D3B;font-weight:700}
+
+.stage-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.stage-panel.active{display:flex}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.grid-2{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:stretch}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+.sec-tag{font-size:.78rem;font-weight:900;color:var(--primary);letter-spacing:.03em}
+.serif-title{font-family:var(--serif);font-size:1.12rem;font-weight:900;color:var(--ink);line-height:1.4}
+
+/* Stage 1 Mystery Cards */
+.mystery-card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px}
+.mystery-num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:900;font-size:.86rem;border:2px solid #E5C2AA}
+.mystery-q{font-size:.96rem;font-weight:900;line-height:1.55;color:var(--ink)}
+.mystery-ans{display:none;background:var(--good-soft);border:2px solid var(--good);border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.6;color:#134E37;font-weight:600}
+.mystery-ans.show{display:block;animation:pop .24s ease}
+.mystery-actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+
+/* Stage 2 Sub-modes */
+.subtabs{display:flex;gap:10px;flex-wrap:wrap}
+.subtab{flex:1;min-width:250px;min-height:58px;padding:10px 18px;border-radius:16px;font-weight:800;font-size:.86rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(42,30,23,.1)}
+.subtab:active{transform:translateY(3px)}
+.subtab.active{background:var(--accent);color:#fff;border-color:#174341;box-shadow:0 4px 0 #103230}
+
+.submode-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.submode-panel.active{display:flex}
+
+/* SVG Map */
+.map-frame{background:#F4ECDC;border:2px solid #D9C8AE;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px;flex:1}
+.map-svg{width:100%;height:auto;max-height:430px;display:block;border-radius:12px}
+.map-node{cursor:pointer;transition:transform .15s}
+.map-node:focus{outline:none}
+.node-pills{display:flex;gap:8px;flex-wrap:wrap}
+.node-pill{min-height:58px;padding:8px 13px;border-radius:13px;font-size:.78rem;font-weight:800;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(42,30,23,.1);flex:1;min-width:130px;text-align:center}
+.node-pill:active{transform:translateY(2px)}
+.node-pill.active{background:var(--primary);color:#fff;border-color:#5F2B11;box-shadow:0 3px 0 #4B200B}
+
+/* Anatomy Card */
+.compare-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.el-box{border-radius:14px;padding:12px 14px;border:2px solid transparent;display:flex;flex-direction:column;gap:6px}
+.el-west{background:var(--primary-soft);border-color:#E5C2AA}
+.el-east{background:var(--accent-soft);border-color:#B5DAD6}
+.el-label{font-size:.76rem;font-weight:900;letter-spacing:.03em}
+.el-west .el-label{color:var(--primary)}
+.el-east .el-label{color:var(--accent)}
+.el-text{font-size:.84rem;line-height:1.55;color:var(--ink)}
+.info-strip{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.55}
+.info-strip strong{color:var(--primary)}
+.evidence-strip{background:var(--hint-soft);border:2px solid #E3BA6B;border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.55;color:#472E06}
+
+/* Timeline */
+.tl-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tl-btn{min-height:66px;padding:10px 8px;border-radius:16px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 rgba(42,30,23,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:.76rem;color:var(--ink-2)}
+.tl-btn:active{transform:translateY(3px)}
+.tl-btn .tl-year{font-size:.98rem;font-weight:900;color:var(--primary)}
+.tl-btn.active{background:var(--primary);color:#fff;border-color:#5F2B11;box-shadow:0 4px 0 #4B200B}
+.tl-btn.active .tl-year{color:#FFE5C2}
+.tl-detail{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center}
+.tl-badge-box{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+
+/* Stage 3 Quiz */
+.q-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.q-dots{display:flex;gap:8px;flex-wrap:wrap}
+.q-dot{min-height:58px;min-width:58px;padding:0 12px;border-radius:14px;font-weight:900;font-size:.82rem;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 rgba(42,30,23,.1);color:var(--ink-2)}
+.q-dot.active{background:var(--primary);color:#fff;border-color:#5F2B11}
+.q-dot.done{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.q-dot.active.done{background:var(--good);color:#fff;border-color:#13553C}
+.q-type-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:.76rem;font-weight:900}
+.q-type-src{background:var(--primary-soft);color:var(--primary);border:2px solid #E5C2AA}
+.q-type-civ{background:var(--accent-soft);color:var(--accent);border:2px solid #B5DAD6}
+.q-stem{font-size:1.02rem;font-weight:900;line-height:1.55;color:var(--ink)}
+.q-source-box{background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--primary);border-radius:14px;padding:14px 16px;font-family:var(--serif);font-size:.92rem;line-height:1.65;color:var(--ink)}
+.quiz-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.quiz-btn{min-height:64px;padding:14px 16px;border-radius:16px;font-weight:800;font-size:.86rem;line-height:1.45;text-align:left;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 rgba(42,30,23,.1);display:flex;align-items:flex-start;gap:10px}
+.quiz-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(42,30,23,.1)}
+.quiz-btn .opt-key{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--bg);border:2px solid var(--line);font-weight:900;font-size:.78rem;flex-shrink:0}
+.quiz-btn.ok{background:var(--good-soft);border-color:var(--good);color:#124D36}
+.quiz-btn.ok .opt-key{background:var(--good);color:#fff;border-color:var(--good)}
+.quiz-btn.try{background:var(--hint-soft);border-color:var(--hint);color:#6B4105}
+.quiz-btn.try .opt-key{background:var(--hint);color:#fff;border-color:var(--hint)}
+
+.feedback{border-radius:16px;padding:14px 16px;font-size:.86rem;line-height:1.6;display:none;border:2px solid transparent;font-weight:700}
+.feedback.show{display:block;animation:pop .24s ease}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#124D36}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#6B4105}
+
+/* Stage 4 Summary Matrix & Exit Ticket */
+.matrix-table{width:100%;border-collapse:separate;border-spacing:0;border:2px solid var(--line);border-radius:16px;overflow:hidden;font-size:.82rem}
+.matrix-table th{background:var(--primary);color:#fff;padding:12px 14px;text-align:left;font-weight:900}
+.matrix-table td{padding:12px 14px;border-top:2px solid var(--line);background:#fff;vertical-align:top;line-height:1.55}
+.matrix-table tr:nth-child(even) td{background:var(--bg)}
+.exit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.exit-card{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.exit-opts{display:flex;flex-direction:column;gap:8px}
+
+footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2);padding-top:4px}
+@keyframes pop{0%{transform:scale(.98)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.04vw,20px)}
+  body{padding:10px 14px 8px;gap:9px}
+  .card{padding:14px 16px;gap:10px}
+  .btn,.stage-btn,.subtab,.timer-wrap,.node-pill,.q-dot{min-height:50px}
+  .tl-btn{min-height:56px}
+  .map-svg{max-height:330px}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,19px)}
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-3,.compare-2,.quiz-opts,.exit-grid,.tl-detail{grid-template-columns:1fr}
+  .tl-bar{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">歷史 · 本土與世遺探究</span>
+    <h1 class="title">澳門歷史城區與中西文化交流史料探究板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-wrap" aria-label="課堂計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button class="t-mini" data-min="1" type="button">1'</button>
+      <button class="t-mini" data-min="3" type="button">3'</button>
+      <button class="t-mini" data-min="5" type="button">5'</button>
+      <button class="t-mini" id="btnTimerToggle" type="button" aria-label="開始或暫停">▶</button>
+      <button class="t-mini" id="btnTimerReset" type="button" aria-label="重設計時器">↺</button>
+    </div>
+    <button class="btn" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn" id="btnReset" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" role="tablist" aria-label="40分鐘課堂節奏">
+  <button class="stage-btn active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-btn" data-stage="2" type="button">② 互動講解 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<!-- STAGE 1 -->
+<section class="stage-panel active" id="stage1">
+  <div class="keli-banner">
+    📘 對應澳門初／高中《歷史》基本學力要求：認識澳門作為早期東西文化交流中介地的角色、說出「澳門歷史城區」中西建築共融與突出普世價值（OUV）、辨析一手與二手史料並培養文物保育公民責任。
+  </div>
+  <div class="card" style="flex:1">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <div class="sec-tag">① 導入暖身（5 分鐘）· 澳門世遺三大歷史謎題</div>
+        <div class="serif-title">先讓學生猜一猜，再點擊揭曉歷史線索</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-soft" id="btnToggleAllMystery" type="button">👁️ 全部揭曉／收合</button>
+        <button class="btn btn-primary" type="button" data-go-stage="2">進入 ② 互動講解 →</button>
+      </div>
+    </div>
+    <div class="grid-3" id="mysteryGrid" style="flex:1"></div>
+  </div>
+</section>
+
+<!-- STAGE 2 -->
+<section class="stage-panel" id="stage2">
+  <nav class="subtabs" role="tablist" aria-label="互動講解模式">
+    <button class="subtab active" data-sub="corridor" type="button">🗺️ 世遺走廊與建築透視</button>
+    <button class="subtab" data-sub="timeline" type="button">⏳ 16–20 世紀中西交流時間軸</button>
+  </nav>
+
+  <!-- Submode A: Heritage Corridor -->
+  <div class="submode-panel active" id="sub-corridor">
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div>
+            <div class="sec-tag">互動地圖 · 點擊 5 個世遺核心節點</div>
+            <div class="serif-title">澳門歷史城區走廊（由媽閣至東望洋）</div>
+          </div>
+          <span style="font-size:.74rem;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px">點擊地圖或下方按鈕</span>
+        </div>
+        <div class="map-frame">
+          <svg class="map-svg" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="澳門歷史城區五個核心節點示意圖">
+            <defs>
+              <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D7ECEB"/>
+                <stop offset="100%" stop-color="#C1DFE2"/>
+              </linearGradient>
+              <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F7EFE0"/>
+                <stop offset="100%" stop-color="#EADBC2"/>
+              </linearGradient>
+            </defs>
+            <!-- Water -->
+            <rect x="0" y="0" width="640" height="420" rx="14" fill="url(#seaGrad)"/>
+            <!-- Water labels -->
+            <text x="42" y="135" fill="#2B666B" font-size="14" font-weight="800" opacity=".78">內港航道</text>
+            <text x="520" y="345" fill="#2B666B" font-size="14" font-weight="800" opacity=".78">南灣／外港</text>
+
+            <!-- Stylized Macao Peninsula Silhouette -->
+            <path d="M115,375 C95,330 98,255 125,205 C155,150 205,95 275,65 C355,32 455,38 525,88 C575,124 588,185 550,238 C508,298 415,305 340,322 C265,338 220,388 158,392 C136,393 122,388 115,375 Z" fill="url(#landGrad)" stroke="#C9B393" stroke-width="3"/>
+
+            <!-- Hills shading -->
+            <ellipse cx="492" cy="148" rx="58" ry="42" fill="#DFCEB0" opacity=".7"/>
+            <ellipse cx="348" cy="138" rx="46" ry="30" fill="#E3D4B9" opacity=".7"/>
+            <ellipse cx="222" cy="264" rx="42" ry="26" fill="#E3D4B9" opacity=".65"/>
+
+            <!-- Heritage Corridor Route -->
+            <path d="M150,342 Q185,302 222,264 T312,212 Q335,172 348,138 Q422,124 492,148" fill="none" stroke="#8C431E" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+
+            <!-- Compass Rose -->
+            <g transform="translate(578,56)">
+              <circle cx="0" cy="0" r="24" fill="#FFFBF5" stroke="#C9B393" stroke-width="2"/>
+              <polygon points="0,-17 5,0 0,17 -5,0" fill="#8C431E"/>
+              <polygon points="0,-17 5,0 -5,0" fill="#235E5B"/>
+              <text x="0" y="-27" text-anchor="middle" font-size="11" font-weight="900" fill="#5E4B3E">N</text>
+            </g>
+
+            <!-- 5 Interactive Nodes -->
+            <g class="map-node" data-site="ama" tabindex="0" role="button" aria-label="媽閣廟">
+              <circle class="node-ring" cx="150" cy="342" r="24" fill="#8C431E" opacity=".18"/>
+              <circle class="node-dot" cx="150" cy="342" r="15" fill="#8C431E" stroke="#FFFBF5" stroke-width="3"/>
+              <text x="150" y="347" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">1</text>
+              <rect x="76" y="366" width="110" height="28" rx="9" fill="#FFFBF5" stroke="#8C431E" stroke-width="2"/>
+              <text x="131" y="385" text-anchor="middle" font-size="13" font-weight="900" fill="#2A1E17">媽閣廟</text>
+            </g>
+
+            <g class="map-node" data-site="lilau" tabindex="0" role="button" aria-label="崗頂劇院與聖奧斯定堂">
+              <circle class="node-ring" cx="222" cy="264" r="24" fill="#235E5B" opacity=".16"/>
+              <circle class="node-dot" cx="222" cy="264" r="15" fill="#235E5B" stroke="#FFFBF5" stroke-width="3"/>
+              <text x="222" y="269" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">2</text>
+              <rect x="122" y="218" width="166" height="28" rx="9" fill="#FFFBF5" stroke="#235E5B" stroke-width="2"/>
+              <text x="205" y="237" text-anchor="middle" font-size="12.5" font-weight="900" fill="#2A1E17">崗頂劇院與聖奧斯定堂</text>
+            </g>
+
+            <g class="map-node" data-site="senado" tabindex="0" role="button" aria-label="議事亭前地與仁慈堂">
+              <circle class="node-ring" cx="312" cy="212" r="24" fill="#235E5B" opacity=".16"/>
+              <circle class="node-dot" cx="312" cy="212" r="15" fill="#235E5B" stroke="#FFFBF5" stroke-width="3"/>
+              <text x="312" y="217" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">3</text>
+              <rect x="278" y="234" width="160" height="28" rx="9" fill="#FFFBF5" stroke="#235E5B" stroke-width="2"/>
+              <text x="358" y="253" text-anchor="middle" font-size="12.5" font-weight="900" fill="#2A1E17">議事亭前地與仁慈堂</text>
+            </g>
+
+            <g class="map-node" data-site="stpaul" tabindex="0" role="button" aria-label="聖保祿學院遺址／大三巴">
+              <circle class="node-ring" cx="348" cy="138" r="24" fill="#235E5B" opacity=".16"/>
+              <circle class="node-dot" cx="348" cy="138" r="15" fill="#235E5B" stroke="#FFFBF5" stroke-width="3"/>
+              <text x="348" y="143" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">4</text>
+              <rect x="234" y="88" width="184" height="28" rx="9" fill="#FFFBF5" stroke="#235E5B" stroke-width="2"/>
+              <text x="326" y="107" text-anchor="middle" font-size="12.5" font-weight="900" fill="#2A1E17">聖保祿學院遺址／大三巴</text>
+            </g>
+
+            <g class="map-node" data-site="guia" tabindex="0" role="button" aria-label="東望洋炮台與燈塔">
+              <circle class="node-ring" cx="492" cy="148" r="24" fill="#235E5B" opacity=".16"/>
+              <circle class="node-dot" cx="492" cy="148" r="15" fill="#235E5B" stroke="#FFFBF5" stroke-width="3"/>
+              <text x="492" y="153" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">5</text>
+              <rect x="424" y="172" width="154" height="28" rx="9" fill="#FFFBF5" stroke="#235E5B" stroke-width="2"/>
+              <text x="501" y="191" text-anchor="middle" font-size="12.5" font-weight="900" fill="#2A1E17">東望洋炮台與燈塔</text>
+            </g>
+          </svg>
+          <div class="node-pills" id="sitePills"></div>
+        </div>
+      </div>
+
+      <!-- Right: Anatomy Card -->
+      <div class="card" id="siteAnatomyCard"></div>
+    </div>
+  </div>
+
+  <!-- Submode B: Timeline -->
+  <div class="submode-panel" id="sub-timeline">
+    <div class="tl-bar" id="timelineBar"></div>
+    <div class="card" id="timelineDetail" style="flex:1"></div>
+  </div>
+</section>
+
+<!-- STAGE 3 -->
+<section class="stage-panel" id="stage3">
+  <div class="card" style="flex:1">
+    <div class="q-nav">
+      <div>
+        <div class="sec-tag">③ 實作挑戰（15 分鐘）· 史料判讀與世遺保育決策</div>
+        <div style="font-size:.82rem;color:var(--ink-2);font-weight:700" id="quizScoreText">已完成 0 / 6 題</div>
+      </div>
+      <div class="q-dots" id="quizDots"></div>
+    </div>
+
+    <div id="quizBody" style="display:flex;flex-direction:column;gap:14px;flex:1"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="btnPrevQ" type="button">← 上一題</button>
+        <button class="btn btn-soft" id="btnSpeakQ" type="button">🔊 廣東話朗讀題目</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btnNextQ" type="button">下一題 →</button>
+        <button class="btn btn-accent" type="button" data-go-stage="4">進入 ④ 總結檢核 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 4 -->
+<section class="stage-panel" id="stage4">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div>
+        <div class="sec-tag">④ 總結檢核（5 分鐘）· 澳門三大歷史角色總覽</div>
+        <div class="serif-title">從海上絲路到世界遺產：中西文化共融核心脈絡</div>
+      </div>
+      <button class="btn btn-soft" id="btnSpeakSummary" type="button">🔊 朗讀課堂小結</button>
+    </div>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width:22%">澳門歷史角色</th>
+          <th style="width:26%">代表世遺與事件</th>
+          <th style="width:26%">核心史料證據</th>
+          <th style="width:26%">當代價值與啟示</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 國際貿易中轉港</strong></td>
+          <td>1557 年葡人獲准居留、內港商船雲集、東望洋燈塔導航</td>
+          <td>媽閣廟《洋船石》石刻、明清海關與帆船貿易檔案</td>
+          <td>連結中國內地、日本、東南亞與歐洲的早期全球化樞紐</td>
+        </tr>
+        <tr>
+          <td><strong>2. 中西文化雙向橋樑</strong></td>
+          <td>1594 年聖保祿學院創辦、西學東漸與中學西傳、近代印刷與醫療</td>
+          <td>利瑪竇與耶穌會書信、《澳門記略》、仁慈堂慈善文獻</td>
+          <td>宗教、天文曆法、語言文字與醫學雙向交流的歷史見證</td>
+        </tr>
+        <tr>
+          <td><strong>3. 中西建築共融典範</strong></td>
+          <td>2005 年「澳門歷史城區」申遺成功，22 座建築與 8 個前地比鄰而立</td>
+          <td>大三巴牌坊中西浮雕、東望洋聖母雪地殿壁畫、議事亭街區肌理</td>
+          <td>體現突出普世價值（OUV），需透過視廊保育與活化傳承</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="sec-tag">課堂離堂檢核（Exit Ticket）· 2 題即時驗收</div>
+    <div class="exit-grid" id="exitGrid"></div>
+  </div>
+</section>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Audio & Speech Helpers ---------- */
+  function playDing(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = new AC();
+      var now = ctx.currentTime;
+      [587.33, 880].forEach(function(freq, idx){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.3);
+      });
+    }catch(e){}
+  }
+
+  function speakCantonese(text){
+    try{
+      if(!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-HK';
+      u.rate = 0.96;
+      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      var hk = voices.find(function(v){ return /zh[-_]HK/i.test(v.lang); }) ||
+               voices.find(function(v){ return /zh/i.test(v.lang); });
+      if(hk) u.voice = hk;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- Countdown Timer ---------- */
+  var timerSec = 0, timerRunning = false, timerId = null;
+  var timerDisplay = document.getElementById('timerDisplay');
+  var btnTimerToggle = document.getElementById('btnTimerToggle');
+
+  function renderTimer(){
+    var m = Math.floor(timerSec / 60);
+    var s = timerSec % 60;
+    timerDisplay.textContent = '⏱ ' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    timerDisplay.classList.toggle('urgent', timerRunning && timerSec > 0 && timerSec <= 15);
+    btnTimerToggle.textContent = timerRunning ? '⏸' : '▶';
+    btnTimerToggle.classList.toggle('running', timerRunning);
+  }
+  function stopTimer(){
+    timerRunning = false;
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    renderTimer();
+  }
+  function startTimer(){
+    if(timerSec <= 0) timerSec = 60;
+    if(timerRunning) return;
+    timerRunning = true;
+    renderTimer();
+    timerId = setInterval(function(){
+      if(timerSec > 0){
+        timerSec--;
+        renderTimer();
+        if(timerSec === 0){ playDing(); stopTimer(); }
+      }else{
+        stopTimer();
+      }
+    }, 1000);
+  }
+  document.querySelectorAll('.t-mini[data-min]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      stopTimer();
+      timerSec = Number(btn.getAttribute('data-min')) * 60;
+      startTimer();
+    });
+  });
+  btnTimerToggle.addEventListener('click', function(){
+    if(timerRunning) stopTimer(); else startTimer();
+  });
+  document.getElementById('btnTimerReset').addEventListener('click', function(){
+    stopTimer();
+    timerSec = 0;
+    renderTimer();
+  });
+
+  /* ---------- Stage & Submode Navigation ---------- */
+  var currentStage = 1;
+  function goStage(n){
+    currentStage = n;
+    document.querySelectorAll('.stage-btn').forEach(function(b){
+      b.classList.toggle('active', Number(b.getAttribute('data-stage')) === n);
+    });
+    document.querySelectorAll('.stage-panel').forEach(function(p){
+      p.classList.toggle('active', p.id === 'stage' + n);
+    });
+  }
+  document.querySelectorAll('.stage-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ goStage(Number(btn.getAttribute('data-stage'))); });
+  });
+  document.querySelectorAll('[data-go-stage]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goStage(Number(btn.getAttribute('data-go-stage'))); });
+  });
+
+  document.querySelectorAll('.subtab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-sub');
+      document.querySelectorAll('.subtab').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('.submode-panel').forEach(function(p){
+        p.classList.toggle('active', p.id === 'sub-' + key);
+      });
+    });
+  });
+
+  /* ---------- Stage 1: 3 Mystery Cards ---------- */
+  var MYSTERIES = [
+    {
+      num:'謎題 ①',
+      q:'點解大三巴牌坊既有歐洲巴洛克聖經浮雕，又有中式石獅、菊花同漢字？',
+      a:'聖保祿教堂由意大利耶穌會士設計，但實際參與雕刻與興建的包括中國工匠與移居澳門的日本工匠。石面融合了巴洛克柱式、拉丁文銘刻與中式石獅、牡丹、菊花及「鬼是誘人為惡」等漢字浮雕，成為中西工匠合作的立體史料。'
+    },
+    {
+      num:'謎題 ②',
+      q:'「Macau」名稱由來同媽閣廟、海上貿易有咩關係？',
+      a:'明代福建與廣東商漁民在內港登岸處建「媽閣廟」祭祀海神媽祖。16 世紀葡人登岸問地名時，當地人回答「媽閣」（粵音／閩音近 A-Ma-Gau），葡人音譯為「Macau」。這正反映澳門由華人漁商聚落演變為國際海港的歷史。'
+    },
+    {
+      num:'謎題 ③',
+      q:'議事亭前地一帶點樣體現「中西比鄰、和諧共處」嘅城市肌理？',
+      a:'議事亭前地鋪設葡式碎石波浪紋，四周有西式市政署、仁慈堂與玫瑰堂，但轉入巷弄數十步便是傳統中式三街會館（關帝廟）與中式商舖。華洋社區緊密相鄰、彼此尊重信仰與商務運作，正是「澳門歷史城區」的突出普世價值（OUV）。'
+    }
+  ];
+  var mysteryRevealed = [false, false, false];
+
+  function renderMysteries(){
+    var grid = document.getElementById('mysteryGrid');
+    grid.innerHTML = '';
+    MYSTERIES.forEach(function(m, i){
+      var el = document.createElement('article');
+      el.className = 'mystery-card';
+      el.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+          '<span class="mystery-num">' + (i+1) + '</span>' +
+          '<span style="font-size:.76rem;font-weight:900;color:var(--primary)">' + m.num + '</span>' +
+        '</div>' +
+        '<div class="mystery-q">' + m.q + '</div>' +
+        '<div class="mystery-ans ' + (mysteryRevealed[i] ? 'show' : '') + '"><strong>💡 歷史線索：</strong>' + m.a + '</div>' +
+        '<div class="mystery-actions">' +
+          '<button class="btn btn-soft" type="button" data-speak-m="' + i + '">🔊 廣東話朗讀</button>' +
+          '<button class="btn btn-warm" style="flex:1" type="button" data-rev-m="' + i + '">' + (mysteryRevealed[i] ? '收合答案' : '揭曉歷史線索') + '</button>' +
+        '</div>';
+      grid.appendChild(el);
+    });
+    grid.querySelectorAll('[data-speak-m]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var idx = Number(b.getAttribute('data-speak-m'));
+        var txt = MYSTERIES[idx].q + (mysteryRevealed[idx] ? '。' + MYSTERIES[idx].a : '');
+        speakCantonese(txt);
+      });
+    });
+    grid.querySelectorAll('[data-rev-m]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var idx = Number(b.getAttribute('data-rev-m'));
+        mysteryRevealed[idx] = !mysteryRevealed[idx];
+        if(mysteryRevealed[idx]) playDing();
+        renderMysteries();
+      });
+    });
+  }
+  document.getElementById('btnToggleAllMystery').addEventListener('click', function(){
+    var allOpen = mysteryRevealed.every(Boolean);
+    mysteryRevealed = mysteryRevealed.map(function(){ return !allOpen; });
+    if(!allOpen) playDing();
+    renderMysteries();
+  });
+
+  /* ---------- Stage 2A: Heritage Corridor Map ---------- */
+  var SITES = [
+    {
+      id:'ama', num:'1', name:'媽閣廟', era:'始建於 1488 年（明弘治年間）',
+      ouv:'澳門現存最古老中式廟宇群・海神信仰起點',
+      west:'見證 16 世紀葡萄牙商船初抵內港的歷史接觸點；外文名稱「Macau」即源於「媽閣」讀音，成為中西命名交流的活證據。',
+      east:'依山就勢的嶺南傳統廟宇佈局，包含石殿、正覺禪林、弘仁殿與觀音閣，體現閩粵漁商的媽祖海神信仰與民間石刻工藝。',
+      func:'既是華人漁民與商船祈求航海平安的信仰中心，亦是早期中葡海上貿易停泊口岸的地標。',
+      evidence:'一手實物史料：廟內明清《洋船石》摩崖石刻（刻有古帆船與「利涉大川」四字）及歷代重修碑記。'
+    },
+    {
+      id:'lilau', num:'2', name:'崗頂劇院與聖奧斯定堂', era:'16–19 世紀（聖堂 1591／劇院 1860）',
+      ouv:'中國首座西式劇院・葡人早期文教聚居區',
+      west:'新古典主義希臘復興立面（崗頂劇院）、西式羅馬柱廊與歌劇院空間；聖奧斯定堂保留歐洲天主教苦難耶穌聖像巡遊傳統。',
+      east:'為適應澳門濕熱多雨氣候，聖堂昔日曾以蒲葵葉覆頂，被華人親切稱為「龍鬚廟」；屋頂亦融入嶺南中式瓦片工藝。',
+      func:'展現澳門早期葡人社群的宗教禮儀、音樂戲劇社交生活，以及與本地華人社區共處的文化景觀。',
+      evidence:'一手實物與文獻：崗頂劇院建築原構件、聖堂歷史檔案與 19 世紀報刊演出紀錄。'
+    },
+    {
+      id:'senado', num:'3', name:'議事亭前地與仁慈堂', era:'16 世紀末成形（仁慈堂 1569）',
+      ouv:'中西市政、慈善與民間商會比鄰的城市心臟',
+      west:'南歐廣場格局、葡式碎石波浪路面、新古典主義仁慈堂大樓與市政署（原議事亭），並設有歐洲式長廊拱門遮陽避雨。',
+      east:'前地緊鄰華人商賈組建的三街會館（關帝廟）與中式街市；昔日議事亭內亦曾懸掛明清官府頒布的石刻諭令。',
+      func:'澳門數百年來的行政議事中心、首個西式慈善醫療機構（仁慈堂）及中外商品集散核心。',
+      evidence:'一手史料：市政署藏《澳門憲報》與古石碑、仁慈堂歷史章程與清代《澳門記略》插圖。'
+    },
+    {
+      id:'stpaul', num:'4', name:'聖保祿學院遺址／大三巴', era:'1594 年創校・1602–1640 年建堂',
+      ouv:'遠東第一所西式大學・中西雕刻共融巔峰',
+      west:'巴洛克式五層石牌坊、愛奧尼克與科林斯柱式、拉丁文銘刻、耶穌會徽號與聖經人物銅像，原址學院教授神學、拉丁文與天文數學。',
+      east:'石雕融入中式石獅、牡丹、菊花、七頭龍與繁體漢字訓言；屋頂原為中式琉璃瓦，由中國及日本工匠共同雕造。',
+      func:'遠東最早培養傳教士與漢學家的西式高等教育基地，推動「西學東漸」與「中學西傳」雙向交流。',
+      evidence:'一手史料：現存大三巴花崗岩立面浮雕、聖保祿學院遺址考古地基及耶穌會士書信集。'
+    },
+    {
+      id:'guia', num:'5', name:'東望洋炮台與燈塔', era:'炮台 1622–1638・燈塔 1865 年啟用',
+      ouv:'中國沿海首座近代燈塔・軍事與航海雙重地標',
+      west:'歐式稜堡防禦工事、近代旋轉反光燈塔系統（1865 年啟用），並曾設立颱風懸掛信號站，服務遠東國際航運。',
+      east:'炮台內的聖母雪地殿教堂壁畫罕見地同時繪有西方聖經故事與中式雲龍、牡丹、中式獅子與書法構圖。',
+      func:'守護澳門半島的制高點軍事防禦設施，近代更成為珠江口國際航道的重要導航與氣象預警地標。',
+      evidence:'一手實物史料：聖母雪地殿 17 世紀中西合璧古壁畫、東望洋燈塔台基與《澳門憲報》啟燈公告。'
+    }
+  ];
+  var activeSiteId = 'ama';
+
+  function renderSiteMap(){
+    // Update SVG highlights
+    document.querySelectorAll('.map-node').forEach(function(g){
+      var isAct = g.getAttribute('data-site') === activeSiteId;
+      var ring = g.querySelector('.node-ring');
+      var dot = g.querySelector('.node-dot');
+      if(ring){
+        ring.setAttribute('r', isAct ? '27' : '21');
+        ring.setAttribute('fill', isAct ? '#8C431E' : '#235E5B');
+        ring.setAttribute('opacity', isAct ? '0.28' : '0.14');
+      }
+      if(dot){
+        dot.setAttribute('fill', isAct ? '#8C431E' : '#235E5B');
+      }
+    });
+
+    // Update pills
+    var pills = document.getElementById('sitePills');
+    pills.innerHTML = '';
+    SITES.forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'node-pill' + (s.id === activeSiteId ? ' active' : '');
+      b.textContent = s.num + '. ' + s.name;
+      b.addEventListener('click', function(){ activeSiteId = s.id; renderSiteMap(); });
+      pills.appendChild(b);
+    });
+
+    // Update right anatomy card
+    var site = SITES.find(function(s){ return s.id === activeSiteId; }) || SITES[0];
+    var card = document.getElementById('siteAnatomyCard');
+    card.innerHTML =
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+        '<div>' +
+          '<div class="sec-tag">中西文化共融解剖卡 · ' + site.era + '</div>' +
+          '<div class="serif-title" style="font-size:1.25rem;margin-top:2px">' + site.num + '. ' + site.name + '</div>' +
+          '<div style="font-size:.76rem;font-weight:800;color:var(--accent);margin-top:4px">🏛️ ' + site.ouv + '</div>' +
+        '</div>' +
+        '<button class="btn btn-soft" type="button" id="btnSpeakSite">🔊 廣東話導賞</button>' +
+      '</div>' +
+      '<div class="compare-2">' +
+        '<div class="el-box el-west"><div class="el-label">🏛️ 西式元素</div><div class="el-text">' + site.west + '</div></div>' +
+        '<div class="el-box el-east"><div class="el-label">🏮 中式／本土元素</div><div class="el-text">' + site.east + '</div></div>' +
+      '</div>' +
+      '<div class="info-strip"><strong>📜 歷史功能：</strong>' + site.func + '</div>' +
+      '<div class="evidence-strip"><strong>🔍 對應一手文物／史料證據：</strong>' + site.evidence + '</div>';
+
+    document.getElementById('btnSpeakSite').addEventListener('click', function(){
+      speakCantonese(site.name + '，' + site.era + '。西式元素：' + site.west + '中式與本土元素：' + site.east + '歷史功能：' + site.func);
+    });
+  }
+
+  document.querySelectorAll('.map-node').forEach(function(g){
+    g.addEventListener('click', function(){
+      activeSiteId = g.getAttribute('data-site');
+      renderSiteMap();
+    });
+    g.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        activeSiteId = g.getAttribute('data-site');
+        renderSiteMap();
+      }
+    });
+  });
+
+  /* ---------- Stage 2B: Timeline ---------- */
+  var TIMELINE = [
+    {
+      year:'1557', short:'葡人居留與海港',
+      title:'1557 年：葡人獲准居留，澳門成為海上絲路轉口港',
+      badge:'⛵', color:'#8C431E',
+      context:'明朝地方官府允許葡萄牙商人在澳門租借居留與納稅通商，澳門迅速成為廣州外港與連接果阿、馬六甲、長崎與馬尼拉的國際貿易樞紐。',
+      impact:'白銀、生絲、瓷器、茶葉與香料在此交匯，令澳門成為 16–17 世紀全球貿易網的關鍵節點。',
+      source:'明代地方官員奏疏、澳門議事亭早期地租銀紀錄。'
+    },
+    {
+      year:'1594', short:'聖保祿學院創辦',
+      title:'1594 年：聖保祿學院創辦，推動西學東漸與中學西傳',
+      titleShort:'聖保祿學院',
+      badge:'🎓', color:'#235E5B',
+      context:'耶穌會在澳門建立遠東第一所西式大學——聖保祿學院，教授神學、拉丁文、天文曆法、數學、繪畫與漢語。',
+      impact:'利瑪竇、湯若望等傳教士經此學習漢語並把西方科學引入中國（西學東漸），同時把儒家經典翻譯介紹至歐洲（中學西傳）。',
+      source:'耶穌會士書信與教學課程文獻、聖保祿學院遺址考古文物。'
+    },
+    {
+      year:'1751', short:'《澳門記略》成書',
+      title:'1751 年：《澳門記略》成書，系統記錄清代澳門中西風貌',
+      badge:'📖', color:'#8C431E',
+      context:'清朝首任澳門海防軍民同知印光任與繼任者張汝霖合著《澳門記略》，分《形勢》、《官守》、《澳蕃》三篇，並附多幅珍貴插圖。',
+      impact:'這是中國第一部全面記載澳門地理、政治管治與葡人風俗宗教的官修專書，為研究清代澳門治理與中外交流留下關鍵史料。',
+      source:'清乾隆年間刻本《澳門記略》（包含澳門城圖、大三巴圖與官署記載）。'
+    },
+    {
+      year:'1865', short:'東望洋燈塔啟用',
+      title:'1865 年：東望洋燈塔落成，成為中國沿海首座近代燈塔',
+      badge:'🗼', color:'#235E5B',
+      context:'建於澳門半島最高點東望洋山，由土生葡人設計師設計，採用近代光學反光裝置，後來亦成為懸掛颱風風球的氣象地標。',
+      impact:'標誌着澳門在近代航海導航與氣象預警的先驅地位，其地理座標更成為世界地圖上澳門的定位基準。',
+      source:'1865 年《澳門憲報》啟燈公告與東望洋燈塔現存實物建築。'
+    },
+    {
+      year:'2005', short:'列入世界文化遺產',
+      title:'2005 年：「澳門歷史城區」正式列入《世界遺產名錄》',
+      badge:'🏛️', color:'#1E7E5A',
+      context:'聯合國教科文組織（UNESCO）第 29 屆世界遺產委員會一致通過，將包含 22 座歷史建築與 8 個前地的「澳門歷史城區」列入世界文化遺產。',
+      impact:'國際肯定澳門作為中國境內現存最古老、規模最大、保存最完整且最集中的中西特色共存歷史城區，強化市民文物保育與文化認同。',
+      source:'UNESCO《世界遺產名錄》第 1110 號登錄檔案與澳門《文化遺產保護法》。'
+    }
+  ];
+  var activeTlIdx = 0;
+
+  function renderTimeline(){
+    var bar = document.getElementById('timelineBar');
+    bar.innerHTML = '';
+    TIMELINE.forEach(function(item, idx){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tl-btn' + (idx === activeTlIdx ? ' active' : '');
+      b.innerHTML = '<span class="tl-year">' + item.year + '</span><span>' + item.short + '</span>';
+      b.addEventListener('click', function(){ activeTlIdx = idx; renderTimeline(); });
+      bar.appendChild(b);
+    });
+
+    var cur = TIMELINE[activeTlIdx];
+    var box = document.getElementById('timelineDetail');
+    box.innerHTML =
+      '<div class="tl-detail">' +
+        '<div class="tl-badge-box">' +
+          '<svg width="110" height="110" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<circle cx="55" cy="55" r="48" fill="' + cur.color + '" opacity=".13"/>' +
+            '<circle cx="55" cy="55" r="38" fill="' + cur.color + '"/>' +
+            '<text x="55" y="64" text-anchor="middle" font-size="34">' + cur.badge + '</text>' +
+          '</svg>' +
+          '<div style="font-size:1.3rem;font-weight:900;color:' + cur.color + '">' + cur.year + ' 年</div>' +
+          '<div style="font-size:.76rem;font-weight:800;color:var(--ink-2)">第 ' + (activeTlIdx+1) + ' / 5 個關鍵節點</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:12px">' +
+          '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+            '<div class="serif-title" style="font-size:1.2rem">' + cur.title + '</div>' +
+            '<button class="btn btn-soft" type="button" id="btnSpeakTl">🔊 廣東話講解</button>' +
+          '</div>' +
+          '<div class="info-strip"><strong>📌 歷史背景：</strong>' + cur.context + '</div>' +
+          '<div class="el-box el-east"><div class="el-label">🌏 中西交流影響</div><div class="el-text">' + cur.impact + '</div></div>' +
+          '<div class="evidence-strip"><strong>🔍 關鍵史料依據：</strong>' + cur.source + '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btnSpeakTl').addEventListener('click', function(){
+      speakCantonese(cur.title + '。' + cur.context + cur.impact);
+    });
+  }
+
+  /* ---------- Stage 3: 6 Classroom Challenge Tasks ---------- */
+  var QUIZZES = [
+    {
+      cat:'src', catLabel:'📜 一手 vs 二手史料判讀（1/3）',
+      stem:'下列哪一項屬於研究「早期澳門海上貿易與媽祖信仰」的「一手史料」？',
+      source:'史料線索：歷史學家把「事件發生當時留下的實物、碑刻、檔案或親歷者紀錄」稱為一手史料；後人綜合整理與詮釋的著作則屬二手史料。',
+      opts:[
+        '媽閣廟內現存的明清《洋船石》摩崖石刻與重修碑記',
+        '2022 年出版的中學歷史教科書《澳門史導論》',
+        '現代紀錄片《海上絲路》中歷史學者的訪談片段',
+        '旅遊網站介紹媽閣廟打卡路線的網誌文章'
+      ],
+      ans:0,
+      good:'答啱喇！《洋船石》摩崖石刻與當時的重修碑記屬於事件發生的年代直接留存下來的實物與銘文，是最具說服力的一手史料。',
+      hint:'再諗一諗：教科書、現代紀錄片和旅遊網誌都是後人根據過往資料再編寫而成的「二手史料」。哪一項是明清當時直接留下的實物證據？'
+    },
+    {
+      cat:'src', catLabel:'📜 一手 vs 二手史料判讀（2/3）',
+      stem:'若要考證「清代乾隆年間官府如何管理澳門及記錄當地葡人風俗」，最直接可靠的核心史料是哪一份？',
+      source:'背景提示：1751 年，曾任澳門海防軍民同知的印光任與張汝霖，根據親身任官見聞合撰一部專書。',
+      opts:[
+        '當代小說家改編的澳門歷史劇本',
+        '清乾隆年間印光任、張汝霖合著的《澳門記略》',
+        '2010 年出版的《澳門旅遊美食指南》',
+        '網絡百科關於大三巴的簡短條目'
+      ],
+      ans:1,
+      good:'完全正確！《澳門記略》由親身駐守澳門的清代官員於 1751 年撰寫，保存了清代澳門管治、地圖與中外風俗的第一手官方紀錄。',
+      hint:'提示：史料考證重視「時間接近性」與「親歷程度」。哪一份資料是由清代駐澳官員親身見聞寫成的？'
+    },
+    {
+      cat:'src', catLabel:'📜 實物證據配對（3/3）',
+      stem:'某同學寫報告指出：「大三巴牌坊體現中西工匠合作與文化共融」。以下哪一項是最有力的實物證據？',
+      source:'歷史探究原則：論點（Claim）必須配合具體可查核的史料證據（Evidence），不能單憑主觀印象。',
+      opts:[
+        '牌坊前每天都有很多遊客拍照留念',
+        '牌坊在 1835 年一場大火後只剩下前壁',
+        '巴洛克石雕立面上同時出現拉丁文聖經浮雕、中式石獅、菊花與漢字訓言',
+        '大三巴位於澳門半島市中心，交通非常方便'
+      ],
+      ans:2,
+      good:'分析非常準確！石牌坊上並存的歐洲巴洛克建築語彙與中式石獅、菊花、漢字浮雕，直接證明了中西工匠與文化元素的融合。',
+      hint:'再對照論點「中西工匠合作與文化共融」：遊客多、大火或交通方便都未能證明中西融合，哪一項直接呈現中西元素並存？'
+    },
+    {
+      cat:'civ', catLabel:'🏛️ 世遺保育公民決策（1/3）',
+      stem:'【東望洋景觀視廊情境】發展商計劃在東望洋山腳興建超高層住宅，將遮擋由海面遠眺東望洋燈塔的歷史天際線。哪一項做法最符合世界遺產保育原則？',
+      source:'法規與國際共識：澳門《文化遺產保護法》及 UNESCO 建議均強調保護東望洋燈塔的「景觀視廊」，避免新建高樓破壞其歷史制高點角色。',
+      opts:[
+        '完全不設限高，讓市場自由決定樓宇高度',
+        '嚴格執行東望洋周邊建築限高規定，守護燈塔景觀視廊與歷史天際線',
+        '把東望洋燈塔拆卸搬遷到新填海區的高樓頂部',
+        '只在燈塔旁掛起宣傳海報，不理會周邊建築高度'
+      ],
+      ans:1,
+      good:'非常有公民承擔！保育世遺不只保護建築本體，更要維護周邊「景觀視廊」與環境完整性，限高措施正是平衡城市發展與文化傳承的關鍵。',
+      hint:'試從世界遺產的「真實性」與「完整性」思考：如果歷史燈塔被高樓淹沒或搬遷，就會失去它作為百年航海制高點的歷史脈絡。'
+    },
+    {
+      cat:'civ', catLabel:'🏛️ 世遺建築周邊活化（2/3）',
+      stem:'【舊城區活化情境】議事亭前地附近一幢百年歷史騎樓建築年久失修，社區希望「既保護文物，又讓市民受惠」。下列哪個方案最平衡？',
+      source:'保育與活化理念：「修舊如舊、合理利用」能讓歷史建築重新融入當代社區，同時避免過度商業化破壞結構。',
+      opts:[
+        '保留原有立面與建築結構，依專業修復後活化為社區閱讀空間或本土文創展館',
+        '把整幢建築拆卸改建成玻璃幕牆大型商場，只在牆角放一塊紀念牌',
+        '把建築永久封閉，禁止任何修復與公眾認識',
+        '隨意在古牆鑽孔加裝大型霓虹燈箱吸引客流'
+      ],
+      ans:0,
+      good:'出色的決策！「保留結構、專業修復、社區共享」既守住文物真實性，又為舊區注入文化活力，是可持續保育的典範。',
+      hint:'想一想：拆卸或隨意鑽孔會造成不可逆的文物破壞；完全封閉又不維護亦會加速老化。哪個方案兼顧保護與公眾價值？'
+    },
+    {
+      cat:'civ', catLabel:'🏛️ 保護文物建設性建議（3/3）',
+      stem:'【中學生公民參與】你和同學走訪歷史城區時，發現部分遊客攀爬古砲台石牆拍照，且介紹牌文字太細。哪一項是最具建設性的跟進行動？',
+      source:'《基本學力要求》強調學生能從日常生活中提出保護歷史文物的具體建議，培養愛護家園與文化保育意識。',
+      opts:[
+        '認為不關中學生事，拍張照就算了',
+        '在網上留言謾罵遊客，激化矛盾',
+        '向文化部門反映並建議增設多語種友善提示牌，同時在學校策劃世遺導賞小冊子',
+        '建議全面禁止所有旅客進入澳門歷史城區'
+      ],
+      ans:2,
+      good:'非常棒的公民行動！透過理性向相關部門提出改善標示建議，並由校園推廣文化保育教育，既務實又具正面影響力。',
+      hint:'思考一下：謾罵或一刀切禁止都難以真正解決問題。中學生可以怎樣用理性、具體的方式促進文物保育？'
+    }
+  ];
+
+  var curQ = 0;
+  var quizState = QUIZZES.map(function(){ return { chosen:-1, solved:false }; });
+
+  function renderQuiz(){
+    var solvedCount = quizState.filter(function(s){ return s.solved; }).length;
+    document.getElementById('quizScoreText').textContent = '已完成 ' + solvedCount + ' / ' + QUIZZES.length + ' 題';
+
+    var dots = document.getElementById('quizDots');
+    dots.innerHTML = '';
+    QUIZZES.forEach(function(_, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-dot' + (i === curQ ? ' active' : '') + (quizState[i].solved ? ' done' : '');
+      b.textContent = (quizState[i].solved ? '✓ ' : '') + (i+1);
+      b.addEventListener('click', function(){ curQ = i; renderQuiz(); });
+      dots.appendChild(b);
+    });
+
+    var q = QUIZZES[curQ];
+    var st = quizState[curQ];
+    var letters = ['A','B','C','D'];
+    var body = document.getElementById('quizBody');
+    var fbClass = '';
+    var fbText = '';
+    if(st.chosen !== -1){
+      if(st.chosen === q.ans){
+        fbClass = 'show good';
+        fbText = '✅ ' + q.good;
+      }else{
+        fbClass = 'show hint';
+        fbText = '💡 史料思考提示：' + q.hint;
+      }
+    }
+
+    body.innerHTML =
+      '<div><span class="q-type-pill ' + (q.cat === 'src' ? 'q-type-src' : 'q-type-civ') + '">' + q.catLabel + '</span></div>' +
+      '<div class="q-stem">第 ' + (curQ+1) + ' 題：' + q.stem + '</div>' +
+      '<div class="q-source-box">' + q.source + '</div>' +
+      '<div class="quiz-opts">' +
+        q.opts.map(function(opt, idx){
+          var cls = 'quiz-btn';
+          if(st.chosen === idx){
+            cls += (idx === q.ans ? ' ok' : ' try');
+          }else if(st.solved && idx === q.ans){
+            cls += ' ok';
+          }
+          return '<button class="' + cls + '" type="button" data-opt="' + idx + '"><span class="opt-key">' + letters[idx] + '</span><span>' + opt + '</span></button>';
+        }).join('') +
+      '</div>' +
+      '<div class="feedback ' + fbClass + '">' + fbText + '</div>';
+
+    body.querySelectorAll('[data-opt]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var idx = Number(btn.getAttribute('data-opt'));
+        quizState[curQ].chosen = idx;
+        if(idx === q.ans){
+          quizState[curQ].solved = true;
+          playDing();
+        }
+        renderQuiz();
+      });
+    });
+
+    document.getElementById('btnPrevQ').disabled = (curQ === 0);
+    document.getElementById('btnNextQ').disabled = (curQ === QUIZZES.length - 1);
+  }
+
+  document.getElementById('btnPrevQ').addEventListener('click', function(){ if(curQ > 0){ curQ--; renderQuiz(); } });
+  document.getElementById('btnNextQ').addEventListener('click', function(){ if(curQ < QUIZZES.length - 1){ curQ++; renderQuiz(); } });
+  document.getElementById('btnSpeakQ').addEventListener('click', function(){
+    var q = QUIZZES[curQ];
+    speakCantonese('第' + (curQ+1) + '題。' + q.stem);
+  });
+
+  /* ---------- Stage 4: Exit Ticket ---------- */
+  var EXITS = [
+    {
+      title:'檢核 ① · 歷史角色核心',
+      q:'「澳門歷史城區」在 2005 年列入世界遺產，最核心的突出普世價值（OUV）是甚麼？',
+      opts:[
+        '全亞洲建築樓層最高的現代摩天大樓群',
+        '中國境內現存最古老、保存最完整的中西建築與多元文化共融歷史城區',
+        '只保留單一歐洲風格、沒有中式社區的封閉城堡'
+      ],
+      ans:1,
+      good:'準確掌握！「中西比鄰、多元共融、活態延續」正是澳門歷史城區最珍貴的突出普世價值。',
+      hint:'回顧今天看過的媽閣廟、議事亭前地、大三巴與東望洋：澳門最獨特的是「中西文化並存共融」，而非摩天大樓或單一風格。'
+    },
+    {
+      title:'檢核 ② · 史料運用與保育',
+      q:'探究澳門本土歷史時，為何應同時結合「實物建築」與「文獻史料」？',
+      opts:[
+        '兩者互相印證（二重證據），能更客觀還原中西文化交流的歷史真相',
+        '因為單看實物已經足夠，完全不需要查閱歷史文獻',
+        '因為歷史文獻一定全是虛構，只能當故事讀'
+      ],
+      ans:0,
+      good:'太好了！把實物文物（如大三巴浮雕、洋船石）與文獻（如《澳門記略》、書信）互相印證，正是歷史學最核心的探究方法。',
+      hint:'想一想：大三巴石牌坊需要配合耶穌會文獻才能了解建堂背景，實物與文獻互相印證才能得出可靠結論。'
+    }
+  ];
+  var exitState = [-1, -1];
+
+  function renderExits(){
+    var grid = document.getElementById('exitGrid');
+    grid.innerHTML = '';
+    EXITS.forEach(function(ex, ei){
+      var card = document.createElement('div');
+      card.className = 'exit-card';
+      var chosen = exitState[ei];
+      var fbCls = chosen === -1 ? '' : (chosen === ex.ans ? 'show good' : 'show hint');
+      var fbTxt = chosen === -1 ? '' : (chosen === ex.ans ? '✅ ' + ex.good : '💡 ' + ex.hint);
+      card.innerHTML =
+        '<div style="font-size:.78rem;font-weight:900;color:var(--accent)">' + ex.title + '</div>' +
+        '<div style="font-size:.92rem;font-weight:900;line-height:1.5">' + ex.q + '</div>' +
+        '<div class="exit-opts">' +
+          ex.opts.map(function(o, oi){
+            var cls = 'quiz-btn';
+            if(chosen === oi) cls += (oi === ex.ans ? ' ok' : ' try');
+            return '<button class="' + cls + '" style="min-height:54px;padding:10px 14px" type="button" data-ei="' + ei + '" data-oi="' + oi + '"><span class="opt-key">' + (oi+1) + '</span><span>' + o + '</span></button>';
+          }).join('') +
+        '</div>' +
+        '<div class="feedback ' + fbCls + '">' + fbTxt + '</div>';
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('[data-ei]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var ei = Number(btn.getAttribute('data-ei'));
+        var oi = Number(btn.getAttribute('data-oi'));
+        exitState[ei] = oi;
+        if(oi === EXITS[ei].ans) playDing();
+        renderExits();
+      });
+    });
+  }
+
+  document.getElementById('btnSpeakSummary').addEventListener('click', function(){
+    speakCantonese('今日我哋探究咗澳門三大歷史角色：第一，國際貿易中轉港；第二，中西文化雙向橋樑；第三，中西建築共融典範。我哋學識分辨一手同二手史料，亦明白保育東望洋視廊同活化歷史城區嘅公民責任。');
+  });
+
+  /* ---------- Fullscreen & Reset ---------- */
+  document.getElementById('btnFullscreen').addEventListener('click', function(){
+    try{
+      if(!document.fullscreenElement){
+        document.documentElement.requestFullscreen();
+      }else{
+        document.exitFullscreen();
+      }
+    }catch(e){}
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function(){
+    try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+    stopTimer();
+    timerSec = 0;
+    renderTimer();
+    mysteryRevealed = [false, false, false];
+    activeSiteId = 'ama';
+    activeTlIdx = 0;
+    curQ = 0;
+    quizState = QUIZZES.map(function(){ return { chosen:-1, solved:false }; });
+    exitState = [-1, -1];
+    document.querySelectorAll('.subtab').forEach(function(b, i){ b.classList.toggle('active', i === 0); });
+    document.querySelectorAll('.submode-panel').forEach(function(p, i){ p.classList.toggle('active', i === 0); });
+    goStage(1);
+    renderMysteries();
+    renderSiteMap();
+    renderTimeline();
+    renderQuiz();
+    renderExits();
+  });
+
+  /* ---------- Init ---------- */
+  renderTimer();
+  renderMysteries();
+  renderSiteMap();
+  renderTimeline();
+  renderQuiz();
+  renderExits();
+})();
+</script>
+</body>
+</html>

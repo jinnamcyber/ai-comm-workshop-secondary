@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方程天平與「錯題診所」白板</title>
+<style>
+:root{
+  --bg:#F8F9FC; --card:#FFFFFF; --ink:#1E293B; --ink-2:#52607A; --line:#DCE3F0;
+  --primary:#2563EB; --primary-soft:#E0ECFF; --good:#0F9D78; --good-soft:#DCF7EF;
+  --hint:#D97706; --hint-soft:#FEF3C7; --accent:#E05A47; --accent-soft:#FDE8E5;
+  --radius:22px; --shadow:0 6px 0 rgba(30,41,59,.07), 0 14px 28px rgba(30,41,59,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);}
+body{min-height:100vh;display:flex;flex-direction:column;padding:14px 22px 12px;gap:12px;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.chip{background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:.7rem;padding:5px 13px;border-radius:999px;border:2px solid rgba(37,99,235,.22);}
+h1{font-size:1.12rem;font-weight:900;}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+.timer-box{
+  display:inline-flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);
+  border-radius:16px;padding:4px 8px;box-shadow:0 4px 0 rgba(30,41,59,.09);min-height:56px;
+}
+.timer-readout{font-size:.76rem;font-weight:900;color:var(--ink);min-width:68px;text-align:center;cursor:pointer;padding:4px 6px;border-radius:10px;font-variant-numeric:tabular-nums;}
+.timer-readout.running{background:var(--primary-soft);color:var(--primary);}
+.timer-readout.done{background:var(--accent-soft);color:var(--accent);animation:pop .4s ease infinite alternate;}
+.t-btn{min-width:40px;min-height:42px;border:none;border-radius:10px;background:#F1F5F9;color:var(--ink-2);font:inherit;font-size:.66rem;font-weight:800;cursor:pointer;touch-action:manipulation;padding:0 6px;}
+.t-btn.active{background:var(--primary);color:#fff;}
+
+.btn{
+  min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:.75rem;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 5px 0 rgba(30,41,59,.1);transition:transform .08s,box-shadow .08s;touch-action:manipulation;user-select:none;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(30,41,59,.1);}
+.btn-primary{background:var(--primary);color:#fff;border-color:#1D4ED8;box-shadow:0 5px 0 #1E40AF;}
+.btn-primary:active{box-shadow:0 1px 0 #1E40AF;}
+
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.stage-tab{
+  min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);
+  color:var(--ink-2);font:inherit;font-size:.75rem;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;padding:6px 10px;
+}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:#1D4ED8;box-shadow:0 4px 0 #1E40AF;}
+.stage-tab.active[data-stage="3"]{background:var(--accent);border-color:#C24130;box-shadow:0 4px 0 #9E3325;}
+.stage-tab.active[data-stage="4"]{background:var(--good);border-color:#0B7A5D;box-shadow:0 4px 0 #09634B;}
+
+.stage-panel{display:none;flex:1;gap:16px;align-items:stretch;}
+.stage-panel.show{display:grid;grid-template-columns:1.18fr 1fr;}
+.card{
+  background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+
+/* Balance Stage */
+.preset-bar{display:flex;gap:8px;flex-wrap:wrap;}
+.preset-btn{
+  flex:1;min-width:125px;min-height:50px;border-radius:14px;border:2px solid var(--line);
+  background:#F8FAFC;color:var(--ink);font:inherit;font-size:.74rem;font-weight:800;
+  cursor:pointer;box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;padding:6px 8px;
+}
+.preset-btn.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary);}
+
+.scale-stage{
+  flex:1;min-height:260px;background:#FAFBFE;border:2px solid var(--line);border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;
+}
+.scale-stage svg{width:100%;max-height:36vh;display:block;}
+.eq-pill{
+  background:var(--primary-soft);color:var(--primary);border:2px solid rgba(37,99,235,.22);
+  border-radius:14px;padding:7px 20px;font-size:1.12rem;font-weight:900;margin-bottom:4px;font-variant-numeric:tabular-nums;
+}
+.eq-pill.solved{background:var(--good-soft);color:#095C46;border-color:var(--good);animation:pop .3s ease;}
+.op-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+
+.log-title{font-size:.76rem;font-weight:900;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center;}
+.step-log{
+  flex:1;background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:12px;
+  display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:46vh;
+}
+.log-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;
+  font-size:.8rem;font-weight:800;animation:pop .22s ease;
+}
+.log-row.final{background:var(--good-soft);border-color:var(--good);color:#095C46;}
+.log-op{font-size:.68rem;background:var(--primary-soft);color:var(--primary);padding:3px 10px;border-radius:999px;font-weight:800;}
+
+/* Clinic Stage */
+.case-bar{display:flex;gap:8px;flex-wrap:wrap;}
+.case-btn{
+  flex:1;min-width:110px;min-height:48px;border-radius:13px;border:2px solid var(--line);
+  background:#F8FAFC;color:var(--ink-2);font:inherit;font-size:.68rem;font-weight:800;
+  cursor:pointer;box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;padding:5px 8px;
+}
+.case-btn.active{background:var(--accent-soft);color:#A83324;border-color:var(--accent);}
+.case-btn.done{border-color:var(--good);color:#095C46;}
+
+.problem-banner{
+  background:var(--primary-soft);border:2px solid rgba(37,99,235,.22);border-radius:16px;
+  padding:10px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+}
+.problem-tag{font-size:.68rem;font-weight:800;color:var(--primary);}
+.problem-eq{font-size:1.05rem;font-weight:900;color:var(--ink);}
+
+.steps-list{display:flex;flex-direction:column;gap:10px;}
+.step-card{
+  min-height:62px;width:100%;text-align:left;background:#FAFBFE;border:3px solid var(--line);
+  border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;
+  cursor:pointer;font:inherit;box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;
+}
+.step-card:active{transform:translateY(3px);}
+.step-num{width:36px;height:36px;border-radius:11px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:900;flex-shrink:0;}
+.step-math{font-size:.88rem;font-weight:900;color:var(--ink);}
+.step-card.good{background:var(--good-soft);border-color:var(--good);animation:pop .26s ease;}
+.step-card.good .step-num{background:var(--good);}
+.step-card.hint{background:var(--hint-soft);border-color:var(--hint);animation:pop .26s ease;}
+.step-card.hint .step-num{background:var(--hint);}
+
+.diag-box{flex:1;background:#F8FAFC;border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:center;}
+.diag-empty{text-align:center;color:var(--ink-2);font-size:.82rem;font-weight:800;line-height:1.6;}
+.diag-section{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;}
+.diag-k{font-size:.68rem;font-weight:900;color:var(--accent);margin-bottom:4px;}
+.diag-k.good{color:var(--good);}
+.diag-v{font-size:.8rem;font-weight:800;color:var(--ink);line-height:1.45;}
+
+/* Warmup & Summary */
+.hero-q{background:var(--primary-soft);border:2px solid rgba(37,99,235,.22);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+.hero-tag{font-size:.7rem;font-weight:900;color:var(--primary);}
+.hero-text{font-size:.9rem;font-weight:900;line-height:1.45;}
+.hero-sub{font-size:.74rem;font-weight:700;color:var(--ink-2);line-height:1.5;}
+.opt-grid{display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  min-height:60px;text-align:left;padding:12px 16px;border-radius:16px;border:3px solid var(--line);
+  background:#FAFBFE;color:var(--ink);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;
+}
+.opt-btn.good{background:var(--good-soft);border-color:var(--good);color:#095C46;animation:pop .25s ease;}
+.opt-btn.hint{background:var(--hint-soft);border-color:var(--hint);color:#8A4B00;animation:pop .25s ease;}
+.note-tile{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:12px 14px;}
+.note-k{font-size:.68rem;font-weight:900;color:var(--primary);margin-bottom:4px;}
+.note-v{font-size:.78rem;font-weight:800;color:var(--ink);line-height:1.45;}
+
+.feedback{border-radius:16px;padding:10px 14px;font-size:.76rem;font-weight:800;line-height:1.4;display:none;}
+.feedback.show{display:block;animation:pop .25s ease;}
+.feedback.good{background:var(--good-soft);border:2px solid var(--good);color:#095C46;}
+.feedback.hint{background:var(--hint-soft);border:2px solid var(--hint);color:#8A4B00;}
+
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes wobble{0%{transform:rotate(0deg)}30%{transform:rotate(-2.2deg)}65%{transform:rotate(1.8deg)}100%{transform:rotate(0deg)}}
+.wobble{transform-origin:270px 175px;animation:wobble .42s ease;}
+.footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.08vw,20px);}
+  body{padding:8px 14px;gap:8px;}
+  .btn,.stage-tab{min-height:46px;}
+  .timer-box{min-height:46px;}
+  .card{padding:12px;gap:8px;}
+  .scale-stage{min-height:210px;}
+}
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:1fr 1fr;}
+  .stage-panel.show{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">數學 · 代數與錯題</span>
+    <h1>方程天平與「錯題診所」白板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-box" title="白板課堂計時器">
+      <span class="timer-readout" id="timerReadout">⏱ 00:00</span>
+      <button class="t-btn" data-min="1">1'</button>
+      <button class="t-btn" data-min="3">3'</button>
+      <button class="t-btn" data-min="5">5'</button>
+    </div>
+    <button class="btn" id="btnReset">↺ 重新開始</button>
+    <button class="btn" id="btnFullscreen">⛶ 全螢幕</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40分鐘課堂四階段">
+  <button class="stage-tab" data-stage="1">① 導入暖身 (5')</button>
+  <button class="stage-tab active" data-stage="2">② 互動探索 (15')</button>
+  <button class="stage-tab" data-stage="3">③ 實作挑戰 (15')</button>
+  <button class="stage-tab" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<!-- Stage 1: Warm-up -->
+<section class="stage-panel" id="panelWarmup">
+  <div class="card">
+    <div class="hero-q">
+      <div class="hero-tag">① 課堂導入（5 分鐘）· 天平與等量公理</div>
+      <div class="hero-text">一架完全平衡嘅天平，左盤放咗「2 個神秘禮物盒 x + 3 個 1kg 砝碼」，右盤放咗「11 個 1kg 砝碼」。如果要唔破壞平衡咁搵出 1 個禮物盒重幾多，第一步應該點做？</div>
+      <div class="hero-sub">👨‍🏫 老師引導：讓學生把「移項變號」還原回「天平兩邊同步加減乘除」的直覺！</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">🎯 本節 40 分鐘學習目標</div>
+      <div class="note-v">1. 透過天平直觀理解「等量公理」（兩邊同步運算保持平衡）。<br>2. 規範記錄每一步代數變形，避免心算跳步出錯。<br>3. 在「錯題診所」中精準診斷 5 大中學生最常見的代數陷阱。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.82rem;font-weight:900;">🗳️ 全班快速思考：為甚麼「移項要變號」？</div>
+    <div class="opt-grid" id="warmupOpts">
+      <button class="opt-btn" data-ok="0">A. 因為課本硬性規定，過咗等號一定要反轉正負號</button>
+      <button class="opt-btn" data-ok="1">B. 其實係天平「兩邊同時加上或減去同一個數」後化簡出嚟嘅結果</button>
+      <button class="opt-btn" data-ok="0">C. 只有加減數需要保持平衡，乘除唔需要</button>
+    </div>
+    <div class="feedback" id="warmupFb"></div>
+    <button class="btn btn-primary" id="btnGoExplore" style="margin-top:auto;">➔ 進入「② 互動探索」操作方程天平</button>
+  </div>
+</section>
+
+<!-- Stage 2: Balance Scale Lab -->
+<main class="stage-panel show" id="panelBalance">
+  <section class="card">
+    <div class="preset-bar" id="presetBar"></div>
+    <div class="scale-stage">
+      <div class="eq-pill" id="eqDisplay">2x + 3 = 11</div>
+      <svg id="scaleSvg" viewBox="0 0 540 250" xmlns="http://www.w3.org/2000/svg" aria-label="方程天平模型">
+        <polygon points="235,236 305,236 286,178 254,178" fill="#52607A" stroke="#1E293B" stroke-width="3"/>
+        <rect x="200" y="232" width="140" height="14" rx="7" fill="#1E293B"/>
+        <g id="beamGroup">
+          <rect x="82" y="168" width="376" height="12" rx="6" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="270" cy="174" r="11" fill="#F8F9FC" stroke="#1E293B" stroke-width="3"/>
+          <line x1="120" y1="174" x2="120" y2="146" stroke="#1E293B" stroke-width="3"/>
+          <path d="M46,146 L194,146 L182,158 L58,158 Z" fill="#D97706" stroke="#1E293B" stroke-width="2.5"/>
+          <line x1="420" y1="174" x2="420" y2="146" stroke="#1E293B" stroke-width="3"/>
+          <path d="M346,146 L494,146 L482,158 L358,158 Z" fill="#D97706" stroke="#1E293B" stroke-width="2.5"/>
+          <g id="leftItems"></g>
+          <g id="rightItems"></g>
+        </g>
+        <text x="120" y="205" text-anchor="middle" fill="#52607A" font-size="15" font-weight="800">左邊 (LHS)</text>
+        <text x="420" y="205" text-anchor="middle" fill="#52607A" font-size="15" font-weight="800">右邊 (RHS)</text>
+        <text x="270" y="152" text-anchor="middle" fill="#0F9D78" font-size="15" font-weight="900">＝ 平衡</text>
+      </svg>
+    </div>
+    <div class="op-grid" id="opGrid"></div>
+    <div class="feedback" id="balanceFeedback"></div>
+  </section>
+
+  <section class="card">
+    <div class="log-title">
+      <span>📝 代數變形步驟紀錄</span>
+      <button class="btn" id="btnUndo" style="min-height:44px;padding:4px 12px;font-size:.7rem;">↩ 退回一步</button>
+    </div>
+    <div class="step-log" id="stepLog"></div>
+  </section>
+</main>
+
+<!-- Stage 3: Mistake Clinic -->
+<main class="stage-panel" id="panelClinic">
+  <section class="card">
+    <div class="case-bar" id="caseBar"></div>
+    <div class="problem-banner">
+      <div>
+        <div class="problem-tag" id="caseTopic">病例 1 / 5</div>
+        <div class="problem-eq" id="caseTitle">解方程：3x − 5 = 10</div>
+      </div>
+      <span class="chip" id="clinicScore" style="background:var(--good-soft);color:#095C46;border-color:rgba(15,157,120,.3)">已診斷 0 / 5 題</span>
+    </div>
+    <div style="font-size:.74rem;font-weight:800;color:var(--ink-2)">👇 請點擊學生解題過程之中「開始出錯」的那一步：</div>
+    <div class="steps-list" id="stepsList"></div>
+    <div class="feedback" id="clinicFeedback"></div>
+  </section>
+
+  <section class="card">
+    <div class="log-title"><span>🩺 診症報告與正確示範</span></div>
+    <div class="diag-box" id="diagBox">
+      <div class="diag-empty">尚未點擊出錯步驟。<br>細心檢查每一步符號與運算，點出錯誤後這裡會顯示「迷思診斷」與「正確做法」。</div>
+    </div>
+    <button class="btn btn-primary" id="btnNextCase">下一個病例 ➔</button>
+  </section>
+</main>
+
+<!-- Stage 4: Summary & Exit Ticket -->
+<section class="stage-panel" id="panelSummary">
+  <div class="card">
+    <div style="font-size:.88rem;font-weight:900;color:var(--good);">📌 五大代數防錯檢查清單</div>
+    <div class="note-tile">
+      <div class="note-k">1–3 號陷阱：方程變形</div>
+      <div class="note-v">• 移項必變號（等價於兩邊同步加減）。<br>• 負數乘入括號，括號內每一項都要變號。<br>• 通分去分母時，沒有分母的常數項也要同乘最小公倍數！</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">4–5 號陷阱：恆等式與不等式</div>
+      <div class="note-v">• (a ± b)² = a² ± 2ab + b²，千萬別漏中間項 2ab。<br>• 不等式兩邊同乘或同除「負數」時，不等號必須反轉！</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.86rem;font-weight:900;">✅ 落堂前檢核（Exit Ticket）</div>
+    <div class="hero-q" style="padding:14px;">
+      <div class="hero-tag">防錯快測</div>
+      <div class="hero-text" style="font-size:.84rem;">將方程 4 − 3(x − 2) = 1 去括號化簡，以下哪一步正確？</div>
+    </div>
+    <div class="opt-grid" id="exitOpts">
+      <button class="opt-btn" data-ok="0">A. 4 − 3x − 6 = 1</button>
+      <button class="opt-btn" data-ok="1">B. 4 − 3x + 6 = 1</button>
+      <button class="opt-btn" data-ok="0">C. 4 − 3x − 2 = 1</button>
+    </div>
+    <div class="feedback" id="exitFb"></div>
+  </div>
+</section>
+
+<footer class="footer">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function playDing(ok = true) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime;
+      o.type = "sine";
+      if (ok) {
+        o.frequency.setValueAtTime(587.33, now); o.frequency.setValueAtTime(880, now + 0.11);
+        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.43);
+      } else {
+        o.frequency.setValueAtTime(300, now); o.frequency.linearRampToValueAtTime(240, now + 0.18);
+        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.25);
+      }
+    } catch (_) {}
+  }
+
+  // ---- Timer ----
+  let timerSec = 0, timerInt = null;
+  const timerReadout = document.getElementById("timerReadout");
+  function renderTimer() {
+    timerReadout.textContent = `⏱ ${String(Math.floor(timerSec / 60)).padStart(2, "0")}:${String(timerSec % 60).padStart(2, "0")}`;
+  }
+  function startTimer(min) {
+    clearInterval(timerInt); timerSec = min * 60;
+    timerReadout.classList.remove("done"); timerReadout.classList.add("running");
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.min) === min));
+    renderTimer();
+    timerInt = setInterval(() => {
+      if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
+    }, 1000);
+  }
+  document.querySelectorAll(".t-btn").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.min))));
+  timerReadout.addEventListener("click", () => {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); }
+    else if (timerSec > 0) {
+      timerReadout.classList.add("running");
+      timerInt = setInterval(() => {
+        if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
+      }, 1000);
+    }
+  });
+
+  // ---- Balance Scale ----
+  const PRESETS = [
+    { label: "2x + 3 = 11", lx: 2, lc: 3, rx: 0, rc: 11, ops: [{ label: "兩邊 −3", type: "addC", val: -3 }, { label: "兩邊 +3", type: "addC", val: 3 }, { label: "兩邊 ÷2", type: "div", val: 2 }] },
+    { label: "3x − 2 = x + 6", lx: 3, lc: -2, rx: 1, rc: 6, ops: [{ label: "兩邊 −x", type: "addX", val: -1 }, { label: "兩邊 +2", type: "addC", val: 2 }, { label: "兩邊 ÷2", type: "div", val: 2 }] },
+    { label: "4x + 1 = x + 10", lx: 4, lc: 1, rx: 1, rc: 10, ops: [{ label: "兩邊 −x", type: "addX", val: -1 }, { label: "兩邊 −1", type: "addC", val: -1 }, { label: "兩邊 ÷3", type: "div", val: 3 }] },
+    { label: "2x − 4 = 6", lx: 2, lc: -4, rx: 0, rc: 6, ops: [{ label: "兩邊 +4", type: "addC", val: 4 }, { label: "兩邊 −4", type: "addC", val: -4 }, { label: "兩邊 ÷2", type: "div", val: 2 }] }
+  ];
+
+  let history = [];
+  function fmtSide(x, c) {
+    let parts = [];
+    if (x !== 0) parts.push(x === 1 ? "x" : x === -1 ? "−x" : `${x < 0 ? "−" + (-x) : x}x`);
+    if (c !== 0 || !parts.length) parts.push(!parts.length ? (c < 0 ? `−${-c}` : `${c}`) : (c > 0 ? `+ ${c}` : `− ${-c}`));
+    return parts.join(" ");
+  }
+  const currentEq = () => history[history.length - 1];
+  const isSolved = eq => (eq.lx === 1 && eq.lc === 0 && eq.rx === 0) || (eq.rx === 1 && eq.rc === 0 && eq.lx === 0);
+
+  function drawPanItems(group, centerX, xCount, cCount) {
+    group.innerHTML = "";
+    const items = [];
+    for (let i = 0; i < Math.abs(xCount); i++) items.push({ kind: "x", neg: xCount < 0 });
+    for (let i = 0; i < Math.min(Math.abs(cCount), 12); i++) items.push({ kind: "u", neg: cCount < 0 });
+    items.forEach((it, idx) => {
+      const col = idx % 4, row = Math.floor(idx / 4), rowItems = Math.min(4, items.length - row * 4);
+      const px = centerX - ((rowItems - 1) * 34) / 2 + col * 34;
+      const py = 142 - row * 34 - (it.kind === "x" ? 30 : 22);
+      if (it.kind === "x") {
+        el("rect", { x: px - 16, y: py, width: 32, height: 30, rx: 7, fill: it.neg ? "#FDE8E5" : "#2563EB", stroke: "#1E293B", "stroke-width": 2.2 }, group);
+        el("text", { x: px, y: py + 20, "text-anchor": "middle", fill: it.neg ? "#A83324" : "#fff", "font-size": 15, "font-weight": 900 }, group).textContent = it.neg ? "−x" : "x";
+      } else {
+        el("rect", { x: px - 12, y: py + 6, width: 24, height: 22, rx: 6, fill: it.neg ? "#FCA5A5" : "#FDE68A", stroke: "#1E293B", "stroke-width": 2 }, group);
+        el("text", { x: px, y: py + 22, "text-anchor": "middle", fill: "#1E293B", "font-size": 12, "font-weight": 900 }, group).textContent = it.neg ? "−1" : "1";
+      }
+    });
+  }
+
+  function renderBalance(animate = false) {
+    const eq = currentEq(), text = `${fmtSide(eq.lx, eq.lc)} = ${fmtSide(eq.rx, eq.rc)}`;
+    const pill = document.getElementById("eqDisplay");
+    pill.textContent = text; pill.classList.toggle("solved", isSolved(eq));
+    drawPanItems(document.getElementById("leftItems"), 120, eq.lx, eq.lc);
+    drawPanItems(document.getElementById("rightItems"), 420, eq.rx, eq.rc);
+    if (animate) {
+      const beam = document.getElementById("beamGroup");
+      beam.classList.remove("wobble"); void beam.offsetWidth; beam.classList.add("wobble");
+    }
+    document.getElementById("stepLog").innerHTML = history.map((h, i) => `
+      <div class="log-row ${i === history.length - 1 && isSolved(h) ? "final" : ""}">
+        <span>${i === 0 ? "原方程：" : `第 ${i} 步：`}${fmtSide(h.lx, h.lc)} = ${fmtSide(h.rx, h.rc)}</span>
+        <span class="log-op">${h.op}</span>
+      </div>`).join("");
+    const fb = document.getElementById("balanceFeedback");
+    if (isSolved(eq)) { fb.className = "feedback show good"; fb.textContent = `🎉 解出答案！${text}。天平一直保持平衡！`; }
+  }
+
+  function applyOp(op) {
+    const eq = currentEq(), fb = document.getElementById("balanceFeedback");
+    if (isSolved(eq)) return;
+    const next = { ...eq, op: op.label };
+    if (op.type === "addC") { next.lc += op.val; next.rc += op.val; }
+    else if (op.type === "addX") {
+      if (eq.lx + op.val < 0 || eq.rx + op.val < 0) { playDing(false); fb.className = "feedback show hint"; fb.textContent = "💡 有一邊已經無 x 方塊可以減啦！"; return; }
+      next.lx += op.val; next.rx += op.val;
+    } else if (op.type === "div") {
+      if (eq.lx % op.val !== 0 || eq.lc % op.val !== 0 || eq.rx % op.val !== 0 || eq.rc % op.val !== 0) {
+        playDing(false); fb.className = "feedback show hint"; fb.textContent = `💡 兩邊仲有項未能被 ${op.val} 整除！先用加減整理常數項或 x 項。`; return;
+      }
+      next.lx /= op.val; next.lc /= op.val; next.rx /= op.val; next.rc /= op.val;
+    }
+    fb.className = "feedback";
+    history.push(next);
+    if (isSolved(next)) playDing(true);
+    renderBalance(true);
+  }
+
+  function loadPreset(idx) {
+    const p = PRESETS[idx];
+    history = [{ lx: p.lx, lc: p.lc, rx: p.rx, rc: p.rc, op: "開始" }];
+    document.getElementById("balanceFeedback").className = "feedback";
+    const bar = document.getElementById("presetBar"); bar.innerHTML = "";
+    PRESETS.forEach((pr, i) => {
+      const b = document.createElement("button");
+      b.className = "preset-btn" + (i === idx ? " active" : ""); b.textContent = pr.label;
+      b.addEventListener("click", () => loadPreset(i)); bar.appendChild(b);
+    });
+    const ops = document.getElementById("opGrid"); ops.innerHTML = "";
+    p.ops.forEach(op => {
+      const b = document.createElement("button");
+      b.className = "btn btn-primary"; b.textContent = op.label;
+      b.addEventListener("click", () => applyOp(op)); ops.appendChild(b);
+    });
+    renderBalance(false);
+  }
+  document.getElementById("btnUndo").addEventListener("click", () => { if (history.length > 1) { history.pop(); document.getElementById("balanceFeedback").className = "feedback"; renderBalance(true); } });
+
+  // ---- Mistake Clinic ----
+  const CASES = [
+    { short: "1. 移項變號", topic: "病例 1 / 5 · 移項忘記變號", title: "解方程：3x − 5 = 10",
+      steps: ["原式：3x − 5 = 10", "將 −5 移去右邊：3x = 10 − 5", "化簡右邊：3x = 5", "兩邊除以 3：x = 5/3"],
+      wrongIdx: 1, diagnosis: "把左邊的「−5」移到右邊時忘記變號！其實移項等於兩邊同時加 5。", fix: "正確第 2 步：3x = 10 + 5 → 3x = 15 → 正確答案：x = 5" },
+    { short: "2. 去括號負號", topic: "病例 2 / 5 · 去括號漏乘負號", title: "解方程：5 − 2(x − 3) = 1",
+      steps: ["原式：5 − 2(x − 3) = 1", "展開括號：5 − 2x − 6 = 1", "合併常數項：−2x − 1 = 1", "移項並除以 −2：x = −1"],
+      wrongIdx: 1, diagnosis: "用「−2」乘入 (x − 3) 時，(−2) × (−3) 應是「負負得正」變 +6，而非 −6！", fix: "正確第 2 步：5 − 2x + 6 = 1 → 11 − 2x = 1 → 正確答案：x = 5" },
+    { short: "3. 通分漏常數", topic: "病例 3 / 5 · 分母通分漏乘常數項", title: "解方程：(x + 1)/2 − 1 = x/3",
+      steps: ["原式：(x + 1)/2 − 1 = x/3", "兩邊同乘最小公倍數 6：3(x + 1) − 1 = 2x", "去括號化簡：3x + 2 = 2x", "移項求值：x = −2"],
+      wrongIdx: 1, diagnosis: "全式同乘 6 去分母時，忘記把常數項「−1」也乘以 6（應變 −6）！", fix: "正確第 2 步：3(x + 1) − 6 = 2x → 3x − 3 = 2x → 正確答案：x = 3" },
+    { short: "4. 平方漏中項", topic: "病例 4 / 5 · 平方展開漏中間項", title: "展開並化簡：(x + 3)² − x²",
+      steps: ["原式：(x + 3)² − x²", "展開平方：(x² + 9) − x²", "去括號：x² + 9 − x²", "合併同類項：= 9"],
+      wrongIdx: 1, diagnosis: "誤以為 (a + b)² = a² + b²，漏掉了中間項 2ab！完整公式是 x² + 6x + 9。", fix: "正確第 2 步：(x² + 6x + 9) − x² → 正確結果：6x + 9" },
+    { short: "5. 不等式變號", topic: "病例 5 / 5 · 不等式乘除負數忘變號", title: "解不等式：−2x + 4 > 10",
+      steps: ["原式：−2x + 4 > 10", "兩邊同時減 4：−2x > 6", "兩邊同時除以 −2：x > −3", "結論：凡大於 −3 的數皆為解"],
+      wrongIdx: 2, diagnosis: "不等式兩邊同乘或同除「負數（−2）」時，不等號方向必須反轉（> 變 <）！", fix: "正確第 3 步：x < −3（代入 x = −4 驗算：−2(−4)+4 = 12 > 10，成立！）" }
+  ];
+
+  let caseIdx = 0;
+  const solvedCases = new Set();
+
+  function showDiagnosis(c) {
+    document.getElementById("diagBox").innerHTML = `
+      <div class="diag-section"><div class="diag-k">⚠️ 錯因診斷（第 ${c.wrongIdx + 1} 步出錯）</div><div class="diag-v">${c.diagnosis}</div></div>
+      <div class="diag-section" style="background:var(--good-soft);border-color:var(--good);"><div class="diag-k good">✓ 正確步驟示範</div><div class="diag-v">${c.fix}</div></div>`;
+  }
+
+  function renderClinic() {
+    const c = CASES[caseIdx], bar = document.getElementById("caseBar"); bar.innerHTML = "";
+    CASES.forEach((item, i) => {
+      const b = document.createElement("button");
+      b.className = "case-btn" + (i === caseIdx ? " active" : "") + (solvedCases.has(i) ? " done" : "");
+      b.textContent = (solvedCases.has(i) ? "✓ " : "") + item.short;
+      b.addEventListener("click", () => { caseIdx = i; renderClinic(); }); bar.appendChild(b);
+    });
+    document.getElementById("caseTopic").textContent = c.topic;
+    document.getElementById("caseTitle").textContent = c.title;
+    document.getElementById("clinicScore").textContent = `已診斷 ${solvedCases.size} / ${CASES.length} 題`;
+    document.getElementById("clinicFeedback").className = "feedback";
+
+    const list = document.getElementById("stepsList"); list.innerHTML = "";
+    c.steps.forEach((st, i) => {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "step-card";
+      btn.innerHTML = `<span class="step-num">${i + 1}</span><span class="step-math">${st}</span>`;
+      btn.addEventListener("click", () => {
+        const fb = document.getElementById("clinicFeedback");
+        if (i === c.wrongIdx) {
+          btn.classList.remove("hint"); btn.classList.add("good"); solvedCases.add(caseIdx); playDing(true);
+          fb.className = "feedback show good"; fb.textContent = `🎉 捉到錯處啦！第 ${i + 1} 步正係出錯關鍵，請睇右邊診症報告。`;
+          document.getElementById("clinicScore").textContent = `已診斷 ${solvedCases.size} / ${CASES.length} 題`;
+          showDiagnosis(c);
+          document.querySelectorAll(".case-btn")[caseIdx].classList.add("done");
+          if (!document.querySelectorAll(".case-btn")[caseIdx].textContent.startsWith("✓")) document.querySelectorAll(".case-btn")[caseIdx].textContent = "✓ " + c.short;
+        } else {
+          btn.classList.add("hint"); playDing(false);
+          fb.className = "feedback show hint";
+          fb.textContent = i < c.wrongIdx ? `💡 第 ${i + 1} 步無錯！繼續向下檢查。` : "💡 呢一步係順住前面錯咗嘅結果計落去，向上搵「最先出錯」嗰一步！";
+        }
+      });
+      list.appendChild(btn);
+    });
+    if (solvedCases.has(caseIdx)) { list.children[c.wrongIdx].classList.add("good"); showDiagnosis(c); }
+    else document.getElementById("diagBox").innerHTML = `<div class="diag-empty">尚未點擊出錯步驟。<br>細心檢查每一步符號與運算，點出錯誤後這裡會顯示「迷思診斷」與「正確做法」。</div>`;
+  }
+
+  document.getElementById("btnNextCase").addEventListener("click", () => { caseIdx = (caseIdx + 1) % CASES.length; renderClinic(); });
+
+  function setStage(stageNum) {
+    document.querySelectorAll(".stage-tab").forEach(t => t.classList.toggle("active", Number(t.dataset.stage) === stageNum));
+    document.getElementById("panelWarmup").classList.toggle("show", stageNum === 1);
+    document.getElementById("panelBalance").classList.toggle("show", stageNum === 2);
+    document.getElementById("panelClinic").classList.toggle("show", stageNum === 3);
+    document.getElementById("panelSummary").classList.toggle("show", stageNum === 4);
+  }
+  document.querySelectorAll(".stage-tab").forEach(t => t.addEventListener("click", () => setStage(Number(t.dataset.stage))));
+  document.getElementById("btnGoExplore").addEventListener("click", () => setStage(2));
+
+  function bindMcq(containerId, fbId, goodMsg, hintMsg) {
+    const fb = document.getElementById(fbId);
+    document.querySelectorAll(`#${containerId} .opt-btn`).forEach(btn => btn.addEventListener("click", () => {
+      const ok = btn.dataset.ok === "1";
+      btn.classList.toggle("good", ok); btn.classList.toggle("hint", !ok); playDing(ok);
+      fb.className = "feedback show " + (ok ? "good" : "hint"); fb.textContent = ok ? goodMsg : hintMsg;
+    }));
+  }
+  bindMcq("warmupOpts", "warmupFb", "✓ 完全正確！移項變號正正來自等量公理：兩邊同步做相同運算，天平先會永遠平衡！", "💡 再諗下天平：如果要消走左邊嘅 +3，兩邊同時要點做？");
+  bindMcq("exitOpts", "exitFb", "🎉 答啱！−3 × (−2) = +6（負負得正），所以去括號後係 4 − 3x + 6 = 1！", "💡 小心括號前面嘅負號！−3 乘入 (−2) 會變成正數定負數？");
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    clearInterval(timerInt); timerInt = null; timerSec = 0; renderTimer(); timerReadout.className = "timer-readout";
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.remove("active"));
+    solvedCases.clear(); caseIdx = 0;
+    document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("good", "hint"));
+    ["warmupFb", "exitFb"].forEach(id => { document.getElementById(id).className = "feedback"; });
+    loadPreset(0); renderClinic();
+  });
+
+  document.getElementById("btnFullscreen").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
+
+  loadPreset(0);
+  renderClinic();
+})();
+</script>
+</body>
+</html>

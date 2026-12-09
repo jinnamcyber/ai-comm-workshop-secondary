@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>職技與生活情境對話演練板</title>
+<style>
+:root{
+  --bg:#FAF9F6; --card:#FFFFFF; --ink:#1B2A4A; --ink-2:#51607A; --line:#DCE3EE;
+  --primary:#1B2A4A; --primary-soft:#EEF2F7;
+  --accent:#C85A32; --accent-soft:#FBECE6;
+  --good:#1E8E5A; --good-soft:#E2F5EC;
+  --hint:#D98A1F; --hint-soft:#FDF2DC;
+  --radius:20px;
+  --shadow:0 6px 0 rgba(27,42,74,.08), 0 14px 28px rgba(27,42,74,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px 12px;gap:14px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;user-select:none}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.76rem;padding:7px 15px;border-radius:999px;border:2px solid rgba(200,90,50,.28)}
+.title{font-size:1.3rem;font-weight:900;color:var(--primary)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.btn{min-height:60px;padding:10px 18px;border-radius:15px;font-weight:800;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.14);transition:transform .08s, box-shadow .08s, background .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(27,42,74,.14)}
+.btn-primary{background:var(--primary);color:#fff;border-color:#111C33;box-shadow:0 4px 0 #0D1628}
+.btn-accent{background:var(--accent);color:#fff;border-color:#A54320;box-shadow:0 4px 0 #8A3618}
+.btn-good{background:var(--good);color:#fff;border-color:#146E44;box-shadow:0 4px 0 #105A37}
+.btn-soft{background:var(--primary-soft);color:var(--primary);border-color:#CBD6E6;box-shadow:0 4px 0 rgba(27,42,74,.12)}
+
+/* Header timer */
+.timer-wrap{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:15px;padding:4px 8px;min-height:60px}
+.timer-display{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;font-size:.9rem;color:var(--primary);min-width:62px;text-align:center}
+.timer-display.urgent{color:var(--accent);animation:pop .7s infinite}
+.t-mini{min-height:46px;padding:4px 10px;border-radius:10px;font-size:.74rem;font-weight:900;background:#fff;color:var(--primary);border:2px solid #CBD6E6}
+.t-mini.running{background:var(--accent);color:#fff;border-color:#A54320}
+
+/* 4-stage lesson pacing bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-btn{min-height:60px;padding:10px 12px;border-radius:16px;font-weight:800;font-size:.82rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.08);display:flex;align-items:center;justify-content:center;gap:6px}
+.stage-btn:active{transform:translateY(3px)}
+.stage-btn.active{background:var(--primary);color:#fff;border-color:#111C33;box-shadow:0 4px 0 #0D1628}
+.stage-time{font-size:.7rem;opacity:.85;background:rgba(27,42,74,.08);padding:2px 8px;border-radius:999px}
+.stage-btn.active .stage-time{background:rgba(255,255,255,.18);color:#fff}
+
+/* Scenario tabs (shared across stages) */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tab{min-height:58px;padding:10px 12px;border-radius:16px;font-weight:800;font-size:.84rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.08)}
+.tab.active{background:var(--accent);color:#fff;border-color:#A54320;box-shadow:0 4px 0 #8A3618}
+
+.stage-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.stage-panel.active{display:flex}
+
+.grid{flex:1;display:grid;grid-template-columns:0.86fr 1.34fr;gap:16px;align-items:stretch}
+.grid-2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+
+.scaffold-bar{background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.scaffold-group{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.scaf-btn{min-height:56px;padding:8px 14px;border-radius:13px;font-weight:800;font-size:.78rem;background:#fff;color:var(--ink-2);border:2px solid #CBD6E6;box-shadow:0 3px 0 rgba(27,42,74,.08);flex:1;min-width:180px}
+.scaf-btn.active{background:var(--good);color:#fff;border-color:#146E44;box-shadow:0 3px 0 #105A37}
+
+.scene-wrap{background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:center}
+.scene-svg{width:100%;max-height:220px;height:auto;display:block}
+.scene-title{font-size:1.02rem;font-weight:900;color:var(--primary)}
+.scene-sub{font-size:.8rem;color:var(--ink-2);line-height:1.45}
+
+.roles{display:flex;gap:10px;flex-wrap:wrap}
+.role-badge{flex:1;min-width:120px;padding:10px 12px;border-radius:13px;font-weight:800;font-size:.78rem;display:flex;align-items:center;gap:6px}
+.role-a{background:var(--primary-soft);color:var(--primary);border:2px solid #CBD6E6}
+.role-b{background:var(--accent-soft);color:var(--accent);border:2px solid rgba(200,90,50,.28)}
+
+.group-box{margin-top:auto;background:var(--hint-soft);border:2px solid #E7BD74;border-radius:15px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.group-result{font-weight:900;font-size:.9rem;color:#7E4D08}
+.group-result.pop{animation:pop .3s ease}
+
+.dlg-list{display:flex;flex-direction:column;gap:10px;flex:1}
+.turn{display:flex;align-items:stretch;gap:12px;padding:13px 15px;border-radius:16px;border:2px solid var(--line);background:#FAFBFD;transition:transform .15s, border-color .15s, background .15s}
+.turn.roleA{background:#F4F7FB;border-color:#CBD6E6}
+.turn.roleB{background:#FDF6F3;border-color:rgba(200,90,50,.25)}
+.turn.speaking{border-color:var(--good);background:var(--good-soft);transform:scale(1.01)}
+
+.turn-body{flex:1;display:flex;flex-direction:column;gap:5px}
+.speaker-tag{font-size:.72rem;font-weight:900;letter-spacing:.03em}
+.roleA .speaker-tag{color:var(--primary)}
+.roleB .speaker-tag{color:var(--accent)}
+.en-line{font-size:.94rem;font-weight:800;line-height:1.5;color:var(--ink)}
+.zh-line{font-size:.78rem;color:var(--ink-2);font-weight:600}
+
+.blank-chip{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:4px 13px;margin:0 3px;border-radius:10px;font-weight:900;font-size:.88rem;background:var(--hint-soft);color:#7E4D08;border:2px dashed var(--hint);vertical-align:middle}
+.blank-chip.revealed{background:var(--good-soft);color:#115334;border-style:solid;border-color:var(--good);animation:pop .25s ease}
+
+.prompt-only{background:var(--hint-soft);border:2px solid #E7BD74;border-radius:12px;padding:10px 13px;font-size:.86rem;font-weight:800;color:#7E4D08}
+.reveal-mini{margin-top:6px;align-self:flex-start;min-height:44px;padding:6px 14px;border-radius:10px;font-size:.76rem;font-weight:800;background:#fff;border:2px solid var(--line);color:var(--ink)}
+.speak-btn{min-width:110px;min-height:58px;align-self:center;padding:8px 12px;border-radius:14px;font-weight:800;font-size:.8rem;background:#fff;border:2px solid #CBD6E6;box-shadow:0 3px 0 rgba(27,42,74,.12);color:var(--primary);flex-shrink:0}
+.speak-btn:active{transform:translateY(2px)}
+
+/* Warmup & Checklist cards */
+.phrase-pill{background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.check-item{min-height:58px;padding:12px 16px;border-radius:14px;background:var(--bg);border:2px solid var(--line);display:flex;align-items:center;gap:12px;font-weight:800;font-size:.86rem;text-align:left;width:100%}
+.check-item.checked{background:var(--good-soft);border-color:var(--good);color:#115334}
+
+footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2)}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.06vw,20px)}
+  body{padding:10px 14px 8px;gap:10px}
+  .card{padding:14px 16px;gap:10px}
+  .btn,.tab,.scaf-btn,.speak-btn,.stage-btn,.timer-wrap{min-height:50px}
+  .scene-svg{max-height:165px}
+  .turn{padding:10px 12px}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,19px)}
+  .pacing-bar,.tabs{grid-template-columns:repeat(2,1fr)}
+  .grid,.grid-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">英文 · 初中/職技</span>
+    <h1 class="title">職技與生活情境對話演練板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-wrap" aria-label="課堂計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button class="t-mini" data-min="1" type="button">1'</button>
+      <button class="t-mini" data-min="3" type="button">3'</button>
+      <button class="t-mini" data-min="5" type="button">5'</button>
+      <button class="t-mini" id="btnTimerStop" type="button">⏹</button>
+    </div>
+    <button class="btn" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn" id="btnReset" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" role="tablist" aria-label="40分鐘課堂節奏">
+  <button class="stage-btn active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-btn" data-stage="2" type="button">② 互動講解 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<nav class="tabs" role="tablist" aria-label="情境選擇">
+  <button class="tab active" data-scene="hotel" type="button">🏨 酒店接待</button>
+  <button class="tab" data-scene="cafe" type="button">☕ 餐廳點餐</button>
+  <button class="tab" data-scene="macao" type="button">🗺️ 澳門問路</button>
+  <button class="tab" data-scene="interview" type="button">💼 實習面試</button>
+</nav>
+
+<!-- STAGE 1: Warm-up Hook -->
+<section class="stage-panel active" id="stage1">
+  <div class="grid">
+    <section class="card">
+      <div class="scene-wrap" id="warmSvg"></div>
+      <div class="scene-title" id="warmTitle"></div>
+      <div class="scene-sub" id="warmSub"></div>
+    </section>
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--accent)">① 導入暖身（5 分鐘）· 情境破冰與禮貌語氣對比</strong>
+      <p style="font-size:.94rem;font-weight:800;line-height:1.5" id="warmQuestion"></p>
+      <div class="phrase-pill" style="background:var(--hint-soft);border-color:#E7BD74">
+        <div>
+          <div style="font-size:.72rem;font-weight:800;color:#7E4D08">❌ 太直接（生硬表達）</div>
+          <div style="font-weight:900;font-size:.96rem" id="warmDirect"></div>
+        </div>
+      </div>
+      <div class="phrase-pill" style="background:var(--good-soft);border-color:var(--good)">
+        <div>
+          <div style="font-size:.72rem;font-weight:800;color:#115334">✅ 專業禮貌（職場推薦）</div>
+          <div style="font-weight:900;font-size:.96rem;color:#115334" id="warmPolite"></div>
+        </div>
+        <button class="speak-btn" id="btnWarmSpeak" type="button">🔊 朗讀</button>
+      </div>
+      <div style="margin-top:auto;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" style="flex:1" type="button" onclick="window._goStage(2)">進入 ② 互動講解（全句示範） →</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 2 & 3 Shared Core Dialogue Board (auto switches scaffold mode by stage) -->
+<section class="stage-panel" id="stageMain">
+  <div class="scaffold-bar" aria-label="教學鷹架模式">
+    <div class="scaffold-group">
+      <button class="scaf-btn active" data-mode="1" type="button">① 全句示範</button>
+      <button class="scaf-btn" data-mode="2" type="button">② 挖空關鍵詞（點擊揭曉）</button>
+      <button class="scaf-btn" data-mode="3" type="button">③ 只留中文情境提示</button>
+    </div>
+    <button class="btn btn-accent" id="btnPickGroup" type="button">🎲 隨機抽組</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="scene-wrap" id="sceneSvgWrap"></div>
+      <div>
+        <div class="scene-title" id="sceneTitle"></div>
+        <div class="scene-sub" id="sceneSub"></div>
+      </div>
+      <div class="roles" id="rolesWrap"></div>
+      <div class="group-box">
+        <div>
+          <div style="font-size:.72rem;font-weight:800;color:#7E4D08">課堂角色扮演抽籤（第 1–6 組）</div>
+          <div class="group-result" id="groupResult">按「🎲 隨機抽組」抽出上台組別</div>
+        </div>
+        <button class="btn btn-primary" id="btnPlayAll" type="button">▶ 逐句播放</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong style="font-size:.86rem;color:var(--ink-2)" id="modeGuide"></strong>
+        <button class="btn btn-soft" id="btnRevealAll" type="button" style="display:none">👁️ 全部揭曉</button>
+      </div>
+      <div class="dlg-list" id="dlgList"></div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 4: Exit Ticket & Rubric Summary -->
+<section class="stage-panel" id="stage4">
+  <div class="grid-2">
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--accent)">④ 總結檢核（5 分鐘）· 本情境必背職技金句</strong>
+      <div id="keyPhrasesList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--primary)">口語演練自評檢核表（全班點選確認）</strong>
+      <div id="rubricList" style="display:flex;flex-direction:column;gap:10px">
+        <button class="check-item" type="button">⬜ 1. 能主動使用禮貌開場語（Good afternoon / Excuse me）</button>
+        <button class="check-item" type="button">⬜ 2. 關鍵職場詞彙發音清晰，語速適中</button>
+        <button class="check-item" type="button">⬜ 3. 能以眼神交流與微笑回應對方提問</button>
+        <button class="check-item" type="button">⬜ 4. 即使不看英文原文，也能根據中文提示完成 4 輪對話</button>
+      </div>
+      <button class="btn btn-good" style="margin-top:auto" type="button" onclick="window._goStage(3)">返回 ③ 再抽一組挑戰 →</button>
+    </section>
+  </div>
+</section>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  const SCENES = {
+    hotel: {
+      title: "澳門酒店前台辦理入住（Hotel Check-in）",
+      sub: "訓練禮貌接待用語、核對預訂資料與指引設施，適用於旅遊及款待課程。",
+      warmQ: "如果你在澳門酒店前台實習，客人走近櫃檯時，怎樣開口才顯得專業有禮？",
+      direct: "What do you want? Give me your passport.",
+      polite: "Good afternoon! How may I help you today? May I see your passport, please?",
+      roleA: { name: "Staff 前台職員", icon: "🛎️" },
+      roleB: { name: "Guest 旅客", icon: "🧳" },
+      svg: `<svg class="scene-svg" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="200" rx="16" fill="#EEF2F7"/>
+        <rect x="24" y="24" width="114" height="78" rx="10" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="2.5"/>
+        <text x="81" y="56" text-anchor="middle" font-size="14" font-weight="900" fill="#1B2A4A">MACAO</text>
+        <text x="81" y="78" text-anchor="middle" font-size="11" font-weight="800" fill="#C85A32">HARBOUR HOTEL</text>
+        <circle cx="245" cy="70" r="24" fill="#F6CCA6"/>
+        <path d="M210 132 C210 102 280 102 280 132 Z" fill="#1B2A4A"/>
+        <rect x="165" y="124" width="170" height="54" rx="10" fill="#C85A32"/>
+        <rect x="175" y="134" width="150" height="10" rx="5" fill="#A54320"/>
+        <ellipse cx="205" cy="122" rx="16" ry="7" fill="#D98A1F"/>
+        <rect x="52" y="114" width="54" height="64" rx="10" fill="#51607A"/>
+        <rect x="68" y="96" width="22" height="18" rx="4" fill="none" stroke="#1B2A4A" stroke-width="4"/>
+      </svg>`,
+      turns: [
+        { who: "A", text: "Good afternoon! Welcome to Macao Harbour Hotel. [How may I help you] today?", zh: "午安！歡迎來到澳門海港酒店，請問有甚麼可以幫到您？", prompt: "禮貌問候客人，並主動詢問需要甚麼協助。" },
+        { who: "B", text: "Hello, I have a [reservation] under the name David Wong for two nights.", zh: "你好，我以 David Wong 的名字預訂了兩晚房間。", prompt: "向職員表示已預訂兩晚房間，並說出預訂姓名。" },
+        { who: "A", text: "Certainly, Mr. Wong. May I see your [passport or ID card], please?", zh: "好的，黃先生。請問可以出示您的護照或身份證嗎？", prompt: "有禮貌地請客人出示護照或身份證核對資料。" },
+        { who: "B", text: "Sure, here it is. By the way, [what time is breakfast] served?", zh: "好的，請看。順帶一問，早餐是幾點開始供應？", prompt: "遞上證件，並詢問酒店早餐供應時間。" }
+      ]
+    },
+    cafe: {
+      title: "澳葡特色茶座點餐（Café Ordering）",
+      sub: "練習餐飲點單、詢問餐飲建議與結帳溝通，貼近本地餐飲實習場景。",
+      warmQ: "在餐廳點餐或回應顧客時，怎樣把「I want...」升級為更得體的英語？",
+      direct: "I want two egg tarts. Less sugar.",
+      polite: "I'd like two Portuguese egg tarts and an iced milk tea with less sugar, please.",
+      roleA: { name: "Staff 侍應", icon: "☕" },
+      roleB: { name: "Guest 顧客", icon: "🥐" },
+      svg: `<svg class="scene-svg" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="200" rx="16" fill="#FBECE6"/>
+        <rect x="30" y="24" width="134" height="72" rx="10" fill="#1B2A4A"/>
+        <text x="97" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#FAF9F6">CAFÉ MENU</text>
+        <text x="97" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#F7C59F">Egg Tart · Milk Tea</text>
+        <rect x="40" y="132" width="280" height="16" rx="8" fill="#A54320"/>
+        <rect x="75" y="148" width="16" height="34" rx="5" fill="#7D3216"/>
+        <rect x="269" y="148" width="16" height="34" rx="5" fill="#7D3216"/>
+        <path d="M125 104 h48 v20 a18 18 0 0 1 -18 18 h-12 a18 18 0 0 1 -18 -18 z" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="3"/>
+        <path d="M173 110 h10 a8 8 0 0 1 0 16 h-10" fill="none" stroke="#1B2A4A" stroke-width="3"/>
+        <ellipse cx="235" cy="126" rx="34" ry="12" fill="#D98A1F"/>
+        <ellipse cx="235" cy="123" rx="22" ry="7" fill="#FDE08D"/>
+      </svg>`,
+      turns: [
+        { who: "A", text: "Welcome! Are you [ready to order], or would you like a few more minutes?", zh: "歡迎光臨！請問您準備好點餐了嗎，還是需要多一點時間？", prompt: "熱情招呼顧客，詢問是否準備好點餐。" },
+        { who: "B", text: "I'd like two [Portuguese egg tarts] and an iced milk tea, please.", zh: "我想要兩個葡撻和一杯凍奶茶，謝謝。", prompt: "點兩個葡撻及一杯凍奶茶，使用禮貌句型 I'd like..." },
+        { who: "A", text: "No problem. Would you like [less sugar] or regular sweetness for your tea?", zh: "沒問題。請問您的奶茶需要少甜還是正常甜度？", prompt: "確認顧客對飲品甜度的要求。" },
+        { who: "B", text: "Less sugar, please. Could I also [pay by mobile payment]?", zh: "少甜，謝謝。另外請問可以用電子支付嗎？", prompt: "回覆要少甜，並詢問能否使用電子支付。" }
+      ]
+    },
+    macao: {
+      title: "澳門街頭問路指引（Asking Directions in Macao）",
+      sub: "結合大三巴與議事亭前地實景，練習清晰指路與交通轉乘表達。",
+      warmQ: "外地旅客在議事亭前地附近向你問路，怎樣用簡潔步驟把路線說清楚？",
+      direct: "Go front. Left. Walk ten minutes.",
+      polite: "Go straight ahead for two blocks and turn left at Senado Square. It takes about ten minutes on foot.",
+      roleA: { name: "Student 澳門學生", icon: "🧭" },
+      roleB: { name: "Tourist 旅客", icon: "📷" },
+      svg: `<svg class="scene-svg" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="200" rx="16" fill="#EEF2F7"/>
+        <path d="M35 168 L325 168" stroke="#51607A" stroke-width="5" stroke-linecap="round"/>
+        <rect x="210" y="54" width="96" height="114" rx="6" fill="#F2E2C9" stroke="#9D7648" stroke-width="3"/>
+        <polygon points="210,54 258,24 306,54" fill="#E5CBA4" stroke="#9D7648" stroke-width="3"/>
+        <rect x="245" y="126" width="26" height="42" rx="13" fill="#51607A"/>
+        <rect x="226" y="74" width="16" height="24" rx="8" fill="#51607A"/>
+        <rect x="274" y="74" width="16" height="24" rx="8" fill="#51607A"/>
+        <rect x="44" y="64" width="122" height="32" rx="8" fill="#1B2A4A"/>
+        <text x="105" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">RUINS OF ST. PAUL'S →</text>
+        <rect x="100" y="96" width="10" height="72" fill="#51607A"/>
+      </svg>`,
+      turns: [
+        { who: "B", text: "Excuse me, could you tell me [how to get to] the Ruins of St. Paul's?", zh: "打擾一下，請問可以告訴我怎樣去大三巴牌坊嗎？", prompt: "有禮貌地向途人查詢前往大三巴牌坊的路線。" },
+        { who: "A", text: "Of course! [Go straight ahead] for two blocks and turn left at Senado Square.", zh: "當然可以！直行兩個街口，在議事亭前地轉左。", prompt: "清楚指示直行兩個街口並在議事亭前地左轉。" },
+        { who: "B", text: "Thank you! [How long does it take] to walk there from here?", zh: "謝謝你！由這裡步行過去大約需要多少時間？", prompt: "道謝並詢問步行所需時間。" },
+        { who: "A", text: "It takes about [ten minutes on foot]. Just follow the brown tourist signs.", zh: "步行大約十分鐘，只要跟著啡色的旅遊指示牌走就可以了。", prompt: "告知約需十分鐘步程，並提醒留意旅遊指示牌。" }
+      ]
+    },
+    interview: {
+      title: "職技學生實習面試（Internship Interview）",
+      sub: "訓練自我介紹、表達個人強項與團隊合作態度，為校外實習作準備。",
+      warmQ: "實習面試時，面試官問你「What is your strength?」，怎樣回答更有說服力？",
+      direct: "I am good. I like computer.",
+      polite: "I am organized and eager to learn, and I always communicate clearly with teammates.",
+      roleA: { name: "Interviewer 面試官", icon: "📋" },
+      roleB: { name: "Student 應徵學生", icon: "🎓" },
+      svg: `<svg class="scene-svg" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="200" rx="16" fill="#EEF2F7"/>
+        <circle cx="110" cy="70" r="24" fill="#F6CCA6"/>
+        <path d="M76 136 C76 104 144 104 144 136 Z" fill="#1B2A4A"/>
+        <circle cx="250" cy="70" r="24" fill="#F1BE93"/>
+        <path d="M216 136 C216 104 284 104 284 136 Z" fill="#C85A32"/>
+        <rect x="46" y="134" width="268" height="18" rx="9" fill="#51607A"/>
+        <rect x="148" y="108" width="64" height="26" rx="5" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="2.5"/>
+        <line x1="158" y1="118" x2="202" y2="118" stroke="#1B2A4A" stroke-width="3"/>
+        <line x1="158" y1="126" x2="188" y2="126" stroke="#C85A32" stroke-width="3"/>
+      </svg>`,
+      turns: [
+        { who: "A", text: "Good morning! Could you briefly [introduce yourself] and your major?", zh: "早晨！請問你可以簡短介紹一下自己和你的主修科目嗎？", prompt: "面試官問候並請學生簡述背景與主修。" },
+        { who: "B", text: "Good morning! I'm a Form 5 student studying [IT and Digital Media] in Macao.", zh: "早晨！我是澳門中五學生，主修資訊科技與數碼媒體。", prompt: "自信作自我介紹，說明年級與職技主修方向。" },
+        { who: "A", text: "Great! What do you think is your [biggest strength] in a team?", zh: "很好！你認為自己在團隊合作中最大的強項是甚麼？", prompt: "面試官追問應徵者在團隊中的最大強項。" },
+        { who: "B", text: "I am [organized and eager to learn], and I always communicate clearly with teammates.", zh: "我做事有條理而且樂於學習，亦經常與隊友保持清晰溝通。", prompt: "舉出兩項正面特質（有條理、樂於學習）並強調團隊溝通。" }
+      ]
+    }
+  };
+
+  let stage = 1, activeScene = "hotel", scaffoldMode = 1;
+  let revealedTurns = new Set(), isPlayingAll = false, playTimer = null;
+  let timerSec = 0, timerId = null;
+
+  const $ = id => document.getElementById(id);
+
+  function playDing(){
+    try{
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      const ctx = new Ctx(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(659.25, ctx.currentTime);
+      g.gain.setValueAtTime(0.001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.27);
+    }catch(e){}
+  }
+
+  function plainText(raw){ return raw.replace(/\[|\]/g, ""); }
+  function speakLine(text, onEnd){
+    try{
+      if(!("speechSynthesis" in window)){ if(onEnd) onEnd(); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB"; u.rate = 0.92;
+      if(onEnd){ u.onend = onEnd; u.onerror = onEnd; }
+      window.speechSynthesis.speak(u);
+    }catch(e){ if(onEnd) onEnd(); }
+  }
+
+  /* Timer */
+  function updateTimerDisplay(){
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    const el = $("timerDisplay");
+    el.textContent = `⏱ ${m}:${s}`;
+    el.classList.toggle("urgent", timerSec > 0 && timerSec <= 10);
+  }
+  function stopTimer(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    document.querySelectorAll(".t-mini[data-min]").forEach(b => b.classList.remove("running"));
+  }
+  document.querySelectorAll(".t-mini[data-min]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopTimer();
+      timerSec = Number(btn.dataset.min) * 60;
+      btn.classList.add("running");
+      updateTimerDisplay();
+      timerId = setInterval(() => {
+        if(timerSec > 0){
+          timerSec--; updateTimerDisplay();
+          if(timerSec === 0){ stopTimer(); playDing(); }
+        }
+      }, 1000);
+    });
+  });
+  $("btnTimerStop").addEventListener("click", () => { stopTimer(); timerSec = 0; updateTimerDisplay(); });
+
+  function stopPlayAll(){
+    isPlayingAll = false;
+    if(playTimer){ clearTimeout(playTimer); playTimer = null; }
+    try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+    $("btnPlayAll").textContent = "▶ 逐句播放";
+    document.querySelectorAll(".turn").forEach(el => el.classList.remove("speaking"));
+  }
+
+  function goStage(n){
+    stopPlayAll();
+    stage = n;
+    document.querySelectorAll(".stage-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.stage) === n));
+    $("stage1").classList.toggle("active", n === 1);
+    $("stageMain").classList.toggle("active", n === 2 || n === 3);
+    $("stage4").classList.toggle("active", n === 4);
+    if(n === 2){ setScaffold(1); }
+    else if(n === 3){ setScaffold(2); }
+    renderAll();
+  }
+  window._goStage = goStage;
+  document.querySelectorAll(".stage-btn").forEach(b => b.addEventListener("click", () => goStage(Number(b.dataset.stage))));
+
+  function setScaffold(m){
+    scaffoldMode = m;
+    revealedTurns.clear();
+    document.querySelectorAll(".scaf-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.mode) === m));
+  }
+
+  function renderAll(){
+    stopPlayAll();
+    const sc = SCENES[activeScene];
+
+    // Stage 1
+    $("warmSvg").innerHTML = sc.svg;
+    $("warmTitle").textContent = sc.title;
+    $("warmSub").textContent = sc.sub;
+    $("warmQuestion").textContent = sc.warmQ;
+    $("warmDirect").textContent = sc.direct;
+    $("warmPolite").textContent = sc.polite;
+
+    // Stage 2 & 3
+    $("sceneSvgWrap").innerHTML = sc.svg;
+    $("sceneTitle").textContent = sc.title;
+    $("sceneSub").textContent = sc.sub;
+    $("rolesWrap").innerHTML = `
+      <div class="role-badge role-a">${sc.roleA.icon} ${sc.roleA.name}</div>
+      <div class="role-badge role-b">${sc.roleB.icon} ${sc.roleB.name}</div>
+    `;
+    const guides = {
+      1: "① 全句示範：先聆聽標準發音，再請全班分角色跟讀。",
+      2: "② 挖空關鍵詞：請學生先口頭補全空缺，再點擊揭曉核對。",
+      3: "③ 只留中文情境提示：學生看中文情境即席英文對話，必要時可按「顯示參考句」。"
+    };
+    $("modeGuide").textContent = guides[scaffoldMode];
+    $("btnRevealAll").style.display = scaffoldMode === 1 ? "none" : "inline-flex";
+
+    const list = $("dlgList");
+    list.innerHTML = "";
+    sc.turns.forEach((turn, i) => {
+      const isA = turn.who === "A";
+      const roleObj = isA ? sc.roleA : sc.roleB;
+      const box = document.createElement("div");
+      box.className = "turn " + (isA ? "roleA" : "roleB");
+      const body = document.createElement("div");
+      body.className = "turn-body";
+      const tag = document.createElement("div");
+      tag.className = "speaker-tag";
+      tag.textContent = `${roleObj.icon} ${roleObj.name} · 第 ${i + 1} 句`;
+      body.appendChild(tag);
+
+      if(scaffoldMode === 1){
+        const en = document.createElement("div"); en.className = "en-line"; en.textContent = plainText(turn.text);
+        const zh = document.createElement("div"); zh.className = "zh-line"; zh.textContent = turn.zh;
+        body.append(en, zh);
+      }else if(scaffoldMode === 2){
+        const en = document.createElement("div"); en.className = "en-line";
+        turn.text.split(/(\[[^\]]+\])/g).forEach(p => {
+          if(p.startsWith("[") && p.endsWith("]")){
+            const kw = p.slice(1, -1);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const isRev = revealedTurns.has(i);
+            btn.className = "blank-chip" + (isRev ? " revealed" : "");
+            btn.textContent = isRev ? kw : "點擊揭曉關鍵詞";
+            btn.addEventListener("click", () => { revealedTurns.add(i); playDing(); renderAll(); });
+            en.appendChild(btn);
+          }else en.appendChild(document.createTextNode(p));
+        });
+        const zh = document.createElement("div"); zh.className = "zh-line"; zh.textContent = turn.zh;
+        body.append(en, zh);
+      }else{
+        const pr = document.createElement("div"); pr.className = "prompt-only"; pr.textContent = "💬 情境任務：" + turn.prompt;
+        body.appendChild(pr);
+        if(revealedTurns.has(i)){
+          const en = document.createElement("div"); en.className = "en-line"; en.style.color = "#115334";
+          en.textContent = "參考英文：" + plainText(turn.text);
+          body.appendChild(en);
+        }else{
+          const rev = document.createElement("button"); rev.type = "button"; rev.className = "reveal-mini"; rev.textContent = "👁️ 顯示參考英文";
+          rev.addEventListener("click", () => { revealedTurns.add(i); playDing(); renderAll(); });
+          body.appendChild(rev);
+        }
+      }
+
+      const spk = document.createElement("button");
+      spk.type = "button"; spk.className = "speak-btn"; spk.textContent = "🔊 朗讀";
+      spk.addEventListener("click", () => {
+        stopPlayAll();
+        box.classList.add("speaking");
+        speakLine(plainText(turn.text), () => box.classList.remove("speaking"));
+      });
+      box.append(body, spk);
+      list.appendChild(box);
+    });
+
+    // Stage 4 Key phrases
+    const kp = $("keyPhrasesList");
+    kp.innerHTML = "";
+    sc.turns.forEach(t => {
+      const m = t.text.match(/\[([^\]]+)\]/);
+      const kw = m ? m[1] : plainText(t.text);
+      const row = document.createElement("div");
+      row.className = "phrase-pill";
+      row.innerHTML = `<div><div style="font-weight:900;color:var(--primary)">${kw}</div><div style="font-size:.76rem;color:var(--ink-2)">${t.zh}</div></div>`;
+      const sb = document.createElement("button");
+      sb.type = "button"; sb.className = "speak-btn"; sb.textContent = "🔊 朗讀";
+      sb.addEventListener("click", () => speakLine(plainText(t.text)));
+      row.appendChild(sb);
+      kp.appendChild(row);
+    });
+  }
+
+  $("btnWarmSpeak").addEventListener("click", () => speakLine(SCENES[activeScene].polite));
+
+  $("btnPlayAll").addEventListener("click", () => {
+    if(isPlayingAll){ stopPlayAll(); return; }
+    isPlayingAll = true;
+    $("btnPlayAll").textContent = "⏹ 停止播放";
+    const turns = SCENES[activeScene].turns;
+    const nodes = document.querySelectorAll(".turn");
+    let step = 0;
+    function next(){
+      if(!isPlayingAll || step >= turns.length){ stopPlayAll(); return; }
+      nodes.forEach(n => n.classList.remove("speaking"));
+      nodes[step].classList.add("speaking");
+      speakLine(plainText(turns[step].text), () => {
+        if(!isPlayingAll) return;
+        step++; playTimer = setTimeout(next, 520);
+      });
+    }
+    next();
+  });
+
+  document.querySelectorAll(".tab").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      activeScene = b.dataset.scene;
+      revealedTurns.clear();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll(".scaf-btn").forEach(b => {
+    b.addEventListener("click", () => { setScaffold(Number(b.dataset.mode)); renderAll(); });
+  });
+
+  $("btnRevealAll").addEventListener("click", () => {
+    SCENES[activeScene].turns.forEach((_, i) => revealedTurns.add(i));
+    playDing(); renderAll();
+  });
+
+  $("btnPickGroup").addEventListener("click", () => {
+    const g1 = Math.floor(Math.random() * 6) + 1;
+    let g2 = Math.floor(Math.random() * 6) + 1;
+    if(g2 === g1) g2 = (g1 % 6) + 1;
+    const sc = SCENES[activeScene], el = $("groupResult");
+    el.classList.remove("pop"); void el.offsetWidth;
+    el.textContent = `第 ${g1} 組（${sc.roleA.name}）× 第 ${g2} 組（${sc.roleB.name}）`;
+    el.classList.add("pop"); playDing();
+  });
+
+  document.querySelectorAll(".check-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      btn.classList.toggle("checked");
+      btn.textContent = btn.classList.contains("checked")
+        ? btn.textContent.replace("⬜", "✅")
+        : btn.textContent.replace("✅", "⬜");
+      if(btn.classList.contains("checked")) playDing();
+    });
+  });
+
+  $("btnReset").addEventListener("click", () => {
+    stopTimer(); timerSec = 0; updateTimerDisplay();
+    revealedTurns.clear();
+    $("groupResult").textContent = "按「🎲 隨機抽組」抽出上台組別";
+    document.querySelectorAll(".check-item").forEach(b => {
+      b.classList.remove("checked");
+      b.textContent = b.textContent.replace("✅", "⬜");
+    });
+    goStage(1);
+  });
+
+  $("btnFullscreen").addEventListener("click", () => {
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }catch(e){}
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

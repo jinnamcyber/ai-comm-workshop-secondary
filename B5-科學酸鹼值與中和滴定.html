@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>酸鹼度（pH 值）與中和滴定模擬器</title>
+<style>
+:root{
+  /* Modern Lab Light — Chemistry & Biology */
+  --bg:#F3F7F7;
+  --card:#FFFFFF;
+  --ink:#132A3E;
+  --ink-2:#4B6375;
+  --line:#D5E3E3;
+  --primary:#0D9488;
+  --primary-dark:#0A756B;
+  --primary-soft:#DFF5F2;
+  --good:#15803D;
+  --good-soft:#DCFCE7;
+  --hint:#D97706;
+  --hint-soft:#FEF3C7;
+  --accent:#D95D48;
+  --accent-dark:#B84633;
+  --accent-soft:#FDEAE6;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(19,42,62,.08), 0 14px 28px rgba(19,42,62,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.2vw,25px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:12px 20px 10px;gap:10px;overflow-x:hidden}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{background:var(--primary-soft);color:var(--primary);border:1.5px solid rgba(13,148,136,.3);font-weight:900;font-size:.7rem;padding:5px 14px;border-radius:999px;white-space:nowrap}
+h1{font-size:1.12rem;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.top-actions{display:flex;gap:8px;align-items:center;position:relative}
+
+/* Tactile Buttons */
+button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch-action:manipulation;user-select:none;transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease}
+.btn{min-height:58px;padding:8px 18px;border-radius:15px;font-size:.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 rgba(19,42,62,.12)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(19,42,62,.12)}
+.btn-sm{min-height:48px;padding:6px 14px;font-size:.72rem}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #075952}
+.btn-primary:active{box-shadow:0 1px 0 #075952}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent-dark);box-shadow:0 4px 0 #943424}
+.btn-accent:active{box-shadow:0 1px 0 #943424}
+.btn-good{background:var(--good);color:#fff;border-color:#166534;box-shadow:0 4px 0 #14532D}
+.btn-good:active{box-shadow:0 1px 0 #14532D}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Timer Popover */
+.timer-btn.running{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.timer-pop{display:none;position:absolute;top:56px;right:0;z-index:50;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 14px 32px rgba(19,42,62,.18);padding:12px;width:270px;flex-direction:column;gap:10px}
+.timer-pop.open{display:flex}
+.timer-display{font-size:1.6rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px}
+.timer-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.timer-ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 4-Stage 40-Min Lesson Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-tab{min-height:56px;padding:8px 10px;border-radius:16px;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(19,42,62,.08);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.76rem;font-weight:800}
+.stage-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(19,42,62,.08)}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #075952}
+.stage-time{font-size:.64rem;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(19,42,62,.08)}
+.stage-tab.active .stage-time{background:rgba(255,255,255,.24);color:#fff}
+
+/* Main Workspace */
+.stage{flex:1;display:flex;flex-direction:column;min-height:0}
+.stage-panel{display:none;flex:1;gap:14px;min-height:0}
+.stage-panel.active{display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch}
+.stage-panel.single-col.active{display:grid;grid-template-columns:1fr;align-items:stretch}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.card-title{font-size:.86rem;font-weight:900;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* Stage 1: Warm-up Hook Cards */
+.warmup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1}
+.hook-card{background:#F8FAFA;border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.hook-q{font-size:.86rem;font-weight:900;color:var(--ink);line-height:1.45}
+.hook-ans{background:var(--primary-soft);border:2px solid var(--primary);border-radius:14px;padding:10px 12px;font-size:.74rem;font-weight:700;color:var(--ink);line-height:1.5;display:none}
+.hook-ans.shown{display:block}
+.lesson-banner{background:var(--primary-soft);border:2px solid var(--primary);border-radius:16px;padding:12px 16px;font-size:.8rem;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Stage 2: Beaker & pH Scale */
+.beaker-stage{display:flex;align-items:center;justify-content:center;gap:16px;background:#F8FAFA;border:2px dashed var(--line);border-radius:18px;padding:10px 14px;flex:1;min-height:210px}
+.beaker-svg{width:min(240px,45%);height:auto;max-height:230px;overflow:visible}
+.readout-box{flex:1;display:flex;flex-direction:column;gap:8px}
+.sub-name{font-size:1.08rem;font-weight:900;color:var(--ink)}
+.ph-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ph-num{font-size:1.8rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.ph-badge{font-size:.74rem;font-weight:900;padding:5px 14px;border-radius:999px;color:#fff;display:inline-block}
+.sub-desc{font-size:.75rem;line-height:1.5;color:var(--ink-2);background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+
+.ph-scale-wrap{display:flex;flex-direction:column;gap:5px;padding-top:2px}
+.ph-pointer-track{position:relative;height:28px}
+.ph-pointer{position:absolute;top:0;left:50%;transform:translateX(-50%);transition:left .45s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;align-items:center}
+.ph-pointer-tag{background:var(--ink);color:#fff;font-size:.64rem;font-weight:900;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.ph-pointer-arrow{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid var(--ink)}
+.ph-bar{display:grid;grid-template-columns:repeat(15,1fr);border-radius:12px;overflow:hidden;border:2px solid rgba(19,42,62,.15);height:30px}
+.ph-cell{display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.ph-labels{display:flex;justify-content:space-between;font-size:.64rem;font-weight:800;color:var(--ink-2)}
+
+.bottles-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;flex:1;align-content:start}
+.bottle-btn{min-height:66px;padding:8px 12px;border-radius:15px;background:#F8FAFA;border:2px solid var(--line);box-shadow:0 4px 0 rgba(19,42,62,.09);display:flex;align-items:center;gap:10px;text-align:left}
+.bottle-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(19,42,62,.09)}
+.bottle-btn.selected{background:var(--primary-soft);border-color:var(--primary);box-shadow:0 4px 0 rgba(13,148,136,.28)}
+.bottle-icon{width:34px;height:42px;flex-shrink:0}
+.bottle-info{display:flex;flex-direction:column;gap:2px}
+.bottle-title{font-size:.78rem;font-weight:900;color:var(--ink);line-height:1.2}
+.bottle-sub{font-size:.64rem;font-weight:700;color:var(--ink-2)}
+
+/* Stage 3: Titration */
+.titration-stage{display:flex;align-items:center;justify-content:center;gap:14px;background:#F8FAFA;border:2px dashed var(--line);border-radius:18px;padding:10px;flex:1;min-height:230px}
+.titration-svg{width:min(230px,46%);height:auto;max-height:265px}
+.titration-stats{flex:1;display:flex;flex-direction:column;gap:8px}
+.stat-pill{background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:.7rem;font-weight:800;color:var(--ink-2)}
+.stat-val{font-size:1.02rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
+.titration-controls{display:flex;gap:10px;flex-wrap:wrap}
+.titration-controls .btn{flex:1;min-width:125px}
+
+.feedback-banner{border-radius:14px;padding:10px 14px;font-size:.75rem;font-weight:800;line-height:1.45;border:2px solid var(--line);background:var(--primary-soft);color:var(--ink)}
+.feedback-banner.hint{background:var(--hint-soft);border-color:var(--hint);color:#78350F}
+.feedback-banner.good{background:var(--good-soft);border-color:var(--good);color:#14532D}
+.feedback-banner.accent{background:var(--accent-soft);border-color:var(--accent);color:#7F1D1D}
+
+.curve-wrap{flex:1;display:flex;flex-direction:column;gap:8px;min-height:210px}
+.curve-svg{width:100%;height:100%;min-height:210px;max-height:310px;background:#F8FAFA;border:2px solid var(--line);border-radius:16px}
+.eq-formula{font-size:.74rem;font-weight:800;color:var(--ink-2);background:#F8FAFA;border:2px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center}
+
+/* Stage 4: Exit Ticket & Summary */
+.summary-list{display:flex;flex-direction:column;gap:10px}
+.summary-item{background:#F8FAFA;border:2px solid var(--line);border-left:6px solid var(--primary);border-radius:14px;padding:12px 14px;font-size:.78rem;font-weight:700;line-height:1.5;color:var(--ink)}
+.exit-q{background:#F8FAFA;border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.exit-q-title{font-size:.82rem;font-weight:900;color:var(--ink)}
+.exit-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opt-btn{min-height:52px;padding:8px 12px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:.74rem;font-weight:800;color:var(--ink);text-align:left;box-shadow:0 3px 0 rgba(19,42,62,.08)}
+.opt-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(19,42,62,.08)}
+.opt-btn.correct{background:var(--good-soft);border-color:var(--good);color:#14532D}
+.opt-btn.wrong{background:var(--hint-soft);border-color:var(--hint);color:#78350F}
+.exit-fb{font-size:.74rem;font-weight:800;min-height:1.4em;color:var(--ink-2)}
+
+/* Animations */
+@keyframes popIn{0%{transform:scale(.94)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+.pop{animation:popIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes dropFall{0%{transform:translateY(0);opacity:1}85%{transform:translateY(68px);opacity:1}100%{transform:translateY(76px);opacity:0}}
+.droplet.falling{animation:dropFall .38s ease-in forwards}
+
+footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);padding-top:2px}
+
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .stage-panel.active,.warmup-grid{grid-template-columns:1fr}
+  .exit-opts{grid-template-columns:1fr}
+}
+@media (max-height:800px){
+  html{font-size:clamp(17px,1.1vw,21px)}
+  body{padding:8px 14px 6px;gap:7px}
+  .btn,.stage-tab{min-height:46px;padding:6px 12px}
+  .card{padding:10px 14px;gap:8px}
+  .bottle-btn{min-height:54px;padding:6px 10px}
+  .beaker-stage,.titration-stage{min-height:175px;padding:8px}
+  .beaker-svg{max-height:175px}
+  .titration-svg{max-height:200px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-group">
+    <span class="chip">科學 · 化學實驗</span>
+    <h1>酸鹼度（pH 值）與中和滴定模擬器</h1>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-sm timer-btn" id="btnTimerToggle" type="button">⏱ 1'/3'/5'</button>
+    <div class="timer-pop" id="timerPop">
+      <div class="timer-display" id="timerDisplay">03:00</div>
+      <div class="timer-presets">
+        <button class="btn btn-sm" data-min="1" type="button">1 分鐘</button>
+        <button class="btn btn-sm" data-min="3" type="button">3 分鐘</button>
+        <button class="btn btn-sm" data-min="5" type="button">5 分鐘</button>
+      </div>
+      <div class="timer-ctrls">
+        <button class="btn btn-sm btn-primary" id="btnTimerStart" type="button">▶ 開始</button>
+        <button class="btn btn-sm" id="btnTimerReset" type="button">↺ 歸零</button>
+      </div>
+    </div>
+    <button class="btn btn-sm" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn btn-sm" id="btnResetAll" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂節奏">
+  <button class="stage-tab" data-stage="warmup" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-tab active" data-stage="explore" type="button">② 互動探索 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="challenge" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="summary" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<main class="stage">
+  <!-- STAGE 1: WARM-UP (5') -->
+  <section class="stage-panel single-col" id="stage-warmup">
+    <div class="card">
+      <div class="lesson-banner">
+        <span>💡 課堂暖身（建議 5 分鐘）：先請同學分組討論以下三個生活現象，再點擊卡片揭曉化學原理！</span>
+        <button class="btn btn-sm btn-primary" data-goto="explore" type="button">進入 ② 互動探索 ▶</button>
+      </div>
+      <div class="warmup-grid">
+        <div class="hook-card">
+          <div>
+            <div class="chip" style="display:inline-block;margin-bottom:8px">情境 1 · 腸胃健康</div>
+            <div class="hook-q">為什麼胃酸過多、胃部灼熱時，醫生會開立「制酸劑（含弱鹼）」或建議吃鹼性蘇打餅？</div>
+          </div>
+          <div class="hook-ans" id="ans1">✅ 胃液含強酸（鹽酸，pH ≈ 2），利用弱鹼（如碳酸氫鈉或氫氧化鋁）發生「酸鹼中和」，能降低過高酸度、保護胃壁！</div>
+          <button class="btn btn-sm" data-reveal="ans1" type="button">👀 揭曉科學原理</button>
+        </div>
+
+        <div class="hook-card">
+          <div>
+            <div class="chip" style="display:inline-block;margin-bottom:8px;background:var(--accent-soft);color:var(--accent);border-color:rgba(217,93,72,.3)">情境 2 · 家居安全</div>
+            <div class="hook-q">清潔洗手間時，為什麼絕對不可把「強酸性潔廁精」與「強鹼性漂白水」混合使用？</div>
+          </div>
+          <div class="hook-ans" id="ans2">⚠️ 漂白水（次氯酸鈉）遇上強酸會迅速反應釋出劇毒「氯氣（Cl₂）」，吸入會嚴重灼傷呼吸道！酸鹼清潔劑切勿混用。</div>
+          <button class="btn btn-sm" data-reveal="ans2" type="button">👀 揭曉科學原理</button>
+        </div>
+
+        <div class="hook-card">
+          <div>
+            <div class="chip" style="display:inline-block;margin-bottom:8px">情境 3 · 廚房妙招</div>
+            <div class="hook-q">熱水壺底部積聚了一層白色硬水垢（主要為碳酸鈣），為什麼加白醋或檸檬汁浸泡就能清除？</div>
+          </div>
+          <div class="hook-ans" id="ans3">✅ 碳酸鈣（CaCO₃）遇上酸性溶液（乙酸或檸檬酸）會反應生成可溶於水的鹽與二氧化碳氣泡，輕鬆溶解水垢！</div>
+          <button class="btn btn-sm" data-reveal="ans3" type="button">👀 揭曉科學原理</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: EXPLORE (15') — Everyday pH -->
+  <section class="stage-panel active" id="stage-explore">
+    <div class="card">
+      <div class="card-title">
+        <span>🧪 日常物質 pH 測試：燒杯與廣用試紙</span>
+        <span style="font-size:.68rem;color:var(--ink-2);font-weight:700">點擊右側試劑瓶倒入觀察</span>
+      </div>
+
+      <div class="beaker-stage">
+        <svg class="beaker-svg" viewBox="0 0 220 230" xmlns="http://www.w3.org/2000/svg" aria-label="燒杯與廣用試紙">
+          <defs>
+            <clipPath id="beakerClip">
+              <path d="M48 68 L48 192 Q48 206 62 206 L158 206 Q172 206 172 192 L172 68 Z"/>
+            </clipPath>
+          </defs>
+          <path id="pourStream" d="M110 10 L110 190" stroke="#43A047" stroke-width="10" stroke-linecap="round" opacity="0" style="transition:opacity .25s ease"/>
+          <g clip-path="url(#beakerClip)">
+            <rect id="beakerLiquid" x="45" y="122" width="130" height="90" fill="#43A047" opacity="0.32" style="transition:fill .45s ease"/>
+            <ellipse id="beakerSurface" cx="110" cy="122" rx="62" ry="8" fill="#43A047" opacity="0.55" style="transition:fill .45s ease"/>
+          </g>
+          <g id="indicatorGroup" style="transition:transform .45s cubic-bezier(.22,1,.36,1)" transform="translate(0,0)">
+            <rect x="128" y="12" width="16" height="24" rx="4" fill="#4B6375"/>
+            <rect x="130" y="34" width="12" height="96" rx="2" fill="#F6E598" stroke="#C8B45E" stroke-width="1.5"/>
+            <rect id="stripTip" x="130" y="108" width="12" height="58" rx="2" fill="#43A047" stroke="#132A3E" stroke-width="1" style="transition:fill .45s ease"/>
+          </g>
+          <path d="M38 62 L48 68 L48 192 Q48 208 64 208 L156 208 Q172 208 172 192 L172 68 L180 62" fill="none" stroke="#132A3E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="54" y1="100" x2="70" y2="100" stroke="#132A3E" stroke-width="2.5" opacity=".45"/>
+          <line x1="54" y1="130" x2="66" y2="130" stroke="#132A3E" stroke-width="2.5" opacity=".45"/>
+          <line x1="54" y1="160" x2="70" y2="160" stroke="#132A3E" stroke-width="2.5" opacity=".45"/>
+          <text x="74" y="104" font-size="11" font-weight="700" fill="#4B6375">150 mL</text>
+          <text x="74" y="164" font-size="11" font-weight="700" fill="#4B6375">50 mL</text>
+        </svg>
+
+        <div class="readout-box" id="readoutBox">
+          <div class="sub-name" id="subName">純水</div>
+          <div class="ph-big">
+            <span class="ph-num" id="phNum" style="color:#43A047">pH 7.0</span>
+            <span class="ph-badge" id="phCategory" style="background:#43A047">中性</span>
+          </div>
+          <div class="sub-desc" id="subDesc">氫離子與氫氧根離子濃度相等，不具酸性亦不具鹼性，是溶液的標準基準。</div>
+        </div>
+      </div>
+
+      <div class="ph-scale-wrap">
+        <div class="ph-pointer-track">
+          <div class="ph-pointer" id="phPointer" style="left:50%">
+            <span class="ph-pointer-tag" id="phPointerTag">pH 7.0</span>
+            <div class="ph-pointer-arrow"></div>
+          </div>
+        </div>
+        <div class="ph-bar" id="phBar"></div>
+        <div class="ph-labels">
+          <span>◀ 強酸 (0–3)</span>
+          <span>弱酸 (4–6)</span>
+          <span>中性 (7)</span>
+          <span>弱鹼 (8–10)</span>
+          <span>強鹼 (11–14) ▶</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>選擇日常物質試劑瓶</span>
+        <span style="font-size:.68rem;color:var(--primary);font-weight:800">共 8 種常見物質</span>
+      </div>
+      <div class="bottles-grid" id="bottlesGrid"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: CHALLENGE (15') — Neutralization Titration -->
+  <section class="stage-panel" id="stage-challenge">
+    <div class="card">
+      <div class="card-title">
+        <span>💧 酸鹼中和滴定實作挑戰</span>
+        <span style="font-size:.68rem;color:var(--accent);font-weight:800">目標：精準滴至中性（pH 7.00）</span>
+      </div>
+
+      <div class="titration-stage">
+        <svg class="titration-svg" viewBox="0 0 210 270" xmlns="http://www.w3.org/2000/svg" aria-label="滴定管與錐形瓶">
+          <defs>
+            <clipPath id="flaskClip">
+              <path d="M88 168 L122 168 L160 236 Q165 248 152 248 L58 248 Q45 248 50 236 Z"/>
+            </clipPath>
+          </defs>
+          <rect x="20" y="250" width="170" height="8" rx="4" fill="#4B6375"/>
+          <rect x="30" y="14" width="8" height="240" rx="4" fill="#4B6375"/>
+          <rect x="36" y="44" width="60" height="7" rx="3" fill="#4B6375"/>
+          <rect x="94" y="12" width="22" height="96" rx="3" fill="#FFFFFF" stroke="#132A3E" stroke-width="3"/>
+          <rect id="buretteLiq" x="96" y="18" width="18" height="88" fill="#0D9488" opacity="0.45" style="transition:y .3s ease, height .3s ease"/>
+          <line x1="96" y1="32" x2="104" y2="32" stroke="#132A3E" stroke-width="1.5"/>
+          <line x1="96" y1="54" x2="106" y2="54" stroke="#132A3E" stroke-width="1.5"/>
+          <line x1="96" y1="76" x2="104" y2="76" stroke="#132A3E" stroke-width="1.5"/>
+          <text x="122" y="42" font-size="11" font-weight="800" fill="#0D9488">0.1 M NaOH</text>
+          <path d="M100 108 L110 108 L107 132 L103 132 Z" fill="#FFFFFF" stroke="#132A3E" stroke-width="2.5"/>
+          <rect x="88" y="114" width="34" height="7" rx="3" fill="#D95D48"/>
+          <path id="droplet" class="droplet" d="M105 134 C105 134 111 143 111 147 A6 6 0 0 1 99 147 C99 143 105 134 105 134 Z" fill="#0D9488" opacity="0"/>
+          <g clip-path="url(#flaskClip)">
+            <rect id="flaskLiquid" x="42" y="212" width="126" height="44" fill="#E53935" opacity="0.82" style="transition:fill .4s ease, y .35s ease, height .35s ease"/>
+          </g>
+          <path d="M90 156 L90 172 L50 236 Q44 248 58 248 L152 248 Q166 248 160 236 L120 172 L120 156" fill="none" stroke="#132A3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="85" y1="156" x2="125" y2="156" stroke="#132A3E" stroke-width="4" stroke-linecap="round"/>
+          <text x="105" y="236" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">HCl 溶液</text>
+        </svg>
+
+        <div class="titration-stats">
+          <div class="stat-pill">
+            <span class="stat-label">已加入 NaOH 體積</span>
+            <span class="stat-val" id="volAdded">0 mL</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">目前溶液 pH 值</span>
+            <span class="stat-val" id="titrationPh" style="color:#E53935">1.00</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">指示劑顏色</span>
+            <span class="ph-badge" id="titrationBadge" style="background:#E53935">強酸性（紅）</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="titration-controls">
+        <button class="btn btn-primary" id="btnAdd1" type="button">💧 +1 mL NaOH</button>
+        <button class="btn btn-accent" id="btnAdd5" type="button">💦 +5 mL NaOH</button>
+        <button class="btn" id="btnResetTitration" type="button">↺ 重置滴定</button>
+      </div>
+
+      <div class="feedback-banner" id="titrationFeedback">
+        錐形瓶內為 25 mL 的 0.1 M 鹽酸（HCl），請挑戰精準滴定至等當點（pH 7.00 鮮綠色）！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>即時滴定曲線（pH vs 加入 NaOH 體積）</span>
+        <span style="font-size:.68rem;color:var(--primary);font-weight:800">等當點：25 mL, pH 7.0</span>
+      </div>
+      <div class="curve-wrap">
+        <svg class="curve-svg" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" aria-label="滴定曲線圖">
+          <g id="curveGrid"></g>
+          <line x1="225" y1="20" x2="225" y2="230" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65"/>
+          <line x1="50" y1="125" x2="400" y2="125" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65"/>
+          <text x="230" y="34" font-size="11" font-weight="800" fill="#0D9488">中和點 (25 mL, pH 7)</text>
+          <line x1="50" y1="20" x2="50" y2="230" stroke="#132A3E" stroke-width="2.5"/>
+          <line x1="50" y1="230" x2="400" y2="230" stroke="#132A3E" stroke-width="2.5"/>
+          <text x="16" y="130" font-size="12" font-weight="900" fill="#132A3E" transform="rotate(-90 16 130)" text-anchor="middle">pH 值</text>
+          <text x="225" y="262" font-size="12" font-weight="900" fill="#132A3E" text-anchor="middle">加入 NaOH 體積 (mL)</text>
+          <polyline id="curveLine" fill="none" stroke="#0D9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points=""/>
+          <g id="curveDots"></g>
+          <circle id="curveCurrent" cx="50" cy="215" r="7" fill="#E53935" stroke="#FFFFFF" stroke-width="2.5"/>
+        </svg>
+        <div class="eq-formula">化學反應式：HCl（酸） + NaOH（鹼） → NaCl（鹽） + H₂O（水）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: SUMMARY & EXIT TICKET (5') -->
+  <section class="stage-panel" id="stage-summary">
+    <div class="card">
+      <div class="card-title"><span>📋 本課三大核心概念總結</span></div>
+      <div class="summary-list">
+        <div class="summary-item"><b>1. pH 值標尺（0–14）：</b>pH &lt; 7 為酸性（數字越小酸性越強），pH = 7 為中性，pH &gt; 7 為鹼性（數字越大鹼性越強）。</div>
+        <div class="summary-item"><b>2. 廣用指示劑顏色口訣：</b>「紅橙黃（酸）→ 綠（中）→ 藍紫（鹼）」，可快速判斷溶液的酸鹼強弱。</div>
+        <div class="summary-item"><b>3. 酸鹼中和與 pH 突變：</b>酸 + 鹼 → 鹽 + 水；在接近等當點（25 mL）時，僅需 1 mL 溶液就會引發劇烈的 pH 突變。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>✅ 課堂出口票（Exit Ticket · 點擊作答）</span></div>
+      <div class="exit-q" data-qid="q1">
+        <div class="exit-q-title">1. 將廣用試紙浸入「小蘇打水（pH 8.5）」中，試紙最可能呈現什麼顏色？</div>
+        <div class="exit-opts">
+          <button class="opt-btn" data-ok="0" type="button">A. 深紅色</button>
+          <button class="opt-btn" data-ok="1" type="button">B. 藍綠色（弱鹼）</button>
+          <button class="opt-btn" data-ok="0" type="button">C. 鮮橙色</button>
+          <button class="opt-btn" data-ok="0" type="button">D. 無色透明</button>
+        </div>
+        <div class="exit-fb" id="fb-q1">請全班舉手投票並點擊選項！</div>
+      </div>
+
+      <div class="exit-q" data-qid="q2">
+        <div class="exit-q-title">2. 用 0.1 M NaOH 滴定 25 mL 0.1 M HCl 時，為什麼加入超過 20 mL 後要改用「+1 mL」慢滴？</div>
+        <div class="exit-opts">
+          <button class="opt-btn" data-ok="0" type="button">A. 因為滴定管快沒水了</button>
+          <button class="opt-btn" data-ok="1" type="button">B. 等當點附近 pH 變化極快，易滴過頭</button>
+          <button class="opt-btn" data-ok="0" type="button">C. 防止溶液結冰</button>
+          <button class="opt-btn" data-ok="0" type="button">D. 讓反應產生更多氯氣</button>
+        </div>
+        <div class="exit-fb" id="fb-q2">請全班舉手投票並點擊選項！</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  const PH_COLORS = [
+    '#C62828','#D32F2F','#E53935','#F4511E','#FB8C00',
+    '#FFB300','#C0CA33','#43A047','#00ACC1','#039BE5',
+    '#1E88E5','#3949AB','#5E35B1','#6A1B9A','#4A148C'
+  ];
+
+  const SUBSTANCES = [
+    { id:'lemon', name:'檸檬汁 / 胃酸', sub:'強酸日常代表', ph:2.0, cat:'強酸',
+      desc:'含有檸檬酸或鹽酸，具強烈酸味與腐蝕性；胃酸能殺菌及助消化，檸檬汁常用於調味與清除水垢。' },
+    { id:'vinegar', name:'白醋', sub:'約 5% 乙酸溶液', ph:3.0, cat:'弱酸',
+      desc:'主要成分為乙酸（醋酸），酸性比鹽酸溫和，常用於烹飪調味、醃漬食物及家居除垢。' },
+    { id:'coffee', name:'黑咖啡', sub:'弱酸性飲品', ph:5.0, cat:'弱酸',
+      desc:'含有綠原酸等有機酸，屬溫和弱酸性飲品，空腹過量飲用容易刺激胃黏膜。' },
+    { id:'water', name:'純水', sub:'酸鹼中性基準', ph:7.0, cat:'中性',
+      desc:'氫離子（H⁺）與氫氧根離子（OH⁻）濃度相等，不具酸性亦不具鹼性，是溶液的標準基準。' },
+    { id:'soda', name:'小蘇打水', sub:'碳酸氫鈉溶液', ph:8.5, cat:'弱鹼',
+      desc:'性質溫和的弱鹼性溶液，常用於烘焙發粉、去除油污，亦可用作輕微中和胃酸。' },
+    { id:'soap', name:'肥皂水', sub:'清潔乳化用品', ph:10.0, cat:'弱鹼',
+      desc:'呈弱鹼性且具滑溜觸感，能乳化並帶走皮膚或衣物表面的油脂污垢。' },
+    { id:'bleach', name:'漂白水', sub:'含次氯酸鈉', ph:12.0, cat:'強鹼',
+      desc:'強鹼性消毒液，具殺菌與漂白作用。使用時須稀釋並戴手套，切勿與潔廁酸混合！' },
+    { id:'drain', name:'通渠水', sub:'高濃度氫氧化鈉', ph:13.5, cat:'強鹼',
+      desc:'具極強腐蝕性的強鹼溶液，可分解渠管內的油脂與毛髮，操作時必須做好嚴格安全防護。' }
+  ];
+
+  // Safe Web Audio API
+  let audioCtx = null;
+  function playTone(freq, dur, type){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!audioCtx) audioCtx = new AC();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+  function playDing(){
+    playTone(587.33, 0.14, 'sine');
+    setTimeout(()=>playTone(880, 0.28, 'sine'), 90);
+  }
+  function playDrop(){ playTone(520, 0.08, 'triangle'); }
+  function phToColor(ph){ return PH_COLORS[Math.max(0, Math.min(14, Math.round(ph)))]; }
+
+  // ==================== WHITEBOARD TIMER (1'/3'/5') ====================
+  let timerSec = 180;
+  let timerDefault = 180;
+  let timerId = null;
+  const timerPop = document.getElementById('timerPop');
+  const btnTimerToggle = document.getElementById('btnTimerToggle');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const btnTimerStart = document.getElementById('btnTimerStart');
+
+  function fmtTime(s){
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    return `${m}:${sec}`;
+  }
+  function updateTimerUI(){
+    timerDisplay.textContent = fmtTime(timerSec);
+    if(timerId){
+      btnTimerToggle.textContent = '⏱ ' + fmtTime(timerSec);
+      btnTimerToggle.classList.add('running');
+      btnTimerStart.textContent = '⏸ 暫停';
+    }else{
+      btnTimerToggle.textContent = timerSec === timerDefault ? "⏱ 1'/3'/5'" : '⏱ ' + fmtTime(timerSec);
+      btnTimerToggle.classList.remove('running');
+      btnTimerStart.textContent = '▶ 開始';
+    }
+  }
+  function stopTimer(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    updateTimerUI();
+  }
+  btnTimerToggle.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    timerPop.classList.toggle('open');
+  });
+  document.addEventListener('click', (e)=>{
+    if(!timerPop.contains(e.target) && e.target !== btnTimerToggle) timerPop.classList.remove('open');
+  });
+  timerPop.querySelectorAll('[data-min]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      stopTimer();
+      timerDefault = Number(b.dataset.min) * 60;
+      timerSec = timerDefault;
+      updateTimerUI();
+    });
+  });
+  btnTimerStart.addEventListener('click', ()=>{
+    if(timerId){ stopTimer(); return; }
+    if(timerSec <= 0) timerSec = timerDefault;
+    timerId = setInterval(()=>{
+      timerSec--;
+      if(timerSec <= 0){
+        timerSec = 0;
+        stopTimer();
+        playDing();
+        setTimeout(playDing, 260);
+      }else{
+        updateTimerUI();
+      }
+    }, 1000);
+    updateTimerUI();
+  });
+  document.getElementById('btnTimerReset').addEventListener('click', ()=>{
+    stopTimer();
+    timerSec = timerDefault;
+    updateTimerUI();
+  });
+
+  // ==================== 4-STAGE NAVIGATION ====================
+  function setStage(name){
+    document.querySelectorAll('.stage-tab').forEach(t=>t.classList.toggle('active', t.dataset.stage === name));
+    document.querySelectorAll('.stage-panel').forEach(p=>p.classList.toggle('active', p.id === 'stage-' + name));
+  }
+  document.querySelectorAll('.stage-tab').forEach(t=>{
+    t.addEventListener('click', ()=>setStage(t.dataset.stage));
+  });
+  document.querySelectorAll('[data-goto]').forEach(b=>{
+    b.addEventListener('click', ()=>setStage(b.dataset.goto));
+  });
+
+  // Stage 1 Reveal Buttons
+  document.querySelectorAll('[data-reveal]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const el = document.getElementById(btn.dataset.reveal);
+      const shown = el.classList.toggle('shown');
+      btn.textContent = shown ? '🙈 收起解析' : '👀 揭曉科學原理';
+      if(shown) playTone(620, 0.1);
+    });
+  });
+
+  // Stage 4 Exit Ticket
+  document.querySelectorAll('.exit-q').forEach(qBox=>{
+    const qid = qBox.dataset.qid;
+    const fb = document.getElementById('fb-' + qid);
+    qBox.querySelectorAll('.opt-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        qBox.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','wrong'));
+        if(btn.dataset.ok === '1'){
+          btn.classList.add('correct');
+          fb.textContent = '✅ 答對了！觀念非常清晰！';
+          fb.style.color = '#14532D';
+          playDing();
+        }else{
+          btn.classList.add('wrong');
+          fb.textContent = '💡 再想想看！可以回顧前面實驗的顏色與曲線變化。';
+          fb.style.color = '#78350F';
+          playTone(340, 0.15);
+        }
+      });
+    });
+  });
+
+  // ==================== STAGE 2: EVERYDAY pH ====================
+  const phBar = document.getElementById('phBar');
+  for(let i=0;i<=14;i++){
+    const cell = document.createElement('div');
+    cell.className = 'ph-cell';
+    cell.style.background = PH_COLORS[i];
+    cell.textContent = i;
+    phBar.appendChild(cell);
+  }
+
+  const bottlesGrid = document.getElementById('bottlesGrid');
+  let activeSubId = 'water';
+
+  function renderBottles(){
+    bottlesGrid.innerHTML = '';
+    SUBSTANCES.forEach(item=>{
+      const col = phToColor(item.ph);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bottle-btn' + (item.id === activeSubId ? ' selected' : '');
+      btn.innerHTML = `
+        <svg class="bottle-icon" viewBox="0 0 36 44" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="2" width="12" height="6" rx="2" fill="#4B6375"/>
+          <path d="M13 8 L23 8 L23 14 L30 20 L30 39 Q30 42 27 42 L9 42 Q6 42 6 39 L6 20 L13 14 Z" fill="#FFFFFF" stroke="#132A3E" stroke-width="2.2"/>
+          <path d="M8 24 L28 24 L28 38 Q28 40 26 40 L10 40 Q8 40 8 38 Z" fill="${col}" opacity="0.85"/>
+        </svg>
+        <div class="bottle-info">
+          <span class="bottle-title">${item.name}</span>
+          <span class="bottle-sub">${item.sub}</span>
+        </div>`;
+      btn.addEventListener('click', ()=>selectSubstance(item.id, true));
+      bottlesGrid.appendChild(btn);
+    });
+  }
+
+  function selectSubstance(id, animate){
+    const item = SUBSTANCES.find(s=>s.id === id) || SUBSTANCES[3];
+    activeSubId = item.id;
+    const col = phToColor(item.ph);
+
+    document.querySelectorAll('.bottle-btn').forEach((el, idx)=>{
+      el.classList.toggle('selected', SUBSTANCES[idx].id === item.id);
+    });
+
+    const pour = document.getElementById('pourStream');
+    const indGroup = document.getElementById('indicatorGroup');
+    if(animate){
+      playDrop();
+      pour.setAttribute('stroke', col);
+      pour.setAttribute('opacity', '0.75');
+      indGroup.setAttribute('transform', 'translate(0,-16)');
+      setTimeout(()=>{
+        pour.setAttribute('opacity', '0');
+        indGroup.setAttribute('transform', 'translate(0,10)');
+      }, 240);
+      setTimeout(()=>indGroup.setAttribute('transform', 'translate(0,0)'), 540);
+    }
+
+    document.getElementById('beakerLiquid').setAttribute('fill', col);
+    document.getElementById('beakerSurface').setAttribute('fill', col);
+    document.getElementById('stripTip').setAttribute('fill', col);
+
+    const readoutBox = document.getElementById('readoutBox');
+    document.getElementById('subName').textContent = item.name;
+    const phNum = document.getElementById('phNum');
+    phNum.textContent = 'pH ' + item.ph.toFixed(1);
+    phNum.style.color = col;
+    const phCat = document.getElementById('phCategory');
+    phCat.textContent = item.cat;
+    phCat.style.background = col;
+    document.getElementById('subDesc').textContent = item.desc;
+
+    if(animate){
+      readoutBox.classList.remove('pop');
+      void readoutBox.offsetWidth;
+      readoutBox.classList.add('pop');
+    }
+
+    const pct = ((item.ph + 0.5) / 15) * 100;
+    document.getElementById('phPointer').style.left = pct.toFixed(2) + '%';
+    document.getElementById('phPointerTag').textContent = 'pH ' + item.ph.toFixed(1);
+  }
+
+  // ==================== STAGE 3: TITRATION ====================
+  let naohVol = 0;
+  const MAX_VOL = 50;
+  let titrationPoints = [];
+
+  function calcTitrationPh(v){
+    if(v < 25){
+      const hConc = (0.1 * (25 - v)) / (25 + v);
+      return Math.max(0, -Math.log10(hConc));
+    }else if(v === 25){
+      return 7.0;
+    }else{
+      const ohConc = (0.1 * (v - 25)) / (25 + v);
+      return Math.min(14, 14 + Math.log10(ohConc));
+    }
+  }
+  function volToX(v){ return 50 + (v / MAX_VOL) * 350; }
+  function phToY(p){ return 230 - (p / 14) * 210; }
+
+  function buildCurveGrid(){
+    const g = document.getElementById('curveGrid');
+    let html = '';
+    for(let p=0; p<=14; p+=2){
+      const y = phToY(p);
+      html += `<line x1="50" y1="${y}" x2="400" y2="${y}" stroke="#D5E3E3" stroke-width="1"/>`;
+      html += `<text x="42" y="${y+4}" text-anchor="end" font-size="11" font-weight="700" fill="#4B6375">${p}</text>`;
+    }
+    for(let v=0; v<=50; v+=10){
+      const x = volToX(v);
+      html += `<line x1="${x}" y1="20" x2="${x}" y2="230" stroke="#D5E3E3" stroke-width="1"/>`;
+      html += `<text x="${x}" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#4B6375">${v}</text>`;
+    }
+    g.innerHTML = html;
+  }
+
+  function getTitrationStageInfo(v, ph){
+    if(v === 0) return { badge:'強酸性（紅）', cls:'', msg:'錐形瓶內為 25 mL 的 0.1 M 鹽酸（HCl），請逐次加入氫氧化鈉（NaOH），挑戰精準停在中和點（pH 7.00）！' };
+    if(v < 20) return { badge:'強酸性（紅）', cls:'', msg:`已加入 ${v} mL NaOH：瓶內仍有大量未中和的鹽酸，溶液呈紅色，pH 上升非常緩慢。` };
+    if(v < 25) return { badge:'接近中和（橙紅）', cls:'hint', msg:`已加入 ${v} mL NaOH：非常接近等當點（25 mL）！建議改按「+1 mL NaOH」慢滴，避免滴過頭。` };
+    if(v === 25) return { badge:'完全中和（綠）', cls:'good', msg:'🎉 挑戰成功！剛好達到等當點（25 mL，pH 7.00）！酸與鹼完全中和生成食鹽與水，指示劑呈鮮綠色！' };
+    if(v <= 28) return { badge:'強鹼性（藍紫）', cls:'accent', msg:`已加入 ${v} mL NaOH：剛超過 25 mL，pH 就瞬間躍升至 ${ph.toFixed(2)}，這就是滴定曲線的「pH 突變」！` };
+    return { badge:'強鹼性（深紫）', cls:'accent', msg:`已加入 ${v} mL NaOH：氫氧化鈉明顯過量，溶液呈深藍紫色（pH ${ph.toFixed(2)}）。` };
+  }
+
+  function updateTitrationUI(animateDrop){
+    const ph = calcTitrationPh(naohVol);
+    const col = phToColor(ph);
+
+    if(animateDrop){
+      const drop = document.getElementById('droplet');
+      drop.classList.remove('falling');
+      void drop.offsetWidth;
+      drop.classList.add('falling');
+    }
+
+    const ratio = naohVol / MAX_VOL;
+    const bH = Math.max(10, 88 * (1 - ratio * 0.85));
+    const bLiq = document.getElementById('buretteLiq');
+    bLiq.setAttribute('y', (106 - bH).toFixed(1));
+    bLiq.setAttribute('height', bH.toFixed(1));
+
+    const fH = 38 + ratio * 22;
+    const fLiq = document.getElementById('flaskLiquid');
+    fLiq.setAttribute('y', (250 - fH).toFixed(1));
+    fLiq.setAttribute('height', fH.toFixed(1));
+    fLiq.setAttribute('fill', col);
+
+    document.getElementById('volAdded').textContent = naohVol + ' mL';
+    const phEl = document.getElementById('titrationPh');
+    phEl.textContent = ph.toFixed(2);
+    phEl.style.color = col;
+
+    const info = getTitrationStageInfo(naohVol, ph);
+    const badge = document.getElementById('titrationBadge');
+    badge.textContent = info.badge;
+    badge.style.background = col;
+
+    const fb = document.getElementById('titrationFeedback');
+    fb.className = 'feedback-banner' + (info.cls ? ' ' + info.cls : '');
+    fb.textContent = info.msg;
+    if(naohVol === 25){ fb.classList.add('pop'); playDing(); }
+
+    document.getElementById('btnAdd1').disabled = naohVol >= MAX_VOL;
+    document.getElementById('btnAdd5').disabled = naohVol >= MAX_VOL;
+
+    document.getElementById('curveLine').setAttribute('points',
+      titrationPoints.map(pt=>`${volToX(pt.v).toFixed(1)},${phToY(pt.ph).toFixed(1)}`).join(' '));
+    document.getElementById('curveDots').innerHTML = titrationPoints.map(pt=>
+      `<circle cx="${volToX(pt.v).toFixed(1)}" cy="${phToY(pt.ph).toFixed(1)}" r="3.5" fill="${phToColor(pt.ph)}"/>`).join('');
+    const cur = document.getElementById('curveCurrent');
+    cur.setAttribute('cx', volToX(naohVol).toFixed(1));
+    cur.setAttribute('cy', phToY(ph).toFixed(1));
+    cur.setAttribute('fill', col);
+  }
+
+  function addNaOH(amount){
+    if(naohVol >= MAX_VOL) return;
+    const target = Math.min(MAX_VOL, naohVol + amount);
+    for(let v = naohVol + 1; v <= target; v++) titrationPoints.push({ v, ph: calcTitrationPh(v) });
+    naohVol = target;
+    if(naohVol !== 25) playDrop();
+    updateTitrationUI(true);
+  }
+  function resetTitration(){
+    naohVol = 0;
+    titrationPoints = [{ v: 0, ph: calcTitrationPh(0) }];
+    updateTitrationUI(false);
+  }
+
+  document.getElementById('btnAdd1').addEventListener('click', ()=>addNaOH(1));
+  document.getElementById('btnAdd5').addEventListener('click', ()=>addNaOH(5));
+  document.getElementById('btnResetTitration').addEventListener('click', resetTitration);
+
+  document.getElementById('btnResetAll').addEventListener('click', ()=>{
+    selectSubstance('water', false);
+    resetTitration();
+    document.querySelectorAll('.hook-ans').forEach(el=>el.classList.remove('shown'));
+    document.querySelectorAll('[data-reveal]').forEach(b=>b.textContent = '👀 揭曉科學原理');
+    document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','wrong'));
+    document.getElementById('fb-q1').textContent = '請全班舉手投票並點擊選項！';
+    document.getElementById('fb-q2').textContent = '請全班舉手投票並點擊選項！';
+  });
+
+  document.getElementById('btnFullscreen').addEventListener('click', ()=>{
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  // Init
+  renderBottles();
+  selectSubstance('water', false);
+  buildCurveGrid();
+  resetTitration();
+  updateTimerUI();
+})();
+</script>
+</body>
+</html>

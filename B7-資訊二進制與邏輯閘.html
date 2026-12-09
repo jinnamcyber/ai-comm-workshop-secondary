@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二進制轉換與邏輯閘（Logic Gates）互動台</title>
+<style>
+:root{
+  /* Clean Engineering Whiteboard — ICT / Computer Science */
+  --bg:#F4F6FA;
+  --card:#FFFFFF;
+  --ink:#111827;
+  --ink-2:#4B5563;
+  --line:#D8E0EC;
+  --primary:#2563EB;
+  --primary-dark:#1D4ED8;
+  --primary-soft:#E0EBFF;
+  --good:#10B981;
+  --good-dark:#059669;
+  --good-soft:#D1FAE5;
+  --hint:#D97706;
+  --hint-soft:#FEF3C7;
+  --accent:#D97706;
+  --accent-dark:#B45309;
+  --accent-soft:#FEF3C7;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(17,24,39,.08), 0 14px 28px rgba(17,24,39,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.2vw,25px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:12px 20px 10px;gap:10px;overflow-x:hidden}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{background:var(--primary-soft);color:var(--primary);border:1.5px solid rgba(37,99,235,.28);font-weight:900;font-size:.7rem;padding:5px 14px;border-radius:999px;white-space:nowrap}
+h1{font-size:1.12rem;font-weight:900;color:var(--ink)}
+.top-actions{display:flex;gap:8px;align-items:center;position:relative}
+
+/* Buttons */
+button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch-action:manipulation;user-select:none;transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease}
+.btn{min-height:58px;padding:8px 18px;border-radius:15px;font-size:.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 rgba(17,24,39,.12)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(17,24,39,.12)}
+.btn-sm{min-height:48px;padding:6px 14px;font-size:.72rem}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #1E40AF}
+.btn-primary:active{box-shadow:0 1px 0 #1E40AF}
+.btn-good{background:var(--good);color:#fff;border-color:var(--good-dark);box-shadow:0 4px 0 #047857}
+.btn-good:active{box-shadow:0 1px 0 #047857}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent-dark);box-shadow:0 4px 0 #92400E}
+.btn-accent:active{box-shadow:0 1px 0 #92400E}
+
+/* Timer Popover */
+.timer-btn.running{background:var(--accent-soft);color:var(--accent-dark);border-color:var(--accent)}
+.timer-pop{display:none;position:absolute;top:56px;right:0;z-index:50;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 14px 32px rgba(17,24,39,.18);padding:12px;width:270px;flex-direction:column;gap:10px}
+.timer-pop.open{display:flex}
+.timer-display{font-size:1.6rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px}
+.timer-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.timer-ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-tab{min-height:56px;padding:8px 10px;border-radius:16px;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(17,24,39,.08);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.76rem;font-weight:800}
+.stage-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(17,24,39,.08)}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #1E40AF}
+.stage-time{font-size:.64rem;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(17,24,39,.08)}
+.stage-tab.active .stage-time{background:rgba(255,255,255,.24);color:#fff}
+
+/* Panels */
+.panel{display:none;flex:1;flex-direction:column;gap:12px;min-height:0}
+.panel.active{display:flex}
+.grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;flex:1;min-height:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-height:0}
+
+/* Stage 1: Warm-up */
+.lesson-banner{background:var(--primary-soft);border:2px solid var(--primary);border-radius:16px;padding:12px 16px;font-size:.8rem;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.warmup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1}
+.hook-card{background:#F8FAFC;border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.hook-q{font-size:.86rem;font-weight:900;color:var(--ink);line-height:1.45}
+.hook-ans{background:var(--primary-soft);border:2px solid var(--primary);border-radius:14px;padding:10px 12px;font-size:.74rem;font-weight:700;color:var(--ink);line-height:1.5;display:none}
+.hook-ans.shown{display:block}
+
+/* Stage 2: 8-Bit Binary */
+.bits-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.bit-card{min-height:172px;padding:10px 6px;border-radius:18px;background:#F8FAFC;border:2px solid var(--line);box-shadow:0 5px 0 rgba(17,24,39,.1);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px}
+.bit-card:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(17,24,39,.1)}
+.bit-card.on{background:#FFFBEB;border-color:var(--accent);box-shadow:0 5px 0 rgba(217,119,6,.32)}
+.bit-pow{font-size:.64rem;font-weight:800;color:var(--ink-2)}
+.bit-weight{font-size:.94rem;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.bulb-svg{width:52px;height:56px}
+.bit-val{width:46px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.02rem;font-weight:900;background:#E5E7EB;color:var(--ink-2)}
+.bit-card.on .bit-val{background:var(--primary);color:#fff}
+
+.readout-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px}
+.readout-tile{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.readout-label{font-size:.66rem;font-weight:800;color:var(--ink-2)}
+.readout-big{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.04em}
+.readout-sub{font-size:.68rem;font-weight:700;color:var(--ink-2);min-height:1.2em}
+
+.bin-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.challenge-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:16px;padding:10px 16px;border:2px solid var(--primary);background:var(--primary-soft)}
+.challenge-bar.active{display:flex}
+.challenge-bar.good{background:var(--good-soft);border-color:var(--good)}
+.challenge-bar.hint{background:var(--hint-soft);border-color:var(--hint)}
+.challenge-msg{font-size:.84rem;font-weight:900;color:var(--ink);line-height:1.4}
+.challenge-target{font-size:1.25rem;font-weight:900;color:var(--primary);background:#fff;padding:3px 12px;border-radius:10px;border:2px solid var(--primary);margin:0 6px}
+
+/* Stage 3: Logic Gates */
+.gate-selector{display:flex;gap:10px;flex-wrap:wrap}
+.gate-btn{flex:1;min-width:110px;min-height:54px;border-radius:15px;font-size:.82rem;font-weight:900;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(17,24,39,.1)}
+.gate-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(17,24,39,.1)}
+.gate-btn.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #1E40AF}
+
+.circuit-stage{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F8FAFC;border:2px solid var(--line);border-radius:18px;padding:14px 16px;flex:1}
+.switch-col{display:flex;flex-direction:column;gap:16px;justify-content:center}
+.io-switch{min-width:130px;min-height:70px;padding:8px 14px;border-radius:16px;background:#fff;border:3px solid var(--line);box-shadow:0 5px 0 rgba(17,24,39,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.io-switch:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(17,24,39,.12)}
+.io-switch.on{background:var(--good-soft);border-color:var(--good);box-shadow:0 5px 0 rgba(16,185,129,.28)}
+.io-switch.hidden{visibility:hidden;pointer-events:none}
+.io-name{font-size:.68rem;font-weight:800;color:var(--ink-2)}
+.io-state{font-size:1.2rem;font-weight:900;color:var(--ink)}
+.io-switch.on .io-state{color:#065F46}
+
+.gate-svg{flex:1;max-width:340px;height:auto;max-height:210px}
+.output-box{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:105px}
+.output-pill{font-size:1.08rem;font-weight:900;padding:6px 16px;border-radius:12px;background:#E5E7EB;color:var(--ink-2)}
+.output-pill.on{background:var(--good);color:#fff}
+.gate-rule{background:var(--primary-soft);border:2px solid var(--primary);border-radius:14px;padding:10px 14px;font-size:.76rem;font-weight:800;color:var(--ink);line-height:1.45}
+
+.truth-table{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:.84rem;font-weight:800;text-align:center}
+.truth-table th{color:var(--ink-2);font-size:.72rem;padding:6px 8px;border-bottom:2px solid var(--line)}
+.truth-table td{padding:11px 8px;background:#F8FAFC;border-top:2px solid var(--line);border-bottom:2px solid var(--line);font-variant-numeric:tabular-nums}
+.truth-table td:first-child{border-left:2px solid var(--line);border-radius:12px 0 0 12px}
+.truth-table td:last-child{border-right:2px solid var(--line);border-radius:0 12px 12px 0}
+.truth-table tbody tr{cursor:pointer}
+.truth-table tbody tr.active-row td{background:var(--good-soft);border-color:var(--good);color:#065F46;font-weight:900}
+.truth-table tbody tr.active-row-off td{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark);font-weight:900}
+
+/* Stage 4: Summary & Exit Ticket */
+.summary-list{display:flex;flex-direction:column;gap:10px}
+.summary-item{background:#F8FAFC;border:2px solid var(--line);border-left:6px solid var(--primary);border-radius:14px;padding:12px 14px;font-size:.76rem;font-weight:700;line-height:1.5;color:var(--ink)}
+.exit-q{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.exit-q-title{font-size:.8rem;font-weight:900;color:var(--ink)}
+.exit-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opt-btn{min-height:50px;padding:8px 12px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:.73rem;font-weight:800;color:var(--ink);text-align:left;box-shadow:0 3px 0 rgba(17,24,39,.08)}
+.opt-btn.correct{background:var(--good-soft);border-color:var(--good);color:#065F46}
+.opt-btn.wrong{background:var(--hint-soft);border-color:var(--hint);color:#78350F}
+.exit-fb{font-size:.73rem;font-weight:800;min-height:1.4em;color:var(--ink-2)}
+
+@keyframes popIn{0%{transform:scale(.94)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+.pop{animation:popIn .3s cubic-bezier(.22,1,.36,1)}
+
+footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);padding-top:2px}
+
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .bits-grid{grid-template-columns:repeat(4,1fr)}
+  .readout-grid,.grid-2,.warmup-grid,.exit-opts{grid-template-columns:1fr}
+  .circuit-stage{flex-direction:column}
+  .switch-col{flex-direction:row}
+}
+@media (max-height:800px){
+  html{font-size:clamp(17px,1.1vw,21px)}
+  body{padding:8px 14px 6px;gap:7px}
+  .btn,.stage-tab,.gate-btn{min-height:46px;padding:6px 12px}
+  .card{padding:10px 14px;gap:8px}
+  .bit-card{min-height:136px;padding:6px 4px}
+  .bulb-svg{width:40px;height:44px}
+  .readout-big{font-size:1.28rem}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-group">
+    <span class="chip">資訊科技 · 電腦原理</span>
+    <h1>二進制轉換與邏輯閘（Logic Gates）互動台</h1>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-sm timer-btn" id="btnTimerToggle" type="button">⏱ 1'/3'/5'</button>
+    <div class="timer-pop" id="timerPop">
+      <div class="timer-display" id="timerDisplay">03:00</div>
+      <div class="timer-presets">
+        <button class="btn btn-sm" data-min="1" type="button">1 分鐘</button>
+        <button class="btn btn-sm" data-min="3" type="button">3 分鐘</button>
+        <button class="btn btn-sm" data-min="5" type="button">5 分鐘</button>
+      </div>
+      <div class="timer-ctrls">
+        <button class="btn btn-sm btn-primary" id="btnTimerStart" type="button">▶ 開始</button>
+        <button class="btn btn-sm" id="btnTimerReset" type="button">↺ 歸零</button>
+      </div>
+    </div>
+    <button class="btn btn-sm" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn btn-sm" id="btnResetAll" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂節奏">
+  <button class="stage-tab" data-stage="warmup" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-tab active" data-stage="explore" type="button">② 互動探索 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="challenge" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="summary" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<!-- STAGE 1: WARM-UP (5') -->
+<section class="panel" id="stage-warmup">
+  <div class="card" style="flex:1">
+    <div class="lesson-banner">
+      <span>💡 課堂暖身（建議 5 分鐘）：手機相片、音樂、遊戲在晶片底層全部都是 0 和 1！點擊下方問題引導全班思考。</span>
+      <button class="btn btn-sm btn-primary" data-goto="explore" type="button">進入 ② 互動探索 ▶</button>
+    </div>
+    <div class="warmup-grid">
+      <div class="hook-card">
+        <div>
+          <div class="chip" style="display:inline-block;margin-bottom:8px">問題 1 · 數位底層</div>
+          <div class="hook-q">人類有 10 隻手指所以習慣「十進制」，為什麼電腦卻只用「二進制（0 和 1）」？</div>
+        </div>
+        <div class="hook-ans" id="b7h1">✅ 電腦晶片由數十億個微小「電晶體開關」組成：通電為 1、斷電為 0。只有兩種狀態最抗干擾、最穩定且計算最快！</div>
+        <button class="btn btn-sm" data-reveal="b7h1" type="button">👀 揭曉原理</button>
+      </div>
+      <div class="hook-card">
+        <div>
+          <div class="chip" style="display:inline-block;margin-bottom:8px;background:var(--accent-soft);color:var(--accent-dark);border-color:rgba(217,119,6,.3)">問題 2 · 燈泡編碼</div>
+          <div class="hook-q">如果房間裡有 8 盞獨立開關的燈泡（1 Byte），最多可以組合出多少種不同的亮滅狀態？</div>
+        </div>
+        <div class="hook-ans" id="b7h2">✅ 2⁸ = 256 種狀態！可以表示十進制 0 到 255（正好是一個 RGB 顏色通道或一個英文字元編碼的範圍）。</div>
+        <button class="btn btn-sm" data-reveal="b7h2" type="button">👀 揭曉原理</button>
+      </div>
+      <div class="hook-card">
+        <div>
+          <div class="chip" style="display:inline-block;margin-bottom:8px;background:var(--good-soft);color:#065F46;border-color:rgba(16,185,129,.3)">問題 3 · 邏輯判斷</div>
+          <div class="hook-q">家裡的智慧門鎖規定「必須刷卡 AND 輸入正確密碼」才能開門，這其實就是什麼電子元件？</div>
+        </div>
+        <div class="hook-ans" id="b7h3">✅ 這就是「AND（與閘）」邏輯電路！所有電腦運算與程式條件判斷（if/else），底層都由基本邏輯閘組合而成。</div>
+        <button class="btn btn-sm" data-reveal="b7h3" type="button">👀 揭曉原理</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 2: EXPLORE (15') — 8-Bit Binary Lamp Board -->
+<section class="panel active" id="stage-explore">
+  <div class="card" style="flex:1">
+    <div class="bin-toolbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-accent" id="btnChallenge" type="button">🎯 數字挑戰模式</button>
+        <button class="btn btn-sm" id="btnAllZero" type="button">全部關燈 (0)</button>
+        <button class="btn btn-sm" id="btnAllOne" type="button">全部開燈 (255)</button>
+      </div>
+      <span style="font-size:.7rem;font-weight:800;color:var(--ink-2)">💡 8-Bit 二進制燈泡板 · 點擊開關即時換算 DEC / HEX</span>
+    </div>
+
+    <div class="challenge-bar" id="challengeBar">
+      <div class="challenge-msg" id="challengeMsg">
+        🎯 挑戰目標：請點亮燈泡湊出十進制 <span class="challenge-target">42</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" id="btnHint" type="button">💡 給個提示</button>
+        <button class="btn btn-sm btn-primary" id="btnNextTarget" type="button">🎲 換一題</button>
+      </div>
+    </div>
+
+    <div class="bits-grid" id="bitsGrid"></div>
+
+    <div class="readout-grid">
+      <div class="readout-tile">
+        <span class="readout-label">十進制 (DEC)</span>
+        <span class="readout-big" id="decOut" style="color:var(--primary)">0</span>
+        <span class="readout-sub" id="decFormula">尚未點亮任何位元</span>
+      </div>
+      <div class="readout-tile">
+        <span class="readout-label">二進制 (BIN · 8-Bit)</span>
+        <span class="readout-big" id="binOut">0000 0000</span>
+        <span class="readout-sub">高 4 位元 + 低 4 位元</span>
+      </div>
+      <div class="readout-tile">
+        <span class="readout-label">十六進制 (HEX)</span>
+        <span class="readout-big" id="hexOut" style="color:var(--accent)">0x00</span>
+        <span class="readout-sub" id="hexBreakdown">高 4 位元 = 0 · 低 4 位元 = 0</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 3: CHALLENGE (15') — Logic Gates Lab -->
+<section class="panel" id="stage-challenge">
+  <div class="gate-selector" id="gateSelector">
+    <button class="gate-btn active" data-gate="AND" type="button">AND（與閘）</button>
+    <button class="gate-btn" data-gate="OR" type="button">OR（或閘）</button>
+    <button class="gate-btn" data-gate="NOT" type="button">NOT（非閘）</button>
+    <button class="gate-btn" data-gate="XOR" type="button">XOR（異或閘）</button>
+    <button class="gate-btn" data-gate="NAND" type="button">NAND（與非閘）</button>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span style="font-size:.86rem;font-weight:900" id="gateTitle">AND（與閘）邏輯電路</span>
+        <span style="font-size:.68rem;font-weight:800;color:var(--ink-2)">點擊輸入開關改變 0 / 1 狀態</span>
+      </div>
+
+      <div class="circuit-stage">
+        <div class="switch-col">
+          <button class="io-switch" id="switchA" type="button">
+            <span class="io-name">輸入 A</span>
+            <span class="io-state" id="stateA">0 (關)</span>
+          </button>
+          <button class="io-switch" id="switchB" type="button">
+            <span class="io-name">輸入 B</span>
+            <span class="io-state" id="stateB">0 (關)</span>
+          </button>
+        </div>
+
+        <svg class="gate-svg" id="gateSvg" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-label="邏輯閘電路圖">
+          <path id="wireA" d="M10 65 L112 65" fill="none" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+          <path id="wireB" d="M10 135 L112 135" fill="none" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+          <path id="wireQ" d="M214 100 L310 100" fill="none" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+          <g id="gateSymbolGroup"></g>
+        </svg>
+
+        <div class="output-box">
+          <svg width="72" height="80" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg" aria-label="輸出燈泡">
+            <g id="outRays" opacity="0">
+              <line x1="32" y1="2" x2="32" y2="10" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="10" y1="12" x2="16" y2="18" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="54" y1="12" x2="48" y2="18" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="4" y1="32" x2="12" y2="32" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="60" y1="32" x2="52" y2="32" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <path id="outBulbGlass" d="M32 14 C20 14 14 23 14 33 C14 41 19 46 22 52 L42 52 C45 46 50 41 50 33 C50 23 44 14 32 14 Z" fill="#E5E7EB" stroke="#111827" stroke-width="3"/>
+            <rect x="23" y="52" width="18" height="10" rx="3" fill="#4B5563"/>
+            <rect x="26" y="62" width="12" height="5" rx="2" fill="#111827"/>
+          </svg>
+          <span class="output-pill" id="outputPill">Q = 0</span>
+        </div>
+      </div>
+
+      <div class="gate-rule" id="gateRule"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:.86rem;font-weight:900">即時真值表（Truth Table）</span>
+        <span style="font-size:.66rem;font-weight:800;color:var(--ink-2)">點擊任一列即可聯動電路</span>
+      </div>
+      <table class="truth-table">
+        <thead id="truthHead"></thead>
+        <tbody id="truthBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 4: SUMMARY & EXIT TICKET (5') -->
+<section class="panel" id="stage-summary">
+  <div class="grid-2">
+    <div class="card">
+      <span style="font-size:.86rem;font-weight:900">📋 本課電腦底層原理總結</span>
+      <div class="summary-list">
+        <div class="summary-item"><b>1. 位元權重（8-Bit）：</b>由左至右依序為 128, 64, 32, 16, 8, 4, 2, 1（即 2⁷ 到 2⁰），將亮起位元的權重相加就是十進制數值。</div>
+        <div class="summary-item"><b>2. 十六進制速算（HEX）：</b>每 4 個二進制位元（Nibble）剛好對應 1 個十六進制符號（0–9、A–F），比二進制簡潔四倍。</div>
+        <div class="summary-item"><b>3. 五大邏輯閘口訣：</b>AND 全 1 才 1、OR 有 1 就 1、NOT 唱反調、XOR 不同才 1、NAND 與 AND 相反。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span style="font-size:.86rem;font-weight:900">✅ 課堂出口票（Exit Ticket · 點擊作答）</span>
+      <div class="exit-q" data-qid="iq1">
+        <div class="exit-q-title">1. 二進制 <code>0000 1101</code> 轉換成十進制是多少？（提示：8 + 4 + 1）</div>
+        <div class="exit-opts">
+          <button class="opt-btn" data-ok="0" type="button">A. 11</button>
+          <button class="opt-btn" data-ok="1" type="button">B. 13</button>
+          <button class="opt-btn" data-ok="0" type="button">C. 14</button>
+          <button class="opt-btn" data-ok="0" type="button">D. 15</button>
+        </div>
+        <div class="exit-fb" id="fb-iq1">請全班心算後投票作答！</div>
+      </div>
+
+      <div class="exit-q" data-qid="iq2">
+        <div class="exit-q-title">2. 當輸入 A = 1、輸入 B = 1 時，通過「XOR（異或閘）」的輸出 Q 為多少？</div>
+        <div class="exit-opts">
+          <button class="opt-btn" data-ok="1" type="button">A. 0（相同輸出 0）</button>
+          <button class="opt-btn" data-ok="0" type="button">B. 1（相同輸出 1）</button>
+          <button class="opt-btn" data-ok="0" type="button">C. 2</button>
+          <button class="opt-btn" data-ok="0" type="button">D. 無法判斷</button>
+        </div>
+        <div class="exit-fb" id="fb-iq2">請全班心算後投票作答！</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  let audioCtx = null;
+  function playTone(freq, dur){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!audioCtx) audioCtx = new AC();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+  function playDing(){ playTone(587.33, 0.14); setTimeout(()=>playTone(880, 0.28), 90); }
+  function playClick(on){ playTone(on ? 620 : 380, 0.07); }
+
+  // ==================== TIMER ====================
+  let timerSec = 180, timerDefault = 180, timerId = null;
+  const timerPop = document.getElementById('timerPop');
+  const btnTimerToggle = document.getElementById('btnTimerToggle');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const btnTimerStart = document.getElementById('btnTimerStart');
+
+  function fmtTime(s){ return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+  function updateTimerUI(){
+    timerDisplay.textContent = fmtTime(timerSec);
+    if(timerId){
+      btnTimerToggle.textContent = '⏱ ' + fmtTime(timerSec);
+      btnTimerToggle.classList.add('running');
+      btnTimerStart.textContent = '⏸ 暫停';
+    }else{
+      btnTimerToggle.textContent = timerSec === timerDefault ? "⏱ 1'/3'/5'" : '⏱ ' + fmtTime(timerSec);
+      btnTimerToggle.classList.remove('running');
+      btnTimerStart.textContent = '▶ 開始';
+    }
+  }
+  function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } updateTimerUI(); }
+  btnTimerToggle.addEventListener('click', (e)=>{ e.stopPropagation(); timerPop.classList.toggle('open'); });
+  document.addEventListener('click', (e)=>{ if(!timerPop.contains(e.target) && e.target !== btnTimerToggle) timerPop.classList.remove('open'); });
+  timerPop.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click', ()=>{ stopTimer(); timerDefault = Number(b.dataset.min)*60; timerSec = timerDefault; updateTimerUI(); }));
+  btnTimerStart.addEventListener('click', ()=>{
+    if(timerId){ stopTimer(); return; }
+    if(timerSec <= 0) timerSec = timerDefault;
+    timerId = setInterval(()=>{ timerSec--; if(timerSec<=0){ timerSec=0; stopTimer(); playDing(); setTimeout(playDing,260); } else updateTimerUI(); }, 1000);
+    updateTimerUI();
+  });
+  document.getElementById('btnTimerReset').addEventListener('click', ()=>{ stopTimer(); timerSec = timerDefault; updateTimerUI(); });
+
+  // ==================== 4-STAGE NAVIGATION ====================
+  function setStage(name){
+    document.querySelectorAll('.stage-tab').forEach(t=>t.classList.toggle('active', t.dataset.stage === name));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id === 'stage-' + name));
+  }
+  document.querySelectorAll('.stage-tab').forEach(t=>t.addEventListener('click', ()=>setStage(t.dataset.stage)));
+  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click', ()=>setStage(b.dataset.goto)));
+  document.querySelectorAll('[data-reveal]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const el = document.getElementById(btn.dataset.reveal);
+      const shown = el.classList.toggle('shown');
+      btn.textContent = shown ? '🙈 收起解析' : '👀 揭曉原理';
+      if(shown) playTone(620, 0.1);
+    });
+  });
+
+  // ==================== STAGE 2: 8-BIT BINARY ====================
+  const WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
+  const bits = [0, 0, 0, 0, 0, 0, 0, 0];
+  let challengeActive = false;
+  const PRESET_TARGETS = [42, 173, 85, 19, 200, 129, 63, 150];
+  let targetIdx = 0, targetVal = PRESET_TARGETS[0], challengeSolved = false;
+  const bitsGrid = document.getElementById('bitsGrid');
+
+  function bulbSVG(on){
+    const fill = on ? '#FDE047' : '#E5E7EB';
+    const rayOp = on ? '1' : '0';
+    return `<svg class="bulb-svg" viewBox="0 0 64 70" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="${rayOp}">
+        <line x1="32" y1="2" x2="32" y2="9" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="11" y1="12" x2="16" y2="17" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="53" y1="12" x2="48" y2="17" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="5" y1="30" x2="12" y2="30" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="59" y1="30" x2="52" y2="30" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <path d="M32 13 C20 13 14 22 14 31 C14 39 19 44 22 50 L42 50 C45 44 50 39 50 31 C50 22 44 13 32 13 Z" fill="${fill}" stroke="#111827" stroke-width="3"/>
+      <rect x="23" y="50" width="18" height="9" rx="3" fill="#4B5563"/>
+      <rect x="26" y="59" width="12" height="5" rx="2" fill="#111827"/>
+    </svg>`;
+  }
+
+  function renderBinary(){
+    bitsGrid.innerHTML = '';
+    bits.forEach((b, i)=>{
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'bit-card' + (b ? ' on' : '');
+      card.innerHTML = `
+        <span class="bit-pow">2<sup>${7 - i}</sup></span>
+        <span class="bit-weight">${WEIGHTS[i]}</span>
+        ${bulbSVG(b)}
+        <span class="bit-val">${b}</span>`;
+      card.addEventListener('click', ()=>{
+        bits[i] = bits[i] ? 0 : 1;
+        playClick(bits[i]);
+        renderBinary();
+      });
+      bitsGrid.appendChild(card);
+    });
+
+    const dec = bits.reduce((acc, b, i)=> acc + b * WEIGHTS[i], 0);
+    const binStr = bits.slice(0,4).join('') + ' ' + bits.slice(4).join('');
+    const hexHi = ((dec >> 4) & 0xF).toString(16).toUpperCase();
+    const hexLo = (dec & 0xF).toString(16).toUpperCase();
+
+    document.getElementById('decOut').textContent = dec;
+    const activeWeights = WEIGHTS.filter((_, i)=>bits[i] === 1);
+    document.getElementById('decFormula').textContent = activeWeights.length ? activeWeights.join(' + ') + ' = ' + dec : '尚未點亮任何位元';
+    document.getElementById('binOut').textContent = binStr;
+    document.getElementById('hexOut').textContent = '0x' + hexHi + hexLo;
+    document.getElementById('hexBreakdown').textContent = `高 4 位元 = ${hexHi} · 低 4 位元 = ${hexLo}`;
+
+    if(challengeActive){
+      const bar = document.getElementById('challengeBar');
+      const msg = document.getElementById('challengeMsg');
+      if(dec === targetVal){
+        if(!challengeSolved){
+          challengeSolved = true;
+          playDing();
+          bar.classList.remove('pop'); void bar.offsetWidth; bar.classList.add('pop');
+        }
+        bar.className = 'challenge-bar active good';
+        msg.innerHTML = `🎉 答對了！二進制 <b>${binStr}</b> 正好等於十進制 <span class="challenge-target" style="border-color:var(--good);color:#065F46">${targetVal}</span>！`;
+      }else{
+        challengeSolved = false;
+        bar.className = 'challenge-bar active';
+        msg.innerHTML = `🎯 挑戰目標：請點亮燈泡湊出十進制 <span class="challenge-target">${targetVal}</span>（目前總和：${dec}）`;
+      }
+    }
+  }
+
+  document.getElementById('btnChallenge').addEventListener('click', ()=>{
+    challengeActive = !challengeActive;
+    document.getElementById('challengeBar').classList.toggle('active', challengeActive);
+    if(challengeActive){ bits.fill(0); challengeSolved = false; renderBinary(); }
+  });
+  document.getElementById('btnNextTarget').addEventListener('click', ()=>{
+    targetIdx = (targetIdx + 1) % PRESET_TARGETS.length;
+    targetVal = PRESET_TARGETS[targetIdx];
+    bits.fill(0); challengeSolved = false; renderBinary();
+  });
+  document.getElementById('btnHint').addEventListener('click', ()=>{
+    if(!challengeActive) return;
+    const dec = bits.reduce((acc, b, i)=> acc + b * WEIGHTS[i], 0);
+    if(dec === targetVal) return;
+    const bar = document.getElementById('challengeBar');
+    const msg = document.getElementById('challengeMsg');
+    bar.className = 'challenge-bar active hint pop';
+    const diff = targetVal - dec;
+    if(diff > 0){
+      const suggest = WEIGHTS.find(w => w <= diff && bits[WEIGHTS.indexOf(w)] === 0);
+      msg.innerHTML = `💡 目前總和 ${dec}，還差 <b>+${diff}</b>！${suggest ? `試試開啟「<b>${suggest}</b>」這盞燈泡？` : '試試由大至小湊出剩餘數值！'}`;
+    }else{
+      msg.innerHTML = `💡 目前總和 ${dec}，超過目標 <b>${-diff}</b> 了！試試關掉較大的燈泡。`;
+    }
+    playTone(360, 0.14);
+  });
+  document.getElementById('btnAllZero').addEventListener('click', ()=>{ bits.fill(0); playClick(0); renderBinary(); });
+  document.getElementById('btnAllOne').addEventListener('click', ()=>{ bits.fill(1); playClick(1); renderBinary(); });
+
+  // ==================== STAGE 3: LOGIC GATES ====================
+  const GATES = {
+    AND: { title:'AND（與閘）邏輯電路', unary:false, fn:(a,b)=>(a&b),
+      rule:'AND 閘規則：必須「輸入 A」和「輸入 B」同時為 1，輸出 Q 才會是 1（相當於串聯開關）。',
+      svg:`<path d="M108 48 L158 48 A52 52 0 0 1 158 152 L108 152 Z" fill="#FFFFFF" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+           <text x="150" y="106" text-anchor="middle" font-size="20" font-weight="900" fill="#111827">AND</text>` },
+    OR: { title:'OR（或閘）邏輯電路', unary:false, fn:(a,b)=>(a|b),
+      rule:'OR 閘規則：只要「輸入 A」或「輸入 B」其中一個為 1（或兩者皆為 1），輸出 Q 就是 1（相當於並聯開關）。',
+      svg:`<path d="M102 48 Q126 100 102 152 L144 152 Q192 152 214 100 Q192 48 144 48 Z" fill="#FFFFFF" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+           <text x="154" y="106" text-anchor="middle" font-size="20" font-weight="900" fill="#111827">OR</text>` },
+    NOT: { title:'NOT（非閘／反相器）邏輯電路', unary:true, fn:(a)=>(a?0:1),
+      rule:'NOT 閘規則：單一輸入，將訊號反轉。輸入為 0 時輸出 1；輸入為 1 時輸出 0。',
+      svg:`<path d="M112 52 L198 100 L112 148 Z" fill="#FFFFFF" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+           <circle cx="207" cy="100" r="9" fill="#FFFFFF" stroke="#111827" stroke-width="4.5"/>
+           <text x="144" y="106" text-anchor="middle" font-size="18" font-weight="900" fill="#111827">NOT</text>` },
+    XOR: { title:'XOR（異或閘）邏輯電路', unary:false, fn:(a,b)=>(a^b),
+      rule:'XOR 閘規則：當兩個輸入「不相同」（一 0 一 1）時輸出 1；兩個輸入相同時輸出 0。',
+      svg:`<path d="M90 48 Q114 100 90 152" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+           <path d="M104 48 Q128 100 104 152 L144 152 Q192 152 214 100 Q192 48 144 48 Z" fill="#FFFFFF" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+           <text x="156" y="106" text-anchor="middle" font-size="19" font-weight="900" fill="#111827">XOR</text>` },
+    NAND: { title:'NAND（與非閘）邏輯電路', unary:false, fn:(a,b)=>((a&b)?0:1),
+      rule:'NAND 閘規則：AND 閘的相反結果。只有當 A 和 B 同時為 1 時輸出 0，其餘情況皆輸出 1。',
+      svg:`<path d="M106 48 L152 48 A52 52 0 0 1 152 152 L106 152 Z" fill="#FFFFFF" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+           <circle cx="212" cy="100" r="9" fill="#FFFFFF" stroke="#111827" stroke-width="4.5"/>
+           <text x="148" y="106" text-anchor="middle" font-size="17" font-weight="900" fill="#111827">NAND</text>` }
+  };
+
+  let activeGate = 'AND', inA = 0, inB = 0;
+
+  function renderGate(){
+    const g = GATES[activeGate];
+    const q = g.fn(inA, inB);
+    document.querySelectorAll('.gate-btn').forEach(b=>b.classList.toggle('active', b.dataset.gate === activeGate));
+    document.getElementById('gateTitle').textContent = g.title;
+    document.getElementById('gateRule').textContent = g.rule;
+
+    const swA = document.getElementById('switchA');
+    const swB = document.getElementById('switchB');
+    swA.classList.toggle('on', inA === 1);
+    document.getElementById('stateA').textContent = inA ? '1 (開)' : '0 (關)';
+    swB.classList.toggle('hidden', g.unary);
+    swB.classList.toggle('on', inB === 1);
+    document.getElementById('stateB').textContent = inB ? '1 (開)' : '0 (關)';
+
+    const wA = document.getElementById('wireA');
+    const wB = document.getElementById('wireB');
+    const wQ = document.getElementById('wireQ');
+    if(g.unary){ wA.setAttribute('d', 'M10 100 L114 100'); wB.style.display = 'none'; }
+    else{ wA.setAttribute('d', 'M10 65 L112 65'); wB.style.display = 'inline'; }
+    wA.setAttribute('stroke', inA ? '#10B981' : '#CBD5E1');
+    wB.setAttribute('stroke', inB ? '#10B981' : '#CBD5E1');
+    wQ.setAttribute('stroke', q ? '#D97706' : '#CBD5E1');
+
+    document.getElementById('gateSymbolGroup').innerHTML = g.svg;
+    document.getElementById('outRays').setAttribute('opacity', q ? '1' : '0');
+    document.getElementById('outBulbGlass').setAttribute('fill', q ? '#FDE047' : '#E5E7EB');
+    const pill = document.getElementById('outputPill');
+    pill.textContent = 'Q = ' + q;
+    pill.classList.toggle('on', q === 1);
+
+    const head = document.getElementById('truthHead');
+    const body = document.getElementById('truthBody');
+    if(g.unary){
+      head.innerHTML = '<tr><th>輸入 A</th><th>輸出 Q</th></tr>';
+      body.innerHTML = [0,1].map(a=>{
+        const out = g.fn(a);
+        const cls = a === inA ? (out ? 'active-row' : 'active-row-off') : '';
+        return `<tr class="${cls}" data-a="${a}" data-b="0"><td>${a}</td><td>${out}</td></tr>`;
+      }).join('');
+    }else{
+      head.innerHTML = '<tr><th>輸入 A</th><th>輸入 B</th><th>輸出 Q</th></tr>';
+      body.innerHTML = [[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>{
+        const out = g.fn(a,b);
+        const cls = (a === inA && b === inB) ? (out ? 'active-row' : 'active-row-off') : '';
+        return `<tr class="${cls}" data-a="${a}" data-b="${b}"><td>${a}</td><td>${b}</td><td>${out}</td></tr>`;
+      }).join('');
+    }
+    body.querySelectorAll('tr').forEach(tr=>{
+      tr.addEventListener('click', ()=>{
+        inA = Number(tr.dataset.a); inB = Number(tr.dataset.b);
+        playClick(g.fn(inA, inB)); renderGate();
+      });
+    });
+  }
+
+  document.getElementById('switchA').addEventListener('click', ()=>{ inA = inA ? 0 : 1; playClick(inA); renderGate(); });
+  document.getElementById('switchB').addEventListener('click', ()=>{ inB = inB ? 0 : 1; playClick(inB); renderGate(); });
+  document.querySelectorAll('.gate-btn').forEach(btn=>btn.addEventListener('click', ()=>{ activeGate = btn.dataset.gate; playTone(500,0.06); renderGate(); }));
+
+  // Stage 4 Exit Ticket
+  document.querySelectorAll('.exit-q').forEach(qBox=>{
+    const fb = document.getElementById('fb-' + qBox.dataset.qid);
+    qBox.querySelectorAll('.opt-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        qBox.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','wrong'));
+        if(btn.dataset.ok === '1'){
+          btn.classList.add('correct');
+          fb.textContent = '✅ 答對了！二進制與邏輯概念完全掌握！';
+          fb.style.color = '#065F46';
+          playDing();
+        }else{
+          btn.classList.add('wrong');
+          fb.textContent = '💡 再算一次看看！可以切回前面的互動板驗證喔。';
+          fb.style.color = '#78350F';
+          playTone(340, 0.15);
+        }
+      });
+    });
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', ()=>{
+    bits.fill(0); challengeActive = false;
+    document.getElementById('challengeBar').classList.remove('active');
+    inA = 0; inB = 0; activeGate = 'AND';
+    renderBinary(); renderGate();
+    document.querySelectorAll('.hook-ans').forEach(el=>el.classList.remove('shown'));
+    document.querySelectorAll('[data-reveal]').forEach(b=>b.textContent = '👀 揭曉原理');
+    document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','wrong'));
+  });
+
+  document.getElementById('btnFullscreen').addEventListener('click', ()=>{
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  // Init
+  renderBinary();
+  renderGate();
+  updateTimerUI();
+})();
+</script>
+</body>
+</html>

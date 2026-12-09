@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 變數、條件與迴圈「逐步追蹤與除錯」白板</title>
+<style>
+:root{
+  /* Clean Engineering Whiteboard — ICT Family */
+  --bg:#F4F6FA;
+  --card:#FFFFFF;
+  --ink:#111827;
+  --ink-2:#4B5563;
+  --line:#D8E0EC;
+  --primary:#2563EB;
+  --primary-dark:#1D4ED8;
+  --primary-soft:#E0EBFF;
+  --good:#10B981;
+  --good-dark:#059669;
+  --good-soft:#D1FAE5;
+  --hint:#D97706;
+  --hint-soft:#FEF3C7;
+  --accent:#D97706;
+  --accent-dark:#B45309;
+  --accent-soft:#FEF3C7;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(17,24,39,.08), 0 14px 28px rgba(17,24,39,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+  --mono:"SF Mono","Menlo","Consolas","Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.2vw,25px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:12px 20px 10px;gap:10px;overflow-x:hidden}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{background:var(--primary-soft);color:var(--primary);border:1.5px solid rgba(37,99,235,.28);font-weight:900;font-size:.68rem;padding:5px 14px;border-radius:999px;white-space:nowrap}
+h1{font-size:1.06rem;font-weight:900;color:var(--ink);line-height:1.25}
+.top-actions{display:flex;gap:8px;align-items:center;position:relative;flex-wrap:wrap}
+
+/* Tactile Buttons */
+button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch-action:manipulation;user-select:none;transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease}
+.btn{min-height:58px;padding:8px 16px;border-radius:15px;font-size:.76rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 rgba(17,24,39,.12)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(17,24,39,.12)}
+.btn-sm{min-height:48px;padding:6px 14px;font-size:.7rem}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #1E40AF}
+.btn-primary:active{box-shadow:0 1px 0 #1E40AF}
+.btn-good{background:var(--good);color:#fff;border-color:var(--good-dark);box-shadow:0 4px 0 #047857}
+.btn-good:active{box-shadow:0 1px 0 #047857}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent-dark);box-shadow:0 4px 0 #92400E}
+.btn-accent:active{box-shadow:0 1px 0 #92400E}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Timer Popover */
+.timer-btn.running{background:var(--accent-soft);color:var(--accent-dark);border-color:var(--accent)}
+.timer-pop{display:none;position:absolute;top:64px;right:0;z-index:60;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 14px 32px rgba(17,24,39,.18);padding:12px;width:280px;flex-direction:column;gap:10px}
+.timer-pop.open{display:flex}
+.timer-display{font-size:1.55rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px}
+.timer-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.timer-ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-tab{min-height:58px;padding:8px 10px;border-radius:16px;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(17,24,39,.08);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.75rem;font-weight:800}
+.stage-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(17,24,39,.08)}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #1E40AF}
+.stage-time{font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(17,24,39,.08)}
+.stage-tab.active .stage-time{background:rgba(255,255,255,.24);color:#fff}
+
+/* Panels & Cards */
+.panel{display:none;flex:1;flex-direction:column;gap:12px;min-height:0}
+.panel.active{display:flex}
+.workspace{flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:14px;min-height:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-title{font-size:.86rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px}
+
+/* Stage 1: Warm-up & Curriculum Banner */
+.lesson-banner{background:var(--primary-soft);border:2px solid var(--primary);border-radius:16px;padding:12px 16px;font-size:.76rem;font-weight:800;color:var(--ink);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.warmup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1}
+.hook-card{background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.hook-num{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:900;color:var(--primary);background:var(--primary-soft);padding:4px 10px;border-radius:999px;width:fit-content}
+.hook-q{font-size:.85rem;font-weight:900;color:var(--ink);line-height:1.48}
+.hook-code{font-family:var(--mono);font-size:.74rem;background:#0F172A;color:#F8FAFC;padding:10px 12px;border-radius:12px;line-height:1.55;white-space:pre}
+.hook-ans{background:var(--good-soft);border:2px solid var(--good);border-radius:14px;padding:10px 12px;font-size:.73rem;font-weight:800;color:#065F46;line-height:1.5;display:none}
+.hook-ans.shown{display:block;animation:popIn .24s ease}
+
+/* Stage 2: Python Step Tracer */
+.prog-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.prog-tab{min-height:58px;padding:6px 10px;border-radius:15px;font-size:.7rem;font-weight:800;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(17,24,39,.08);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.prog-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(17,24,39,.08)}
+.prog-tab.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #1E40AF}
+
+.preset-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.preset-label{font-size:.7rem;font-weight:900;color:var(--ink-2)}
+.preset-btn{min-height:46px;padding:5px 12px;border-radius:12px;font-size:.68rem;font-weight:800;font-family:var(--mono);background:#F8FAFC;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(17,24,39,.08)}
+.preset-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(17,24,39,.08)}
+.preset-btn.active{background:var(--accent-soft);color:var(--accent-dark);border-color:var(--accent)}
+
+.flow-badge{font-size:.68rem;font-weight:900;padding:4px 12px;border-radius:999px;background:#F1F5F9;color:var(--ink-2);border:2px solid var(--line);white-space:nowrap}
+.flow-badge.seq{background:var(--primary-soft);color:var(--primary-dark);border-color:var(--primary)}
+.flow-badge.branch-true{background:var(--good-soft);color:#065F46;border-color:var(--good)}
+.flow-badge.branch-false{background:var(--hint-soft);color:#92400E;border-color:var(--hint)}
+.flow-badge.loop{background:#EDE9FE;color:#5B21B6;border-color:#7C3AED}
+.flow-badge.done{background:var(--good);color:#fff;border-color:var(--good-dark)}
+
+.code-box{background:#0F172A;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;overflow-x:auto;flex:1}
+.code-line{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;font-family:var(--mono);font-size:.82rem;font-weight:700;color:#E2E8F0;border:2px solid transparent;transition:background .18s ease, border-color .18s ease, transform .15s ease;white-space:pre}
+.code-num{width:28px;height:28px;border-radius:8px;background:#1E293B;color:#94A3B8;display:inline-flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:900;flex-shrink:0}
+.code-arrow{width:22px;text-align:center;font-size:.82rem;color:#38BDF8;font-weight:900;flex-shrink:0}
+.code-line.active{background:#1D4ED8;color:#FFFFFF;border-color:#60A5FA;box-shadow:0 0 0 2px rgba(96,165,250,.35)}
+.code-line.active .code-num{background:#FFFFFF;color:#1D4ED8}
+.code-line.active .code-arrow{color:#FDE047}
+.code-line.executed{color:#94A3B8}
+.code-line.skipped{color:#475569;text-decoration:line-through}
+
+.narration-box{background:var(--primary-soft);border:2px solid var(--primary);border-radius:14px;padding:10px 14px;font-size:.76rem;font-weight:800;color:var(--ink);line-height:1.45;min-height:66px;display:flex;align-items:center}
+.play-controls{display:flex;gap:10px;flex-wrap:wrap}
+.play-controls .btn{flex:1;min-width:130px}
+
+/* Memory Boxes, Trace Table & Console */
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}
+.mem-card{background:#F8FAFC;border:2px solid var(--line);border-radius:15px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;transition:all .2s ease}
+.mem-card.updated{background:var(--accent-soft);border-color:var(--accent);animation:pulseBox .42s ease}
+.mem-name{font-family:var(--mono);font-size:.68rem;font-weight:900;color:var(--ink-2)}
+.mem-val{font-family:var(--mono);font-size:1.05rem;font-weight:900;color:var(--primary);word-break:break-word}
+.mem-card.updated .mem-val{color:var(--accent-dark)}
+.mem-prev{font-family:var(--mono);font-size:.58rem;font-weight:800;color:#92400E}
+
+.trace-wrap{border:2px solid var(--line);border-radius:14px;overflow:auto;max-height:210px;flex:1;background:#FFFFFF}
+.trace-table{width:100%;border-collapse:collapse;font-size:.68rem;font-family:var(--mono)}
+.trace-table th{position:sticky;top:0;background:#EEF2F7;color:var(--ink);font-weight:900;padding:7px 8px;border-bottom:2px solid var(--line);text-align:center}
+.trace-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;font-weight:700;color:var(--ink)}
+.trace-table tr.latest{background:var(--primary-soft)}
+.trace-table td.changed{background:var(--accent-soft);color:var(--accent-dark);font-weight:900}
+
+.console-box{background:#0F172A;color:#4ADE80;font-family:var(--mono);font-size:.76rem;font-weight:800;border-radius:14px;padding:10px 14px;min-height:58px;display:flex;flex-direction:column;gap:4px;border:2px solid #1E293B}
+.console-head{font-size:.62rem;color:#94A3B8;font-family:var(--font);font-weight:900;letter-spacing:.04em}
+
+/* Stage 3: Challenge (Predict + Debug) */
+.q-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.q-pills{display:flex;gap:8px;flex-wrap:wrap}
+.q-pill{min-height:48px;min-width:56px;padding:6px 12px;border-radius:13px;font-size:.72rem;font-weight:900;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 3px 0 rgba(17,24,39,.08)}
+.q-pill.active{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
+.q-pill.solved{background:var(--good-soft);color:#065F46;border-color:var(--good)}
+.score-badge{background:var(--good-soft);color:#065F46;border:2px solid var(--good);padding:6px 14px;border-radius:999px;font-size:.74rem;font-weight:900}
+
+.mode-tag{font-size:.66rem;font-weight:900;padding:4px 11px;border-radius:999px}
+.mode-tag.predict{background:var(--primary-soft);color:var(--primary-dark)}
+.mode-tag.debug{background:var(--hint-soft);color:#92400E}
+
+.debug-code-line{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;font-family:var(--mono);font-size:.8rem;font-weight:700;background:#1E293B;color:#F8FAFC;border:2px solid #334155;min-height:52px;white-space:pre;overflow-x:auto}
+.debug-code-line:active{transform:translateY(2px)}
+.debug-code-line.picked-wrong{background:#78350F;border-color:#F59E0B;color:#FEF3C7}
+.debug-code-line.picked-right{background:#065F46;border-color:#10B981;color:#ECFDF5;animation:popIn .25s ease}
+.debug-code-line.static{cursor:default}
+
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{min-height:62px;padding:10px 14px;border-radius:15px;font-size:.76rem;font-weight:800;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(17,24,39,.1);display:flex;align-items:center;gap:10px;line-height:1.35}
+.opt-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(17,24,39,.1)}
+.opt-btn.mono{font-family:var(--mono);font-size:.74rem}
+.opt-btn.correct{background:var(--good-soft);border-color:var(--good);color:#065F46;animation:popIn .26s ease}
+.opt-btn.wrong{background:var(--hint-soft);border-color:var(--hint);color:#92400E}
+
+.feedback-box{border-radius:14px;padding:11px 14px;font-size:.76rem;font-weight:800;line-height:1.5;display:none}
+.feedback-box.good{display:block;background:var(--good-soft);border:2px solid var(--good);color:#065F46;animation:popIn .25s ease}
+.feedback-box.hint{display:block;background:var(--hint-soft);border:2px solid var(--hint);color:#92400E;animation:popIn .22s ease}
+
+/* Stage 4: Summary & Exit Ticket */
+.summary-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;flex:1}
+.struct-list{display:flex;flex-direction:column;gap:8px}
+.struct-item{background:#F8FAFC;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.74rem;line-height:1.48}
+.struct-item strong{color:var(--primary-dark);font-size:.78rem}
+.bug-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bug-item{background:var(--hint-soft);border:2px solid #F59E0B;border-radius:13px;padding:9px 11px;font-size:.7rem;font-weight:800;color:#78350F;line-height:1.45}
+.exit-q{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.exit-q-title{font-size:.8rem;font-weight:900;color:var(--ink);line-height:1.4}
+
+.footer{text-align:right;font-size:.62rem;font-weight:800;color:var(--ink-2);padding-top:2px}
+
+@keyframes popIn{0%{transform:scale(.97);opacity:.6}100%{transform:scale(1);opacity:1}}
+@keyframes pulseBox{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+@media (max-height:800px){
+  body{padding:8px 14px 6px;gap:7px}
+  .btn,.stage-tab,.prog-tab{min-height:50px}
+  .card{padding:10px 14px;gap:8px}
+  .trace-wrap{max-height:155px}
+  .narration-box{min-height:52px;padding:8px 12px}
+}
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .warmup-grid{grid-template-columns:1fr}
+  .prog-bar{grid-template-columns:repeat(2,1fr)}
+  .workspace,.summary-grid{grid-template-columns:1fr}
+  .opt-grid,.bug-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-group">
+    <span class="chip">資訊科技 · 基力編程實戰</span>
+    <h1>Python 變數、條件與迴圈「逐步追蹤與除錯」白板</h1>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-sm timer-btn" id="timerToggleBtn" type="button">⏱ <span id="timerInline">05:00</span></button>
+    <div class="timer-pop" id="timerPop">
+      <div class="timer-display" id="timerDisplay">05:00</div>
+      <div class="timer-presets">
+        <button class="btn btn-sm" type="button" data-min="1">1 分鐘</button>
+        <button class="btn btn-sm" type="button" data-min="3">3 分鐘</button>
+        <button class="btn btn-sm" type="button" data-min="5">5 分鐘</button>
+      </div>
+      <div class="timer-ctrls">
+        <button class="btn btn-sm btn-primary" id="timerStartBtn" type="button">▶ 開始</button>
+        <button class="btn btn-sm" id="timerResetBtn" type="button">↺ 重設</button>
+      </div>
+    </div>
+    <button class="btn btn-sm" id="fsBtn" type="button">⛶ 全螢幕</button>
+    <button class="btn btn-sm" id="resetAllBtn" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂四階段">
+  <button class="stage-tab active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-tab" data-stage="2" type="button">② 互動探索 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<!-- STAGE 1 -->
+<section class="panel active" id="stage-1">
+  <div class="lesson-banner">
+    <div>📘 對應澳門初／高中《資訊科技》基本學力要求（程式設計與問題解決／算法與程式實現 A-2、A-3）：掌握變數與暫存交換、布林運算與選擇結構（if/elif/else）、迴圈結構（for/while 初值、終值、步長），並能進行變數追蹤與程式調試（Debug）。</div>
+    <button class="btn btn-primary btn-sm" id="goStage2Btn" type="button">進入互動探索 →</button>
+  </div>
+  <div class="warmup-grid">
+    <div class="hook-card">
+      <span class="hook-num">迷思卡片 ① · 變數覆寫</span>
+      <div class="hook-q">交換兩杯水：如果寫 <code>a = b</code> 跟住寫 <code>b = a</code>，點解兩個變數唔會互換？</div>
+      <div class="hook-code">a = "紅茶"
+b = "牛奶"
+a = b
+b = a</div>
+      <div class="hook-ans" id="hookAns1">💡 執行 <code>a = b</code> 時，<code>a</code> 原來嘅「紅茶」已經被「牛奶」覆蓋並消失！所以再寫 <code>b = a</code> 兩杯都會變「牛奶」。必須先用第三個空杯 <code>temp = a</code> 暫存原值，再 <code>a = b</code>、<code>b = temp</code>。</div>
+      <button class="btn btn-primary" type="button" data-reveal="hookAns1">👀 揭示原理</button>
+    </div>
+
+    <div class="hook-card">
+      <span class="hook-num">迷思卡片 ② · 賦值 vs 比較</span>
+      <div class="hook-q">喺 Python 入面，<code>=</code>（賦值）同 <code>==</code>（比較相等）有咩分別？</div>
+      <div class="hook-code">score = 60       # 賦值
+if score == 60:  # 比較相等
+    print("剛好及格")</div>
+      <div class="hook-ans" id="hookAns2">💡 單等號 <code>=</code> 係「將右邊嘅值存入左邊嘅變數盒」；雙等號 <code>==</code> 係「提問左右兩邊係咪相等」，結果會得出布林值 <code>True</code> 或 <code>False</code>。喺 <code>if</code> 條件寫單等號會直接報 SyntaxError！</div>
+      <button class="btn btn-primary" type="button" data-reveal="hookAns2">👀 揭示原理</button>
+    </div>
+
+    <div class="hook-card">
+      <span class="hook-num">迷思卡片 ③ · range 邊界</span>
+      <div class="hook-q"><code>for i in range(1, 5):</code> 入面，<code>i</code> 會行邊幾個數？包唔包括 <code>5</code>？</div>
+      <div class="hook-code">for i in range(1, 5):
+    print(i)</div>
+      <div class="hook-ans" id="hookAns3">💡 Python 嘅 <code>range(起點, 終點)</code> 係「含頭唔含尾」！所以 <code>range(1, 5)</code> 只會行 <b>1, 2, 3, 4</b>（唔包括 5）。如果要由 1 加到 5，終點一定要寫 <code>range(1, 6)</code> 或 <code>range(1, n + 1)</code>。</div>
+      <button class="btn btn-primary" type="button" data-reveal="hookAns3">👀 揭示原理</button>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 2 -->
+<section class="panel" id="stage-2">
+  <div class="prog-bar" id="progBar">
+    <button class="prog-tab active" data-prog="swap" type="button">1. 順序與變數交換<br>(temp 暫存交換)</button>
+    <button class="prog-tab" data-prog="branch" type="button">2. 選擇與布林邏輯<br>(if / elif / else + and)</button>
+    <button class="prog-tab" data-prog="forloop" type="button">3. 計數迴圈累加<br>(for range 等差求和)</button>
+    <button class="prog-tab" data-prog="whileloop" type="button">4. 條件迴圈統計<br>(while 儲蓄達標天數)</button>
+  </div>
+
+  <div class="workspace">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">💻 Python 程式碼逐步追蹤</div>
+        <span class="flow-badge seq" id="flowBadge">準備就緒</span>
+      </div>
+
+      <div class="preset-row" id="presetRow"></div>
+
+      <div class="code-box" id="codeBox"></div>
+
+      <div class="narration-box" id="narrationBox">按「單步執行（下一行）」開始逐行追蹤變數變化與程式流程。</div>
+
+      <div class="play-controls">
+        <button class="btn btn-primary" id="stepBtn" type="button">⏭ 單步執行（下一行）</button>
+        <button class="btn btn-accent" id="autoBtn" type="button">▶ 自動播放</button>
+        <button class="btn" id="resetTraceBtn" type="button">↺ 重置追蹤</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🧠 記憶體變數盒（Variable Memory）</div>
+        <span class="preset-label" id="stepCounter">步驟 0 / 0</span>
+      </div>
+      <div class="mem-grid" id="memGrid"></div>
+
+      <div class="card-title" style="margin-top:2px">📋 變數追蹤表（Trace Table）</div>
+      <div class="trace-wrap" id="traceWrap">
+        <table class="trace-table" id="traceTable"></table>
+      </div>
+
+      <div class="console-box">
+        <div class="console-head">🖥 程式輸出區（Console Output）</div>
+        <div id="consoleOut">（尚未輸出）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 3 -->
+<section class="panel" id="stage-3">
+  <div class="q-nav">
+    <div class="q-pills" id="qPills"></div>
+    <div class="score-badge" id="scoreBadge">已完成 0 / 6 題</div>
+  </div>
+
+  <div class="workspace">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="chTitle">挑戰題目</div>
+        <span class="mode-tag predict" id="chModeTag">程式追蹤預測</span>
+      </div>
+      <div style="font-size:.78rem;font-weight:800;color:var(--ink);line-height:1.45" id="chPrompt"></div>
+      <div class="code-box" id="chCodeBox" style="gap:6px"></div>
+      <div style="font-size:.68rem;font-weight:800;color:var(--ink-2)" id="chHintNote"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" id="chRightTitle">🎯 選擇你的答案</div>
+      <div class="opt-grid" id="chOptGrid"></div>
+      <div class="feedback-box" id="chFeedback"></div>
+      <div style="margin-top:auto;display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn btn-primary" id="nextQBtn" type="button">下一題 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 4 -->
+<section class="panel" id="stage-4">
+  <div class="summary-grid">
+    <div class="card">
+      <div class="card-title">📌 澳門資訊科技基力：三大程式結構與除錯清單</div>
+      <div class="struct-list">
+        <div class="struct-item"><strong>1. 順序結構（Sequence）與暫存交換：</strong>程式由上而下逐行執行。交換兩個變數必須借助 <code>temp</code> 暫存，避免覆寫遺失原值。</div>
+        <div class="struct-item"><strong>2. 選擇結構（if / elif / else）：</strong>依序檢查布林條件，首個為 <code>True</code> 的分支會執行，其餘跳過；<code>and</code> 需兩邊皆為真。</div>
+        <div class="struct-item"><strong>3. 迴圈結構（for / while）：</strong>已知次數用 <code>for i in range(初值, 終值, 步長)</code>（含頭不含尾）；未知次數用 <code>while</code>，必須更新控制變數以免死循環。</div>
+      </div>
+      <div class="card-title" style="margin-top:4px">🩺 Python 四大常見 Bug 檢查清單</div>
+      <div class="bug-list">
+        <div class="bug-item">① 條件誤寫 <code>=</code> 代替 <code>==</code>（賦值與比較混淆）</div>
+        <div class="bug-item">② <code>range(1, 5)</code> 漏算終點 5（差一錯誤 Off-by-one）</div>
+        <div class="bug-item">③ <code>while</code> 忘記更新計數變數（造成無限死循環）</div>
+        <div class="bug-item">④ 變數交換漏用 <code>temp</code> 或縮排（Indentation）對齊錯誤</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ 課堂檢核（Exit Ticket）</div>
+      <div class="exit-q" id="exitQ1">
+        <div class="exit-q-title">檢核 1：若要計算 <code>1 + 2 + 3 + ... + 10</code>，以下哪一行 <code>for</code> 語句正確？</div>
+        <div class="opt-grid">
+          <button class="opt-btn mono" data-eq="1" data-ok="0" type="button">for i in range(1, 10):</button>
+          <button class="opt-btn mono" data-eq="1" data-ok="1" type="button">for i in range(1, 11):</button>
+        </div>
+        <div class="feedback-box" id="exitFb1"></div>
+      </div>
+
+      <div class="exit-q" id="exitQ2">
+        <div class="exit-q-title">檢核 2：檢查「分數剛好等於 100 且出勤率大於等於 90」，哪個寫法正確？</div>
+        <div class="opt-grid">
+          <button class="opt-btn mono" data-eq="2" data-ok="1" type="button">if s == 100 and a >= 90:</button>
+          <button class="opt-btn mono" data-eq="2" data-ok="0" type="button">if s = 100 and a >= 90:</button>
+        </div>
+        <div class="feedback-box" id="exitFb2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  /* Gentle Web Audio Ding */
+  let audioCtx = null;
+  function playDing(good){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(good ? 660 : 340, now);
+      if(good) osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+    }catch(e){}
+  }
+
+  /* Countdown Timer */
+  let timerTotal = 300, timerLeft = 300, timerId = null;
+  const timerInline = document.getElementById('timerInline');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerPop = document.getElementById('timerPop');
+  const timerToggleBtn = document.getElementById('timerToggleBtn');
+  const timerStartBtn = document.getElementById('timerStartBtn');
+
+  function fmtTime(s){
+    const m = Math.floor(s/60), r = s%60;
+    return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
+  }
+  function renderTimer(){
+    const txt = fmtTime(timerLeft);
+    timerInline.textContent = txt;
+    timerDisplay.textContent = txt;
+    timerToggleBtn.classList.toggle('running', !!timerId);
+    timerStartBtn.textContent = timerId ? '⏸ 暫停' : '▶ 開始';
+  }
+  function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } renderTimer(); }
+  timerToggleBtn.addEventListener('click', () => timerPop.classList.toggle('open'));
+  document.addEventListener('click', e => {
+    if(!timerPop.contains(e.target) && !timerToggleBtn.contains(e.target)) timerPop.classList.remove('open');
+  });
+  timerPop.querySelectorAll('[data-min]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopTimer();
+      timerTotal = Number(btn.dataset.min) * 60;
+      timerLeft = timerTotal;
+      renderTimer();
+    });
+  });
+  timerStartBtn.addEventListener('click', () => {
+    if(timerId){ stopTimer(); return; }
+    if(timerLeft <= 0) timerLeft = timerTotal;
+    timerId = setInterval(() => {
+      timerLeft--;
+      if(timerLeft <= 0){ timerLeft = 0; stopTimer(); playDing(true); }
+      else renderTimer();
+    }, 1000);
+    renderTimer();
+  });
+  document.getElementById('timerResetBtn').addEventListener('click', () => {
+    stopTimer(); timerLeft = timerTotal; renderTimer();
+  });
+
+  /* Fullscreen */
+  document.getElementById('fsBtn').addEventListener('click', () => {
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  /* Stage Tabs */
+  function setStage(n){
+    stopAuto();
+    document.querySelectorAll('.stage-tab').forEach(b => b.classList.toggle('active', b.dataset.stage === String(n)));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'stage-' + n));
+  }
+  document.querySelectorAll('.stage-tab').forEach(b => b.addEventListener('click', () => setStage(b.dataset.stage)));
+  document.getElementById('goStage2Btn').addEventListener('click', () => setStage(2));
+
+  /* Stage 1 Reveal */
+  document.querySelectorAll('[data-reveal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = document.getElementById(btn.dataset.reveal);
+      const shown = box.classList.toggle('shown');
+      btn.textContent = shown ? '🙈 收起解釋' : '👀 揭示原理';
+      if(shown) playDing(true);
+    });
+  });
+
+  /* Stage 2: Python Step Tracer Programs */
+  const PROGRAMS = {
+    swap: {
+      vars: ['a', 'b', 'temp'],
+      presets: [
+        { label: 'a=10, b=25', args: { a: 10, b: 25 } },
+        { label: 'a=88, b=33', args: { a: 88, b: 33 } }
+      ],
+      build(args){
+        const lines = [
+          `a = ${args.a}`,
+          `b = ${args.b}`,
+          `temp = a`,
+          `a = b`,
+          `b = temp`,
+          `print("a =", a, "b =", b)`
+        ];
+        const steps = [
+          { line:1, badge:'順序執行', bCls:'seq', vars:{a:args.a}, changed:['a'], out:[], note:`第 1 行：建立變數 a，存入整數 ${args.a}。` },
+          { line:2, badge:'順序執行', bCls:'seq', vars:{a:args.a, b:args.b}, changed:['b'], out:[], note:`第 2 行：建立變數 b，存入整數 ${args.b}。` },
+          { line:3, badge:'順序執行', bCls:'seq', vars:{a:args.a, b:args.b, temp:args.a}, changed:['temp'], out:[], note:`第 3 行：用暫存盒 temp 備份 a 的值（${args.a}），防止之後被覆蓋。` },
+          { line:4, badge:'順序執行', bCls:'seq', vars:{a:args.b, b:args.b, temp:args.a}, changed:['a'], out:[], note:`第 4 行：將 b 的值（${args.b}）覆寫進 a；此時 a 和 b 暫時都是 ${args.b}。` },
+          { line:5, badge:'順序執行', bCls:'seq', vars:{a:args.b, b:args.a, temp:args.a}, changed:['b'], out:[], note:`第 5 行：把 temp 備份的 ${args.a} 放回 b，完成變數互換！` },
+          { line:6, badge:'程式結束', bCls:'done', vars:{a:args.b, b:args.a, temp:args.a}, changed:[], out:[`a = ${args.b} b = ${args.a}`], note:`第 6 行：輸出結果 a = ${args.b} b = ${args.a}，兩數已成功對調。` }
+        ];
+        return { lines, steps };
+      }
+    },
+    branch: {
+      vars: ['score', 'att', 'grade'],
+      presets: [
+        { label: 'score=92, att=95', args: { score: 92, att: 95 } },
+        { label: 'score=76, att=85', args: { score: 76, att: 85 } },
+        { label: 'score=55, att=90', args: { score: 55, att: 90 } }
+      ],
+      build(args){
+        const { score, att } = args;
+        const lines = [
+          `score = ${score}`,
+          `att = ${att}`,
+          `if score >= 85 and att >= 90:`,
+          `    grade = "優異"`,
+          `elif score >= 60 and att >= 80:`,
+          `    grade = "合格"`,
+          `else:`,
+          `    grade = "需補課"`,
+          `print("評定:", grade)`
+        ];
+        const steps = [];
+        const skipped = [];
+        steps.push({ line:1, badge:'順序執行', bCls:'seq', vars:{score}, changed:['score'], out:[], skipped:[], note:`第 1 行：設定成績 score = ${score}。` });
+        steps.push({ line:2, badge:'順序執行', bCls:'seq', vars:{score, att}, changed:['att'], out:[], skipped:[], note:`第 2 行：設定出勤率 att = ${att}%。` });
+        const c1 = score >= 85 && att >= 90;
+        if(c1){
+          steps.push({ line:3, badge:'分支判斷 True', bCls:'branch-true', vars:{score, att}, changed:[], out:[], skipped:[], note:`第 3 行：檢查 ${score}>=85（True）and ${att}>=90（True）→ 結果為 True，進入 if 分支！` });
+          skipped.push(5,6,7,8);
+          steps.push({ line:4, badge:'執行 if 分支', bCls:'branch-true', vars:{score, att, grade:'"優異"'}, changed:['grade'], out:[], skipped:[...skipped], note:`第 4 行：設定 grade = "優異"，並跳過後面的 elif 與 else 分支。` });
+          steps.push({ line:9, badge:'程式結束', bCls:'done', vars:{score, att, grade:'"優異"'}, changed:[], out:['評定: 優異'], skipped:[...skipped], note:`第 9 行：輸出最終評定「優異」。` });
+        }else{
+          steps.push({ line:3, badge:'分支判斷 False', bCls:'branch-false', vars:{score, att}, changed:[], out:[], skipped:[4], note:`第 3 行：檢查 ${score}>=85 and ${att}>=90 → 結果為 False，跳過第 4 行，繼續檢查 elif。` });
+          const c2 = score >= 60 && att >= 80;
+          if(c2){
+            steps.push({ line:5, badge:'分支判斷 True', bCls:'branch-true', vars:{score, att}, changed:[], out:[], skipped:[4], note:`第 5 行：檢查 ${score}>=60（True）and ${att}>=80（True）→ 結果為 True，進入 elif 分支！` });
+            steps.push({ line:6, badge:'執行 elif 分支', bCls:'branch-true', vars:{score, att, grade:'"合格"'}, changed:['grade'], out:[], skipped:[4,7,8], note:`第 6 行：設定 grade = "合格"，並跳過 else 分支。` });
+            steps.push({ line:9, badge:'程式結束', bCls:'done', vars:{score, att, grade:'"合格"'}, changed:[], out:['評定: 合格'], skipped:[4,7,8], note:`第 9 行：輸出最終評定「合格」。` });
+          }else{
+            steps.push({ line:5, badge:'分支判斷 False', bCls:'branch-false', vars:{score, att}, changed:[], out:[], skipped:[4,6], note:`第 5 行：檢查 ${score}>=60 and ${att}>=80 → 結果為 False，跳過第 6 行，進入 else。` });
+            steps.push({ line:7, badge:'進入 else 分支', bCls:'branch-true', vars:{score, att}, changed:[], out:[], skipped:[4,6], note:`第 7 行：前面條件都不成立，必會進入 else 預設分支。` });
+            steps.push({ line:8, badge:'執行 else 分支', bCls:'branch-true', vars:{score, att, grade:'"需補課"'}, changed:['grade'], out:[], skipped:[4,6], note:`第 8 行：設定 grade = "需補課"。` });
+            steps.push({ line:9, badge:'程式結束', bCls:'done', vars:{score, att, grade:'"需補課"'}, changed:[], out:['評定: 需補課'], skipped:[4,6], note:`第 9 行：輸出最終評定「需補課」。` });
+          }
+        }
+        return { lines, steps };
+      }
+    },
+    forloop: {
+      vars: ['n', 'total', 'i'],
+      presets: [
+        { label: 'n = 4 (1加到4)', args: { n: 4 } },
+        { label: 'n = 5 (1加到5)', args: { n: 5 } }
+      ],
+      build(args){
+        const n = args.n;
+        const lines = [
+          `n = ${n}`,
+          `total = 0`,
+          `for i in range(1, n + 1):`,
+          `    total = total + i`,
+          `print("總和 =", total)`
+        ];
+        const steps = [];
+        let total = 0;
+        steps.push({ line:1, badge:'順序執行', bCls:'seq', vars:{n}, changed:['n'], out:[], note:`第 1 行：設定累加終點 n = ${n}。` });
+        steps.push({ line:2, badge:'順序執行', bCls:'seq', vars:{n, total:0}, changed:['total'], out:[], note:`第 2 行：初始化累加器 total = 0。` });
+        for(let i = 1; i <= n; i++){
+          steps.push({ line:3, badge:`迴圈第 ${i} 次`, bCls:'loop', vars:{n, total, i}, changed:['i'], out:[], note:`第 3 行：range(1, ${n+1}) 取出第 ${i} 個數，令 i = ${i}。` });
+          const prev = total;
+          total += i;
+          steps.push({ line:4, badge:`迴圈第 ${i} 次`, bCls:'loop', vars:{n, total, i}, changed:['total'], out:[], note:`第 4 行：累加 total = ${prev} + ${i} → 更新為 ${total}。` });
+        }
+        steps.push({ line:5, badge:'程式結束', bCls:'done', vars:{n, total, i:n}, changed:[], out:[`總和 = ${total}`], note:`第 5 行：迴圈結束（已遍歷 1 至 ${n}），輸出總和 = ${total}。` });
+        return { lines, steps };
+      }
+    },
+    whileloop: {
+      vars: ['target', 'saved', 'day'],
+      presets: [
+        { label: 'target = 100', args: { target: 100 } },
+        { label: 'target = 150', args: { target: 150 } }
+      ],
+      build(args){
+        const target = args.target;
+        const lines = [
+          `target = ${target}`,
+          `saved = 0`,
+          `day = 0`,
+          `while saved < target:`,
+          `    saved = saved + 40`,
+          `    day = day + 1`,
+          `print("達標天數:", day)`
+        ];
+        const steps = [];
+        let saved = 0, day = 0, iter = 0;
+        steps.push({ line:1, badge:'順序執行', bCls:'seq', vars:{target}, changed:['target'], out:[], note:`第 1 行：設定儲蓄目標 target = ${target} 元。` });
+        steps.push({ line:2, badge:'順序執行', bCls:'seq', vars:{target, saved:0}, changed:['saved'], out:[], note:`第 2 行：初始化已存金額 saved = 0。` });
+        steps.push({ line:3, badge:'順序執行', bCls:'seq', vars:{target, saved:0, day:0}, changed:['day'], out:[], note:`第 3 行：初始化天數計數器 day = 0。` });
+        while(saved < target){
+          iter++;
+          steps.push({ line:4, badge:`迴圈判斷 True (第 ${iter} 次)`, bCls:'branch-true', vars:{target, saved, day}, changed:[], out:[], note:`第 4 行：檢查 saved(${saved}) < target(${target}) 為 True，繼續存錢！` });
+          const prevS = saved;
+          saved += 40;
+          steps.push({ line:5, badge:`迴圈第 ${iter} 次`, bCls:'loop', vars:{target, saved, day}, changed:['saved'], out:[], note:`第 5 行：今日存入 40 元，saved = ${prevS} + 40 → ${saved}。` });
+          day += 1;
+          steps.push({ line:6, badge:`迴圈第 ${iter} 次`, bCls:'loop', vars:{target, saved, day}, changed:['day'], out:[], note:`第 6 行：天數加 1，day 更新為 ${day}（若漏寫此行或存款更新會變死循環）。` });
+        }
+        steps.push({ line:4, badge:'迴圈判斷 False', bCls:'branch-false', vars:{target, saved, day}, changed:[], out:[], note:`第 4 行：檢查 saved(${saved}) < target(${target}) 為 False，已達標，跳出 while 迴圈！` });
+        steps.push({ line:7, badge:'程式結束', bCls:'done', vars:{target, saved, day}, changed:[], out:[`達標天數: ${day}`], note:`第 7 行：輸出結果「達標天數: ${day}」（共儲蓄 ${saved} 元）。` });
+        return { lines, steps };
+      }
+    }
+  };
+
+  let curProgKey = 'swap', curPresetIdx = 0, curTrace = null, curStepIdx = -1, autoId = null;
+
+  function stopAuto(){
+    if(autoId){ clearInterval(autoId); autoId = null; }
+    document.getElementById('autoBtn').textContent = '▶ 自動播放';
+  }
+
+  function loadProgram(key, presetIdx){
+    stopAuto();
+    curProgKey = key;
+    curPresetIdx = presetIdx || 0;
+    const prog = PROGRAMS[key];
+    curTrace = prog.build(prog.presets[curPresetIdx].args);
+    curStepIdx = -1;
+
+    document.querySelectorAll('.prog-tab').forEach(b => b.classList.toggle('active', b.dataset.prog === key));
+
+    const presetRow = document.getElementById('presetRow');
+    presetRow.innerHTML = '<span class="preset-label">輸入預設：</span>';
+    prog.presets.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preset-btn' + (idx === curPresetIdx ? ' active' : '');
+      b.textContent = p.label;
+      b.addEventListener('click', () => loadProgram(key, idx));
+      presetRow.appendChild(b);
+    });
+    renderTrace();
+  }
+
+  function renderTrace(){
+    const prog = PROGRAMS[curProgKey];
+    const step = curStepIdx >= 0 ? curTrace.steps[curStepIdx] : null;
+    const prevStep = curStepIdx > 0 ? curTrace.steps[curStepIdx - 1] : null;
+
+    // Flow badge & counter
+    const badge = document.getElementById('flowBadge');
+    if(!step){
+      badge.className = 'flow-badge seq';
+      badge.textContent = '準備就緒';
+    }else{
+      badge.className = 'flow-badge ' + step.bCls;
+      badge.textContent = step.badge;
+    }
+    document.getElementById('stepCounter').textContent = `步驟 ${Math.max(0, curStepIdx + 1)} / ${curTrace.steps.length}`;
+
+    // Code lines
+    const codeBox = document.getElementById('codeBox');
+    codeBox.innerHTML = '';
+    const skippedSet = new Set(step && step.skipped ? step.skipped : []);
+    curTrace.lines.forEach((txt, idx) => {
+      const ln = idx + 1;
+      const div = document.createElement('div');
+      let cls = 'code-line';
+      if(step && step.line === ln) cls += ' active';
+      else if(skippedSet.has(ln)) cls += ' skipped';
+      div.className = cls;
+      div.innerHTML = `<span class="code-num">${ln}</span><span class="code-arrow">${step && step.line === ln ? '▶' : ''}</span><span>${esc(txt)}</span>`;
+      codeBox.appendChild(div);
+    });
+
+    // Narration
+    document.getElementById('narrationBox').textContent = step
+      ? step.note
+      : '按「⏭ 單步執行（下一行）」開始逐行追蹤變數變化與程式流程。';
+
+    // Memory cards
+    const memGrid = document.getElementById('memGrid');
+    memGrid.innerHTML = '';
+    prog.vars.forEach(v => {
+      const val = step && step.vars[v] !== undefined ? step.vars[v] : '—';
+      const isChanged = step && step.changed.includes(v);
+      const prevVal = prevStep && prevStep.vars[v] !== undefined ? prevStep.vars[v] : null;
+      const card = document.createElement('div');
+      card.className = 'mem-card' + (isChanged ? ' updated' : '');
+      let prevHtml = '';
+      if(isChanged && prevVal !== null && prevVal !== val) prevHtml = `<div class="mem-prev">${prevVal} → ${val}</div>`;
+      else if(isChanged) prevHtml = `<div class="mem-prev">✨ 新建立</div>`;
+      card.innerHTML = `<div class="mem-name">${v}</div><div class="mem-val">${val}</div>${prevHtml}`;
+      memGrid.appendChild(card);
+    });
+
+    // Trace table
+    const tbl = document.getElementById('traceTable');
+    let head = '<thead><tr><th>步</th><th>行號</th>' + prog.vars.map(v => `<th>${v}</th>`).join('') + '</tr></thead>';
+    let body = '<tbody>';
+    if(curStepIdx < 0){
+      body += `<tr><td colspan="${prog.vars.length + 2}" style="color:var(--ink-2);padding:14px">執行後會自動記錄每一步的變數狀態</td></tr>`;
+    }else{
+      for(let i = 0; i <= curStepIdx; i++){
+        const st = curTrace.steps[i];
+        const isLast = i === curStepIdx;
+        body += `<tr class="${isLast ? 'latest' : ''}"><td>${i+1}</td><td>L${st.line}</td>`;
+        prog.vars.forEach(v => {
+          const val = st.vars[v] !== undefined ? st.vars[v] : '—';
+          const chg = st.changed.includes(v) ? 'changed' : '';
+          body += `<td class="${chg}">${val}</td>`;
+        });
+        body += '</tr>';
+      }
+    }
+    body += '</tbody>';
+    tbl.innerHTML = head + body;
+    const wrap = document.getElementById('traceWrap');
+    wrap.scrollTop = wrap.scrollHeight;
+
+    // Console
+    const out = step && step.out.length ? step.out.join('\n') : '（尚未輸出）';
+    document.getElementById('consoleOut').textContent = out;
+
+    // Button state
+    const done = curStepIdx >= curTrace.steps.length - 1;
+    document.getElementById('stepBtn').disabled = done;
+    if(done) stopAuto();
+  }
+
+  function stepNext(){
+    if(curStepIdx < curTrace.steps.length - 1){
+      curStepIdx++;
+      renderTrace();
+      if(curStepIdx === curTrace.steps.length - 1) playDing(true);
+    }
+  }
+
+  document.querySelectorAll('.prog-tab').forEach(b => b.addEventListener('click', () => loadProgram(b.dataset.prog, 0)));
+  document.getElementById('stepBtn').addEventListener('click', stepNext);
+  document.getElementById('resetTraceBtn').addEventListener('click', () => { stopAuto(); curStepIdx = -1; renderTrace(); });
+  document.getElementById('autoBtn').addEventListener('click', () => {
+    if(autoId){ stopAuto(); return; }
+    if(curStepIdx >= curTrace.steps.length - 1) curStepIdx = -1;
+    stepNext();
+    autoId = setInterval(() => {
+      if(curStepIdx >= curTrace.steps.length - 1){ stopAuto(); return; }
+      stepNext();
+    }, 1250);
+    document.getElementById('autoBtn').textContent = '⏸ 暫停播放';
+  });
+
+  /* Stage 3: 6 Challenges (Q1-Q3 Predict, Q4-Q6 Debug Clinic) */
+  const CHALLENGES = [
+    {
+      id: 1, mode: 'predict', title: 'Q1 · 變數暫存交換追蹤',
+      prompt: '細閱以下程式碼，追蹤每個變數的數值變化，最後 print 會輸出什麼？',
+      code: ['x = 7', 'y = 12', 'temp = x', 'x = y', 'y = temp', 'print(x, y)'],
+      options: [
+        { text: '7 12', ok: false, hint: '再追蹤一次：第 4 行已把 y(12) 存入 x，第 5 行把 temp(7) 存入 y，兩數已經互換了！' },
+        { text: '12 7', ok: true, hint: '正確！temp 先備份了 7，接著 x 變成 12，最後 y 拿回 temp 的 7，所以輸出 12 7。' },
+        { text: '12 12', ok: false, hint: '沒有用 temp 才會變成 12 12；這裡有 temp = x 備份原值喔！' },
+        { text: '7 7', ok: false, hint: '第 4 行 x = y 會令 x 變成 12，不是 7。' }
+      ]
+    },
+    {
+      id: 2, mode: 'predict', title: 'Q2 · 選擇結構與布林運算',
+      prompt: '當 score = 78、att = 80 時，以下 if / elif / else 程式會輸出什麼？',
+      code: ['score = 78', 'att = 80', 'if score >= 85 and att >= 90:', '    print("優異")', 'elif score >= 60 and att >= 80:', '    print("合格")', 'else:', '    print("重修")'],
+      options: [
+        { text: '優異', ok: false, hint: '檢查第 3 行：78 >= 85 是 False，所以不會進入「優異」分支。' },
+        { text: '合格', ok: true, hint: '正確！第 3 行不成立，接著第 5 行 78 >= 60 (True) 且 80 >= 80 (True)，輸出「合格」。' },
+        { text: '重修', ok: false, hint: '注意 elif 條件是「大於等於 80」（>= 80），att = 80 剛好成立喔！' },
+        { text: '優異 與 合格', ok: false, hint: 'if / elif / else 結構只會執行首個成立的單一分支。' }
+      ]
+    },
+    {
+      id: 3, mode: 'predict', title: 'Q3 · for 迴圈步長（step）追蹤',
+      prompt: '注意 range(1, 6, 2) 的步長為 2，程式結束後會輸出哪一個數字？',
+      code: ['total = 0', 'for i in range(1, 6, 2):', '    total = total + i', 'print(total)'],
+      options: [
+        { text: '6', ok: false, hint: 'range(1, 6, 2) 會依次取出 1、3、5，1 + 3 + 5 不等於 6。' },
+        { text: '9', ok: true, hint: '完全正確！i 依次為 1、3、5（每次 +2，小於 6），累加結果 1 + 3 + 5 = 9。' },
+        { text: '15', ok: false, hint: '15 是 1+2+3+4+5（步長 1）的結果；這裡第三個參數是 2（每次跳 2）。' },
+        { text: '12', ok: false, hint: '6 不會被包含在 range(1, 6, 2) 裡，因為終點 6 不含尾。' }
+      ]
+    },
+    {
+      id: 4, mode: 'debug', title: 'Q4 · Debug 除錯診所（比較運算子錯誤）',
+      prompt: '這段程式想判斷分數是否剛好等於 60，但執行時出現 SyntaxError！請先【點選左方有 Bug 的程式碼行】，再選擇正確修正。',
+      code: ['score = 60', 'if score = 60:', '    print("剛好及格")'],
+      bugLine: 2,
+      wrongLineHint: '這一行沒有語法錯誤。提示：留意 if 條件判斷裡用了單等號還是雙等號？',
+      options: [
+        { text: 'if score == 60:', ok: true, hint: '除錯成功！條件比較相等必須用雙等號 ==，單等號 = 只用於變數賦值。' },
+        { text: 'if score := 60:', ok: false, hint: '比較兩者是否相等應使用標準比較運算子 ==。' },
+        { text: 'if 60 = score:', ok: false, hint: '調換位置仍然是單等號賦值，會繼續報語法錯誤。' },
+        { text: 'score == 60', ok: false, hint: '不能把 if 關鍵字和冒號刪掉，否則不再是條件判斷。' }
+      ]
+    },
+    {
+      id: 5, mode: 'debug', title: 'Q5 · Debug 除錯診所（差一錯誤 Off-by-one）',
+      prompt: '這段程式原本想計算 1+2+3+4+5 = 15，但結果只印出 10！請先【點選有 Bug 的行】，再選擇正確修正。',
+      code: ['total = 0', 'for i in range(1, 5):', '    total = total + i', 'print(total)'],
+      bugLine: 2,
+      wrongLineHint: '這一行沒問題。提示：為何少了最後一個數字 5？檢查 range() 的終點！',
+      options: [
+        { text: 'for i in range(0, 5):', ok: false, hint: 'range(0, 5) 是 0,1,2,3,4，依然沒有包含 5，總和仍是 10。' },
+        { text: 'for i in range(1, 6):', ok: true, hint: '除錯成功！range 含頭不含尾，寫 range(1, 6) 才會行 1, 2, 3, 4, 5，總和等於 15。' },
+        { text: 'for i in range(1, 5, 2):', ok: false, hint: '步長改 2 只會行 1 和 3，總和變 4。' },
+        { text: 'for i in range(5, 1):', ok: false, hint: '由 5 到 1 若沒設負步長，迴圈一次都不會執行。' }
+      ]
+    },
+    {
+      id: 6, mode: 'debug', title: 'Q6 · Debug 除錯診所（while 死循環）',
+      prompt: '這段程式想連續儲蓄 5 天（每天存 30 元），卻陷入無限迴圈停不下來！請先【點選缺少更新語句的位置（第 5 行）】，再補上正確程式碼。',
+      code: ['day = 0', 'saved = 0', 'while day < 5:', '    saved = saved + 30', '    # ← [迴圈體末尾：缺少更新語句]', 'print(saved)'],
+      bugLine: 5,
+      wrongLineHint: '這一行本身沒錯。提示：day 一直停留在 0 所以 day < 5 永遠為 True，應點選第 5 行（迴圈體末尾）補上計數更新！',
+      options: [
+        { text: 'day = day + 1', ok: true, hint: '除錯成功！在迴圈內加上 day = day + 1，執行 5 次後 day 變成 5，迴圈就能正常結束並印出 150。' },
+        { text: 'day = 5', ok: false, hint: '如果直接設 day = 5，迴圈只會執行 1 天就結束（只存了 30 元）。' },
+        { text: 'saved = 0', ok: false, hint: '把 saved 歸零不會改變 day，迴圈仍然會無限執行。' },
+        { text: 'while day <= 5:', ok: false, hint: '只要 day 沒有遞增，改 <= 5 一樣會無限循環。' }
+      ]
+    }
+  ];
+
+  let curQIdx = 0;
+  const solvedSet = new Set();
+  const bugFoundSet = new Set();
+
+  function renderChallenge(){
+    const q = CHALLENGES[curQIdx];
+    // Pills
+    const pills = document.getElementById('qPills');
+    pills.innerHTML = '';
+    CHALLENGES.forEach((item, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-pill' + (idx === curQIdx ? ' active' : '') + (solvedSet.has(item.id) ? ' solved' : '');
+      b.textContent = (solvedSet.has(item.id) ? '✓ ' : '') + 'Q' + item.id;
+      b.addEventListener('click', () => { curQIdx = idx; renderChallenge(); });
+      pills.appendChild(b);
+    });
+    document.getElementById('scoreBadge').textContent = `已完成 ${solvedSet.size} / ${CHALLENGES.length} 題`;
+
+    document.getElementById('chTitle').textContent = q.title;
+    const tag = document.getElementById('chModeTag');
+    tag.className = 'mode-tag ' + q.mode;
+    tag.textContent = q.mode === 'predict' ? '🔍 程式追蹤預測' : '🛠 Debug 除錯診所';
+    document.getElementById('chPrompt').textContent = q.prompt;
+
+    const fb = document.getElementById('chFeedback');
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+
+    const isDebug = q.mode === 'debug';
+    const lineUnlocked = !isDebug || bugFoundSet.has(q.id);
+
+    // Code block
+    const codeBox = document.getElementById('chCodeBox');
+    codeBox.innerHTML = '';
+    q.code.forEach((txt, idx) => {
+      const ln = idx + 1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'debug-code-line' + (isDebug ? '' : ' static');
+      if(isDebug && lineUnlocked && ln === q.bugLine) btn.classList.add('picked-right');
+      btn.innerHTML = `<span class="code-num">${ln}</span><span>${esc(txt)}</span>`;
+      if(isDebug){
+        btn.addEventListener('click', () => {
+          if(ln === q.bugLine){
+            bugFoundSet.add(q.id);
+            playDing(true);
+            renderChallenge();
+            const f = document.getElementById('chFeedback');
+            f.className = 'feedback-box good';
+            f.textContent = `✅ 搵到第 ${ln} 行有問題！而家請喺右邊揀選正確嘅修正方案。`;
+          }else{
+            btn.classList.add('picked-wrong');
+            playDing(false);
+            fb.className = 'feedback-box hint';
+            fb.textContent = '💡 ' + q.wrongLineHint;
+          }
+        });
+      }
+      codeBox.appendChild(btn);
+    });
+
+    document.getElementById('chHintNote').textContent = isDebug
+      ? (lineUnlocked ? '✅ 已定位 Bug 行，請於右側選擇正確修改方案。' : '👆 第一步：請先點擊上方有 Bug 的程式碼行！')
+      : '💡 建議在白板旁先寫出每行變數值，再作答。';
+
+    document.getElementById('chRightTitle').textContent = isDebug
+      ? (lineUnlocked ? '🔧 第二步：選擇正確修正程式碼' : '🔒 請先在左側點出 Bug 所在行')
+      : '🎯 選擇預測的程式輸出';
+
+    const optGrid = document.getElementById('chOptGrid');
+    optGrid.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn' + (isDebug ? ' mono' : '');
+      b.disabled = !lineUnlocked;
+      b.innerHTML = `<span class="code-num" style="background:var(--primary-soft);color:var(--primary-dark)">${String.fromCharCode(65+i)}</span><span>${esc(opt.text)}</span>`;
+      b.addEventListener('click', () => {
+        optGrid.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('wrong','correct'));
+        if(opt.ok){
+          b.classList.add('correct');
+          solvedSet.add(q.id);
+          fb.className = 'feedback-box good';
+          fb.textContent = '🎉 ' + opt.hint;
+          playDing(true);
+          document.getElementById('scoreBadge').textContent = `已完成 ${solvedSet.size} / ${CHALLENGES.length} 題`;
+          pills.children[curQIdx].classList.add('solved');
+          pills.children[curQIdx].textContent = '✓ Q' + q.id;
+        }else{
+          b.classList.add('wrong');
+          fb.className = 'feedback-box hint';
+          fb.textContent = '💡 ' + opt.hint;
+          playDing(false);
+        }
+      });
+      optGrid.appendChild(b);
+    });
+
+    document.getElementById('nextQBtn').textContent = curQIdx < CHALLENGES.length - 1 ? '下一題 →' : '前往總結檢核 →';
+  }
+
+  document.getElementById('nextQBtn').addEventListener('click', () => {
+    if(curQIdx < CHALLENGES.length - 1){ curQIdx++; renderChallenge(); }
+    else setStage(4);
+  });
+
+  /* Stage 4: Exit Ticket */
+  document.querySelectorAll('[data-eq]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.eq;
+      const ok = btn.dataset.ok === '1';
+      const parent = btn.closest('.exit-q');
+      parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct','wrong'));
+      const fb = document.getElementById('exitFb' + id);
+      if(ok){
+        btn.classList.add('correct');
+        fb.className = 'feedback-box good';
+        fb.textContent = id === '1'
+          ? '🎉 答對了！range(1, 11) 會產生 1 到 10（含頭不含尾），正好相加 10 個數。'
+          : '🎉 答對了！判斷相等必須用雙等號 ==，且兩項條件同時成立要用 and 連接。';
+        playDing(true);
+      }else{
+        btn.classList.add('wrong');
+        fb.className = 'feedback-box hint';
+        fb.textContent = id === '1'
+          ? '💡 提示：range(1, 10) 只會數到 9（不包含 10），終點要寫 11 才會包含 10 喔！'
+          : '💡 提示：s = 100 是賦值語句不是比較判斷，在 if 條件中會產生語法錯誤！';
+        playDing(false);
+      }
+    });
+  });
+
+  /* Reset All */
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    stopTimer(); timerTotal = 300; timerLeft = 300; renderTimer();
+    document.querySelectorAll('.hook-ans').forEach(a => a.classList.remove('shown'));
+    document.querySelectorAll('[data-reveal]').forEach(b => b.textContent = '👀 揭示原理');
+    solvedSet.clear(); bugFoundSet.clear(); curQIdx = 0;
+    document.querySelectorAll('#stage-4 .opt-btn').forEach(b => b.classList.remove('correct','wrong'));
+    document.querySelectorAll('#stage-4 .feedback-box').forEach(f => { f.className = 'feedback-box'; f.textContent = ''; });
+    loadProgram('swap', 0);
+    renderChallenge();
+    setStage(1);
+  });
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* Init */
+  renderTimer();
+  loadProgram('swap', 0);
+  renderChallenge();
+})();
+</script>
+</body>
+</html>

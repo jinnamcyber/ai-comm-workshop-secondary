@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>澳門元找贖與實用購物模擬台</title>
+<style>
+:root{
+  --bg:#FAF6EE;
+  --card:#FFFFFF;
+  --ink:#1E293B;
+  --ink-2:#526071;
+  --line:#E2DACB;
+  --primary:#1F7A7A;
+  --primary-soft:#E0F2F1;
+  --good:#1E8E63;
+  --good-soft:#DCF4E9;
+  --hint:#D9822B;
+  --hint-soft:#FFF1DC;
+  --accent:#C85A5A;
+  --accent-soft:#FDEAEA;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(30,41,59,.08), 0 14px 28px rgba(30,41,59,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  line-height:1.45;
+  touch-action:manipulation;
+}
+button{
+  font-family:var(--font);
+  font-size:.88rem;
+  font-weight:800;
+  color:var(--ink);
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:18px;
+  min-height:68px;
+  padding:10px 16px;
+  cursor:pointer;
+  touch-action:manipulation;
+  box-shadow:0 5px 0 rgba(30,41,59,.12);
+  transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(30,41,59,.12);}
+button.primary{background:var(--primary);color:#fff;border-color:#155B5B;box-shadow:0 5px 0 #124D4D;}
+button.primary:active{box-shadow:0 1px 0 #124D4D;}
+button.amber-btn{background:var(--hint);color:#fff;border-color:#B5681B;box-shadow:0 5px 0 #9A5512;}
+button.amber-btn:active{box-shadow:0 1px 0 #9A5512;}
+button.soft-btn{background:var(--primary-soft);color:var(--primary);border-color:#B5DFDC;}
+
+/* Header */
+header.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 22px;
+  background:var(--card);
+  border-bottom:2px solid var(--line);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.chip{
+  background:var(--primary-soft);
+  color:var(--primary);
+  border:2px solid #B5DFDC;
+  padding:5px 14px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:900;
+}
+h1.title{margin:0;font-size:1.14rem;font-weight:900;}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.top-actions > button{min-height:56px;padding:8px 14px;font-size:.8rem;}
+
+/* Timer Pill */
+.timer-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#F4EFE4;
+  border:2px solid var(--line);
+  border-radius:16px;
+  padding:4px 8px;
+}
+.timer-display{
+  font-variant-numeric:tabular-nums;
+  font-weight:900;
+  font-size:.88rem;
+  color:var(--primary);
+  min-width:68px;
+  text-align:center;
+}
+.timer-pill button{
+  min-height:44px;
+  min-width:44px;
+  padding:4px 8px;
+  font-size:.74rem;
+  border-radius:11px;
+  box-shadow:0 3px 0 rgba(30,41,59,.1);
+}
+.timer-pill button.t-active{background:var(--primary);color:#fff;border-color:#155B5B;}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  padding:12px 22px 0;
+}
+.stage-btn{
+  min-height:68px;
+  font-size:.84rem;
+  background:var(--card);
+  color:var(--ink-2);
+  border-radius:18px;
+}
+.stage-btn.active{
+  background:var(--primary);
+  color:#fff;
+  border-color:#155B5B;
+  box-shadow:0 5px 0 #124D4D;
+}
+
+main.workspace{
+  flex:1;
+  padding:14px 22px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.hidden{display:none !important;}
+.card{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:16px 18px;
+}
+.card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.card-title{margin:0;font-size:1rem;font-weight:900;}
+.sub-note{font-size:.78rem;color:var(--ink-2);font-weight:700;}
+
+/* Feedback */
+.feedback{
+  margin-top:10px;
+  padding:14px 16px;
+  border-radius:18px;
+  border:2px solid transparent;
+  font-size:.88rem;
+  font-weight:800;
+  display:none;
+  align-items:center;
+  gap:10px;
+}
+.feedback.show{display:flex;}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#115A3E;animation:pop .36s ease;}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#7E4912;}
+
+/* Stage 1: Currency Warm-up */
+.money-learn-grid{
+  display:grid;
+  grid-template-columns:repeat(7, 1fr);
+  gap:10px;
+  margin-bottom:16px;
+}
+.quiz-box{
+  background:#FAF6EE;
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+/* Difficulty Bar */
+.diff-bar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.diff-btn{flex:1 1 260px;min-height:64px;font-size:.86rem;}
+.diff-btn.active{background:var(--hint);color:#fff;border-color:#B5681B;box-shadow:0 5px 0 #9A5512;}
+
+/* Shop Layout */
+.shop-grid{
+  display:grid;
+  grid-template-columns:1fr 1.15fr;
+  gap:16px;
+  align-items:start;
+}
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:10px;
+  margin-bottom:12px;
+}
+.menu-item{
+  flex-direction:column;
+  min-height:132px;
+  padding:10px 8px;
+  gap:4px;
+  border-radius:18px;
+}
+.menu-item svg{width:56px;height:56px;}
+.price-tag{
+  background:var(--primary-soft);
+  color:var(--primary);
+  font-size:.78rem;
+  font-weight:900;
+  padding:2px 10px;
+  border-radius:999px;
+}
+
+/* Tray */
+.tray-box{
+  background:#FAF6EE;
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:12px 14px;
+}
+.tray-items{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  min-height:46px;
+  margin:8px 0;
+}
+.tray-chip{
+  min-height:46px;
+  padding:4px 12px;
+  font-size:.78rem;
+  border-radius:12px;
+  background:#fff;
+}
+.bill-summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  border-top:2px dashed var(--line);
+  padding-top:10px;
+  font-weight:900;
+  font-size:.94rem;
+}
+.paid-note-bar{
+  margin-top:10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#FFF1DC;
+  border:2px solid #E9B97A;
+  border-radius:14px;
+  padding:8px 12px;
+  font-size:.84rem;
+  font-weight:900;
+  color:#7E4912;
+}
+.paid-note-bar button{min-height:48px;padding:6px 14px;font-size:.8rem;}
+.paid-note-bar button.active{background:var(--hint);color:#fff;border-color:#B5681B;}
+
+/* MOP Currency Buttons */
+.mop-grid{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  margin-bottom:12px;
+}
+.mop-btn{
+  flex-direction:column;
+  min-height:84px;
+  padding:8px 6px;
+  gap:4px;
+  border-width:3px;
+}
+.mop-coin{
+  border-radius:50%;
+  width:50px;
+  height:50px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  font-size:.82rem;
+  border:3px solid;
+}
+.mop-note{
+  border-radius:10px;
+  width:84px;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  font-size:.84rem;
+  border:3px solid;
+  letter-spacing:.02em;
+}
+.c-1{background:#ECEFF4;border-color:#8A96A8;color:#1E293B;}
+.c-2{background:#E8F0F8;border-color:#5A86B5;color:#1E293B;}
+.c-5{background:#FFF3C9;border-color:#C9931B;color:#6E4D05;}
+.n-10{background:#FDE4E4;border-color:#C85A5A;color:#8E2B2B;}
+.n-20{background:#EFE5FB;border-color:#7E57C2;color:#4B2B85;}
+.n-50{background:#F5E6D3;border-color:#A66E38;color:#633C17;}
+.n-100{background:#DCECFB;border-color:#2F6FED;color:#1A459E;}
+
+/* Counter area */
+.counter-zone{
+  min-height:86px;
+  background:#FAF6EE;
+  border:3px dashed #CBBFA9;
+  border-radius:18px;
+  padding:10px 12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-bottom:12px;
+}
+.counter-token{
+  min-height:48px;
+  padding:4px 12px;
+  font-size:.8rem;
+  border-radius:12px;
+}
+.counter-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+/* Communication Phrases Bar */
+.comm-bar{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:12px 18px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.comm-label{font-size:.84rem;font-weight:900;color:var(--primary);}
+.comm-btn{
+  min-height:60px;
+  font-size:.84rem;
+  background:var(--primary-soft);
+  color:var(--primary);
+  border-color:#B5DFDC;
+}
+
+/* Stage 4: Role-play & Checklist */
+.wrap-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.role-btn{
+  width:100%;
+  justify-content:space-between;
+  text-align:left;
+  min-height:72px;
+  margin-bottom:10px;
+}
+.check-btn{
+  width:100%;
+  justify-content:flex-start;
+  text-align:left;
+  min-height:72px;
+  margin-bottom:10px;
+}
+.check-btn.checked{background:var(--good-soft);border-color:var(--good);color:#115A3E;animation:pop .32s ease;}
+
+footer.foot{
+  padding:10px 22px 14px;
+  text-align:right;
+  font-size:.72rem;
+  color:var(--ink-2);
+  font-weight:700;
+}
+
+@keyframes pop{
+  0%{transform:scale(.97);}
+  50%{transform:scale(1.02);}
+  100%{transform:scale(1);}
+}
+
+@media (max-height:800px){
+  html{font-size:clamp(17px,1.1vw,21px);}
+  header.topbar{padding:8px 18px;}
+  .pacing-bar{padding:8px 18px 0;}
+  main.workspace{padding:10px 18px 6px;}
+  .menu-item{min-height:112px;}
+  .menu-item svg{width:46px;height:46px;}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,20px);}
+  .pacing-bar{grid-template-columns:1fr 1fr;}
+  .shop-grid, .wrap-grid{grid-template-columns:1fr;}
+  .money-learn-grid{grid-template-columns:repeat(4, 1fr);}
+  .mop-grid{grid-template-columns:repeat(3, 1fr);}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">特殊教育小班 · 生活數學</span>
+    <h1 class="title">澳門元找贖與實用購物模擬台</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-pill" aria-label="白板計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button type="button" data-min="1">1'</button>
+      <button type="button" data-min="3">3'</button>
+      <button type="button" data-min="5">5'</button>
+      <button type="button" id="btnTimerStop" aria-label="停止計時">■</button>
+    </div>
+    <button type="button" id="btnFullscreen">⛶ 全螢幕</button>
+    <button type="button" id="btnReset">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂四階段">
+  <button type="button" class="stage-btn active" data-stage="1">① 導入暖身 (5')</button>
+  <button type="button" class="stage-btn" data-stage="2">② 互動講解 (15')</button>
+  <button type="button" class="stage-btn" data-stage="3">③ 實作挑戰 (15')</button>
+  <button type="button" class="stage-btn" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<main class="workspace">
+  <!-- STAGE 1: Currency Warm-up -->
+  <section id="stage1" class="card">
+    <div class="card-head">
+      <h2 class="card-title">💵 認識澳門元（MOP）硬幣與紙幣</h2>
+      <span class="sub-note">點選任何硬幣或紙幣聽廣東話讀法，再玩快速小測驗</span>
+    </div>
+    <div id="moneyLearnGrid" class="money-learn-grid"></div>
+    <div class="quiz-box">
+      <div id="warmupQuestion" style="font-size:1rem;font-weight:900;">🎯 小熱身：請點選上方【MOP $20】紙幣！</div>
+      <button type="button" class="primary" id="btnNextWarmup">🎲 換一題</button>
+    </div>
+    <div id="warmupFeedback" class="feedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- STAGE 2 & 3: Interactive Shopping Simulator -->
+  <section id="stageShop" class="hidden">
+    <div class="diff-bar" style="margin-bottom:12px;">
+      <button type="button" class="diff-btn active" data-diff="basic">基礎（整數付款 MOP $10–$35）</button>
+      <button type="button" class="diff-btn" data-diff="change">進階（付大鈔計找贖 MOP $50／$100）</button>
+    </div>
+
+    <div class="shop-grid">
+      <!-- Left: Menu & Order Tray -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">🥐 澳門茶餐廳／超市貨架</h2>
+          <button type="button" class="amber-btn" id="btnRandomOrder" style="min-height:56px;">🎲 隨機出題</button>
+        </div>
+        <div id="menuGrid" class="menu-grid"></div>
+
+        <div class="tray-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:.84rem;font-weight:900;">🛒 購物托盤（點商品可移除）</span>
+            <button type="button" id="btnClearTray" style="min-height:46px;padding:4px 12px;font-size:.76rem;">清空</button>
+          </div>
+          <div id="trayItems" class="tray-items"></div>
+          <div class="bill-summary">
+            <span>應付總額：<strong id="billTotal" style="color:var(--primary);font-size:1.12rem;">MOP $0</strong></span>
+            <span id="changePrompt" class="hidden" style="color:var(--hint);"></span>
+          </div>
+          <div id="paidNoteBar" class="paid-note-bar hidden">
+            <span>客人付大鈔：</span>
+            <button type="button" data-pay="50" class="active">MOP $50</button>
+            <button type="button" data-pay="100">MOP $100</button>
+            <span>👉 請喺右邊收銀台放出正確「找贖」金額！</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: MOP Money Tray & Counter -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="counterTitle">💰 澳門元付款台（點選硬幣／紙幣）</h2>
+          <button type="button" class="soft-btn" id="btnToggleTotal" style="min-height:54px;font-size:.78rem;">👁️ 顯示目前總額：開</button>
+        </div>
+        <div id="mopGrid" class="mop-grid"></div>
+
+        <div style="font-size:.82rem;font-weight:900;color:var(--ink-2);margin-bottom:6px;">
+          📥 已放到收銀台（點選可拿走）：
+        </div>
+        <div id="counterZone" class="counter-zone"></div>
+
+        <div class="counter-bar">
+          <div id="runningTotalWrap" style="font-size:.96rem;font-weight:900;">
+            目前總額：<strong id="counterTotal" style="color:var(--primary);font-size:1.12rem;">MOP $0</strong>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="btnClearCounter" style="min-height:60px;">🧹 清空金額</button>
+            <button type="button" class="primary" id="btnCheckPay" style="min-height:60px;">✓ 核對金額</button>
+          </div>
+        </div>
+        <div id="shopFeedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- Communication Phrases Card Bar -->
+    <div class="comm-bar" style="margin-top:12px;">
+      <span class="comm-label">💬 實用溝通句式卡（廣東話朗讀）：</span>
+      <button type="button" class="comm-btn" data-say="唔該，我要一個菠蘿包同埋一杯凍檸茶。">🔊 「唔該，我要一個……」</button>
+      <button type="button" class="comm-btn" data-say="唔該，請問總共幾多錢呀？">🔊 「請問幾多錢？」</button>
+      <button type="button" class="comm-btn" data-say="呢度係錢，唔該晒，多謝！">🔊 「多謝！」</button>
+    </div>
+  </section>
+
+  <!-- STAGE 4: Wrap-up & Polite Dialogue -->
+  <section id="stage4" class="wrap-grid hidden">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🗣️ 購物三步禮貌對話（點選跟讀）</h2>
+      </div>
+      <div id="roleList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">✅ 今日生活數學檢核</h2>
+      </div>
+      <div id="checkList"></div>
+      <div id="wrapFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  function playDing(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      var ctx = new Ctx();
+      var now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+    }catch(e){}
+  }
+
+  function speak(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-HK";
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* --- Inline SVG Food & Daily Items --- */
+  var ITEMS = [
+    {
+      id:"bun", name:"菠蘿包", price:12,
+      svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FFF3DC"/><ellipse cx="32" cy="36" rx="22" ry="15" fill="#E39B3B" stroke="#9A5B13" stroke-width="3"/><path d="M17 30l12 12M27 23l16 16M40 24l10 10M45 28L25 46M34 22L18 38" stroke="#FCE3A6" stroke-width="2.5" stroke-linecap="round"/></svg>'
+    },
+    {
+      id:"tea", name:"凍檸茶", price:16,
+      svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#E0F2F1"/><path d="M20 18h24l-3 36H23z" fill="#D4822A" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/><line x1="36" y1="8" x2="32" y2="26" stroke="#C85A5A" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="33" r="8" fill="#F9DA4A" stroke="#C99B0E" stroke-width="2.5"/></svg>'
+    },
+    {
+      id:"porkbun", name:"豬扒包", price:28,
+      svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FDEAEA"/><path d="M12 31c0-10 9-16 20-16s20 6 20 16H12z" fill="#E5A24C" stroke="#8C5313" stroke-width="3"/><rect x="8" y="31" width="48" height="10" rx="5" fill="#A64B2A" stroke="#6E2D15" stroke-width="2.5"/><path d="M14 41h36v5a7 7 0 0 1-7 7H21a7 7 0 0 1-7-7v-5z" fill="#E5A24C" stroke="#8C5313" stroke-width="3"/></svg>'
+    },
+    {
+      id:"milk", name:"牛奶", price:10,
+      svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#E6F0FC"/><path d="M22 22l10-10 10 10v30H22V22z" fill="#FFFFFF" stroke="#2F6FED" stroke-width="3" stroke-linejoin="round"/><rect x="22" y="32" width="20" height="12" fill="#DCECFB"/><circle cx="32" cy="38" r="3.5" fill="#2F6FED"/></svg>'
+    },
+    {
+      id:"notebook", name:"筆記簿", price:15,
+      svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#DCF4E9"/><rect x="17" y="12" width="32" height="40" rx="5" fill="#1F7A7A" stroke="#1E293B" stroke-width="3"/><rect x="24" y="20" width="18" height="8" rx="2" fill="#FFFFFF"/><line x1="13" y1="20" x2="20" y2="20" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><line x1="13" y1="32" x2="20" y2="32" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><line x1="13" y1="44" x2="20" y2="44" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/></svg>'
+    },
+    {
+      id:"pencilcase", name:"鉛筆盒", price:24,
+      svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#EFE5FB"/><rect x="10" y="24" width="44" height="22" rx="8" fill="#7E57C2" stroke="#1E293B" stroke-width="3"/><line x1="12" y1="31" x2="52" y2="31" stroke="#F9DA4A" stroke-width="3"/><circle cx="46" cy="31" r="3.5" fill="#F9DA4A"/></svg>'
+    }
+  ];
+
+  var MOP = [
+    {val:1,   kind:"coin", cls:"c-1",  label:"$1",   spoken:"澳門元一蚊硬幣"},
+    {val:2,   kind:"coin", cls:"c-2",  label:"$2",   spoken:"澳門元兩蚊硬幣"},
+    {val:5,   kind:"coin", cls:"c-5",  label:"$5",   spoken:"澳門元五蚊硬幣"},
+    {val:10,  kind:"note", cls:"n-10", label:"$10",  spoken:"澳門元十蚊紙幣"},
+    {val:20,  kind:"note", cls:"n-20", label:"$20",  spoken:"澳門元二十蚊紙幣"},
+    {val:50,  kind:"note", cls:"n-50", label:"$50",  spoken:"澳門元五十蚊紙幣"},
+    {val:100, kind:"note", cls:"n-100",label:"$100", spoken:"澳門元一百蚊紙幣"}
+  ];
+
+  var ROLE_STEPS = [
+    {step:"第一步：禮貌落單", say:"唔該，我要一個菠蘿包同埋一杯凍檸茶。"},
+    {step:"第二步：問價付款", say:"請問總共幾多錢？呢度係五十蚊澳門元。"},
+    {step:"第三步：收齊找贖", say:"我點清楚找贖喇，唔該晒，多謝！"}
+  ];
+
+  var CHECKLIST = [
+    "我認得澳門元 $1、$2、$5 硬幣同 $10、$20、$50、$100 紙幣。",
+    "買完嘢識計總數，再取出啱啱好嘅澳門元付款。",
+    "付大鈔（$50／$100）時，我識計應該找返幾多錢。",
+    "購物時記得講「唔該」、「請問幾多錢」同「多謝」。"
+  ];
+
+  /* --- State --- */
+  var state = {
+    stage: 1,
+    diff: "basic",
+    warmupTarget: 20,
+    tray: [],
+    paidNote: 50,
+    counterMoney: [],
+    showTotal: true,
+    checked: {},
+    timerSec: 0,
+    timerId: null
+  };
+
+  /* --- Timer --- */
+  function updateTimerUI(){
+    var m = Math.floor(state.timerSec / 60);
+    var s = state.timerSec % 60;
+    document.getElementById("timerDisplay").textContent = "⏱ " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function stopTimer(){
+    if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+    document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){ b.classList.remove("t-active"); });
+  }
+  function startTimer(mins, btnEl){
+    stopTimer();
+    state.timerSec = mins * 60;
+    if(btnEl) btnEl.classList.add("t-active");
+    updateTimerUI();
+    state.timerId = setInterval(function(){
+      state.timerSec--;
+      updateTimerUI();
+      if(state.timerSec <= 0){
+        stopTimer();
+        playDing();
+        speak("時間到喇，請停低望返白板。");
+      }
+    }, 1000);
+  }
+
+  function renderMopBadge(m){
+    if(m.kind === "coin"){
+      return '<span class="mop-coin ' + m.cls + '">' + m.label + '</span>';
+    }
+    return '<span class="mop-note ' + m.cls + '">MOP ' + m.label + '</span>';
+  }
+
+  /* --- Stage 1: Currency Warm-up --- */
+  function pickWarmupTarget(){
+    var choices = [1, 2, 5, 10, 20, 50, 100];
+    var next = choices[Math.floor(Math.random() * choices.length)];
+    if(next === state.warmupTarget) next = choices[(choices.indexOf(next) + 1) % choices.length];
+    state.warmupTarget = next;
+    var item = MOP.find(function(x){ return x.val === next; });
+    document.getElementById("warmupQuestion").textContent = "🎯 小熱身：請點選上方【MOP $" + next + "】" + (item.kind === "coin" ? "硬幣" : "紙幣") + "！";
+    document.getElementById("warmupFeedback").className = "feedback";
+  }
+
+  function renderStage1(){
+    var grid = document.getElementById("moneyLearnGrid");
+    grid.innerHTML = "";
+    MOP.forEach(function(m){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mop-btn";
+      b.innerHTML = renderMopBadge(m) + '<span style="font-size:.74rem;">' + (m.kind === "coin" ? "硬幣" : "紙幣") + '</span>';
+      b.addEventListener("click", function(){
+        speak(m.spoken);
+        var fb = document.getElementById("warmupFeedback");
+        if(m.val === state.warmupTarget){
+          playDing();
+          fb.className = "feedback show good";
+          fb.textContent = "🎉 搵啱咗！呢個就係「" + m.spoken + "」！可以點「換一題」繼續熱身。";
+        } else {
+          fb.className = "feedback show hint";
+          fb.textContent = "💡 呢個係「" + m.spoken + "」，題目要搵嘅係 MOP $" + state.warmupTarget + "，再睇下數字試多次！";
+        }
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  /* --- Shop Core (Stage 2 & 3) --- */
+  function getBillTotal(){
+    return state.tray.reduce(function(sum, id){
+      var it = ITEMS.find(function(x){ return x.id === id; });
+      return sum + (it ? it.price : 0);
+    }, 0);
+  }
+  function getCounterTotal(){
+    return state.counterMoney.reduce(function(s, v){ return s + v; }, 0);
+  }
+
+  function renderShop(){
+    document.querySelectorAll(".diff-btn").forEach(function(b){
+      b.classList.toggle("active", b.dataset.diff === state.diff);
+    });
+
+    // Menu
+    var menu = document.getElementById("menuGrid");
+    menu.innerHTML = "";
+    ITEMS.forEach(function(it){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "menu-item";
+      b.innerHTML = it.svg + '<span>' + it.name + '</span><span class="price-tag">$' + it.price + '</span>';
+      b.addEventListener("click", function(){
+        if(state.tray.length >= 4){
+          showShopFeedback("hint", "💡 托盤已經有 4 件商品，先結帳或者點商品移除啦！");
+          return;
+        }
+        state.tray.push(it.id);
+        speak(it.name + "，" + it.price + "蚊");
+        hideShopFeedback();
+        renderShop();
+      });
+      menu.appendChild(b);
+    });
+
+    // Tray
+    var trayEl = document.getElementById("trayItems");
+    trayEl.innerHTML = "";
+    if(state.tray.length === 0){
+      trayEl.innerHTML = '<span class="sub-note">請點選上方商品，或點「🎲 隨機出題」</span>';
+    } else {
+      state.tray.forEach(function(id, idx){
+        var it = ITEMS.find(function(x){ return x.id === id; });
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "tray-chip";
+        chip.textContent = it.name + " $" + it.price + " ✕";
+        chip.addEventListener("click", function(){
+          state.tray.splice(idx, 1);
+          hideShopFeedback();
+          renderShop();
+        });
+        trayEl.appendChild(chip);
+      });
+    }
+
+    var total = getBillTotal();
+    document.getElementById("billTotal").textContent = "MOP $" + total;
+
+    var paidBar = document.getElementById("paidNoteBar");
+    var changePrompt = document.getElementById("changePrompt");
+    if(state.diff === "change"){
+      if(total > state.paidNote && total <= 100) state.paidNote = 100;
+      paidBar.classList.remove("hidden");
+      changePrompt.classList.remove("hidden");
+      changePrompt.textContent = "付 $" + state.paidNote + " → 應找贖？";
+      document.getElementById("counterTitle").textContent = "💰 收銀台：放出正確「找贖」金額";
+      paidBar.querySelectorAll("button[data-pay]").forEach(function(b){
+        b.classList.toggle("active", Number(b.dataset.pay) === state.paidNote);
+      });
+    } else {
+      paidBar.classList.add("hidden");
+      changePrompt.classList.add("hidden");
+      document.getElementById("counterTitle").textContent = "💰 澳門元付款台（放出啱啱好金額）";
+    }
+
+    // MOP buttons
+    var mopGrid = document.getElementById("mopGrid");
+    mopGrid.innerHTML = "";
+    MOP.forEach(function(m){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mop-btn";
+      b.innerHTML = renderMopBadge(m);
+      b.addEventListener("click", function(){
+        state.counterMoney.push(m.val);
+        hideShopFeedback();
+        renderShop();
+      });
+      mopGrid.appendChild(b);
+    });
+
+    // Counter zone
+    var zone = document.getElementById("counterZone");
+    zone.innerHTML = "";
+    if(state.counterMoney.length === 0){
+      zone.innerHTML = '<span class="sub-note">點選上方澳門元硬幣／紙幣放到收銀台……</span>';
+    } else {
+      state.counterMoney.forEach(function(val, idx){
+        var m = MOP.find(function(x){ return x.val === val; });
+        var tok = document.createElement("button");
+        tok.type = "button";
+        tok.className = "counter-token " + m.cls;
+        tok.textContent = "$" + val + " ✕";
+        tok.addEventListener("click", function(){
+          state.counterMoney.splice(idx, 1);
+          hideShopFeedback();
+          renderShop();
+        });
+        zone.appendChild(tok);
+      });
+    }
+
+    var cTotal = getCounterTotal();
+    document.getElementById("counterTotal").textContent = "MOP $" + cTotal;
+    document.getElementById("runningTotalWrap").style.visibility = state.showTotal ? "visible" : "hidden";
+    document.getElementById("btnToggleTotal").textContent = "👁️ 顯示目前總額：" + (state.showTotal ? "開" : "關");
+  }
+
+  function showShopFeedback(type, msg){
+    var el = document.getElementById("shopFeedback");
+    el.className = "feedback show " + type;
+    el.textContent = msg;
+  }
+  function hideShopFeedback(){
+    var el = document.getElementById("shopFeedback");
+    el.className = "feedback";
+    el.textContent = "";
+  }
+
+  function randomOrder(){
+    state.tray = [];
+    state.counterMoney = [];
+    hideShopFeedback();
+    if(state.diff === "basic"){
+      // Pick 1-2 items totalling $10-$35
+      var combos = [
+        ["milk"], ["bun"], ["notebook"], ["tea"], ["pencilcase"], ["porkbun"],
+        ["milk", "bun"], ["milk", "notebook"], ["bun", "tea"], ["milk", "pencilcase"], ["bun", "notebook"]
+      ];
+      state.tray = combos[Math.floor(Math.random() * combos.length)].slice();
+    } else {
+      // Pick 2 items suitable for $50 or $100 change
+      var combos2 = [
+        ["bun", "tea"], ["porkbun", "milk"], ["porkbun", "tea"], ["notebook", "pencilcase"],
+        ["porkbun", "bun"], ["porkbun", "pencilcase"], ["tea", "pencilcase"]
+      ];
+      state.tray = combos2[Math.floor(Math.random() * combos2.length)].slice();
+      var sum = getBillTotal();
+      state.paidNote = sum <= 45 ? 50 : 100;
+    }
+    var names = state.tray.map(function(id){ return ITEMS.find(function(x){ return x.id === id; }).name; }).join("同埋");
+    speak("新題目！我要買" + names + "，總共" + getBillTotal() + "蚊。");
+    renderShop();
+  }
+
+  function checkPayment(){
+    var total = getBillTotal();
+    if(total === 0){
+      showShopFeedback("hint", "💡 請先喺左邊揀選商品，或者點「🎲 隨機出題」！");
+      return;
+    }
+    var target = state.diff === "basic" ? total : (state.paidNote - total);
+    if(target < 0){
+      showShopFeedback("hint", "💡 商品總額超過咗 $" + state.paidNote + "，請點選「MOP $100」或者移走一件商品！");
+      return;
+    }
+    var actual = getCounterTotal();
+    if(actual === target){
+      playDing();
+      if(state.diff === "basic"){
+        showShopFeedback("good", "🎉 啱啱好 MOP $" + target + "！付款完全正確，記得講句「多謝」呀！");
+        speak("啱啱好" + target + "蚊，付款完全正確！多謝晒！");
+      } else {
+        showShopFeedback("good", "🎉 計得非常準！$" + state.paidNote + " 減 $" + total + "，應該找贖 MOP $" + target + "！");
+        speak("計得非常準！應該找贖" + target + "蚊！");
+      }
+    } else if(actual < target){
+      var diffLess = target - actual;
+      showShopFeedback("hint", "💡 仲差少少！目標金額係 $" + target + "，而家放咗 $" + actual + "，試下加多 $" + diffLess + " 啦！");
+    } else {
+      var diffMore = actual - target;
+      showShopFeedback("hint", "💡 放多咗少少！目標金額係 $" + target + "，而家放咗 $" + actual + "，試下拎走 $" + diffMore + " 啦！");
+    }
+  }
+
+  /* --- Stage 4 --- */
+  function renderStage4(){
+    var rl = document.getElementById("roleList");
+    rl.innerHTML = "";
+    ROLE_STEPS.forEach(function(r){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "role-btn";
+      b.innerHTML = '<div><div style="font-size:.76rem;color:var(--primary);">' + r.step + '</div><div>「' + r.say + '」</div></div><span>🔊</span>';
+      b.addEventListener("click", function(){ speak(r.say); });
+      rl.appendChild(b);
+    });
+
+    var cl = document.getElementById("checkList");
+    cl.innerHTML = "";
+    CHECKLIST.forEach(function(txt, idx){
+      var done = !!state.checked[idx];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "check-btn" + (done ? " checked" : "");
+      b.textContent = (done ? "✅ " : "⬜ ") + txt;
+      b.addEventListener("click", function(){
+        state.checked[idx] = !done;
+        if(!done) playDing();
+        var count = Object.keys(state.checked).filter(function(k){ return state.checked[k]; }).length;
+        var fb = document.getElementById("wrapFeedback");
+        if(count === CHECKLIST.length){
+          fb.className = "feedback show good";
+          fb.textContent = "🎉 全班完成今日生活數學目標！下次去茶餐廳或超市都可以自己試下買嘢啦！";
+        }
+        renderStage4();
+      });
+      cl.appendChild(b);
+    });
+  }
+
+  /* --- Navigation --- */
+  function setStage(n){
+    state.stage = n;
+    document.querySelectorAll(".stage-btn").forEach(function(b){
+      b.classList.toggle("active", Number(b.dataset.stage) === n);
+    });
+    document.getElementById("stage1").classList.toggle("hidden", n !== 1);
+    document.getElementById("stageShop").classList.toggle("hidden", n !== 2 && n !== 3);
+    document.getElementById("stage4").classList.toggle("hidden", n !== 4);
+    if(n === 2){
+      state.diff = "basic";
+      if(state.tray.length === 0) randomOrder();
+      else renderShop();
+    } else if(n === 3){
+      state.diff = "change";
+      randomOrder();
+    }
+  }
+
+  document.querySelectorAll(".stage-btn").forEach(function(b){
+    b.addEventListener("click", function(){ setStage(Number(b.dataset.stage)); });
+  });
+  document.querySelectorAll(".diff-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.diff = b.dataset.diff;
+      state.counterMoney = [];
+      hideShopFeedback();
+      renderShop();
+    });
+  });
+  document.querySelectorAll("#paidNoteBar button[data-pay]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.paidNote = Number(b.dataset.pay);
+      hideShopFeedback();
+      renderShop();
+    });
+  });
+  document.querySelectorAll(".comm-btn").forEach(function(b){
+    b.addEventListener("click", function(){ speak(b.dataset.say); });
+  });
+  document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){
+    b.addEventListener("click", function(){ startTimer(Number(b.dataset.min), b); });
+  });
+  document.getElementById("btnTimerStop").addEventListener("click", function(){
+    stopTimer();
+    state.timerSec = 0;
+    updateTimerUI();
+  });
+  document.getElementById("btnNextWarmup").addEventListener("click", pickWarmupTarget);
+  document.getElementById("btnRandomOrder").addEventListener("click", randomOrder);
+  document.getElementById("btnClearTray").addEventListener("click", function(){
+    state.tray = [];
+    hideShopFeedback();
+    renderShop();
+  });
+  document.getElementById("btnClearCounter").addEventListener("click", function(){
+    state.counterMoney = [];
+    hideShopFeedback();
+    renderShop();
+  });
+  document.getElementById("btnToggleTotal").addEventListener("click", function(){
+    state.showTotal = !state.showTotal;
+    renderShop();
+  });
+  document.getElementById("btnCheckPay").addEventListener("click", checkPayment);
+  document.getElementById("btnFullscreen").addEventListener("click", function(){
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  function resetAll(){
+    try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+    stopTimer();
+    state.timerSec = 0;
+    state.tray = [];
+    state.counterMoney = [];
+    state.checked = {};
+    state.showTotal = true;
+    document.getElementById("warmupFeedback").className = "feedback";
+    document.getElementById("wrapFeedback").className = "feedback";
+    hideShopFeedback();
+    updateTimerUI();
+    renderStage1();
+    renderShop();
+    renderStage4();
+  }
+  document.getElementById("btnReset").addEventListener("click", resetAll);
+  resetAll();
+})();
+</script>
+</body>
+</html>

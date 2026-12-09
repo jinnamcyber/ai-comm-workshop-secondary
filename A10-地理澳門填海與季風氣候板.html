@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>澳門填海造地演變與亞熱帶季風氣候探究板</title>
+<style>
+:root{
+  --bg:#F3F7F4; --card:#FFFFFF; --ink:#182B28; --ink-2:#4B635E; --line:#D4E2DC;
+  --primary:#1B6B57; --primary-soft:#E0F2EC;
+  --accent:#1D6FA5; --accent-soft:#E1EFF8;
+  --good:#1E7E5A; --good-soft:#E2F3EC;
+  --hint:#C27816; --hint-soft:#FDF2DC;
+  --coral:#D9534F;
+  --radius:20px;
+  --shadow:0 6px 0 rgba(24,43,40,.08), 0 14px 28px rgba(24,43,40,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.2vw,25px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px 12px;gap:14px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;user-select:none}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:var(--primary);color:#fff;font-weight:900;font-size:.76rem;padding:7px 14px;border-radius:10px;letter-spacing:.06em;box-shadow:0 3px 0 #10493B}
+.title{font-size:1.25rem;font-weight:900;color:var(--ink);letter-spacing:.02em}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.btn{min-height:58px;padding:10px 18px;border-radius:15px;font-weight:800;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(24,43,40,.14);transition:transform .08s,box-shadow .08s,background .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(24,43,40,.14)}
+.btn-primary{background:var(--primary);color:#fff;border-color:#114B3C;box-shadow:0 4px 0 #0C382D}
+.btn-accent{background:var(--accent);color:#fff;border-color:#14527A;box-shadow:0 4px 0 #0F3E5D}
+.btn-soft{background:var(--primary-soft);color:var(--primary);border-color:#B4DDD0;box-shadow:0 4px 0 rgba(27,107,87,.16)}
+.btn-sky{background:var(--accent-soft);color:var(--accent);border-color:#B5D6EC;box-shadow:0 4px 0 rgba(29,111,165,.16)}
+
+.timer-wrap{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:2px solid #B4DDD0;border-radius:15px;padding:4px 8px;min-height:58px}
+.timer-display{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;font-size:.88rem;color:var(--primary);min-width:86px;text-align:center}
+.timer-display.urgent{color:#C9302C;animation:pop .7s infinite}
+.t-mini{min-height:46px;padding:4px 10px;border-radius:10px;font-size:.74rem;font-weight:900;background:#fff;color:var(--ink);border:2px solid #B4DDD0;box-shadow:0 2px 0 rgba(27,107,87,.14)}
+.t-mini:active{transform:translateY(2px);box-shadow:none}
+.t-mini.running{background:var(--primary);color:#fff;border-color:#114B3C}
+
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-btn{min-height:58px;padding:10px 12px;border-radius:16px;font-weight:800;font-size:.82rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(24,43,40,.1);display:flex;align-items:center;justify-content:center;gap:6px}
+.stage-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(24,43,40,.1)}
+.stage-btn.active{background:var(--primary);color:#fff;border-color:#114B3C;box-shadow:0 4px 0 #0C382D}
+.stage-time{font-size:.7rem;opacity:.9;background:rgba(24,43,40,.08);padding:2px 8px;border-radius:999px}
+.stage-btn.active .stage-time{background:rgba(255,255,255,.22);color:#fff}
+
+.keli-banner{background:var(--accent-soft);border:2px solid #B5D6EC;border-left:6px solid var(--accent);border-radius:16px;padding:12px 16px;font-size:.82rem;line-height:1.55;color:#123C59;font-weight:700}
+
+.stage-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.stage-panel.active{display:flex}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.grid-2{flex:1;display:grid;grid-template-columns:1.08fr 1fr;gap:16px;align-items:stretch}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+.sec-tag{font-size:.78rem;font-weight:900;color:var(--primary);letter-spacing:.03em}
+.h-title{font-size:1.12rem;font-weight:900;color:var(--ink);line-height:1.4}
+
+/* Stage 1 Hook Cards */
+.hook-card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px}
+.hook-num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:900;font-size:.86rem;border:2px solid #B4DDD0}
+.hook-q{font-size:.96rem;font-weight:900;line-height:1.55;color:var(--ink)}
+.hook-ans{display:none;background:var(--good-soft);border:2px solid var(--good);border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.6;color:#134E37;font-weight:600}
+.hook-ans.show{display:block;animation:pop .24s ease}
+.hook-actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+
+/* Stage 2 Sub-modes */
+.subtabs{display:flex;gap:10px;flex-wrap:wrap}
+.subtab{flex:1;min-width:250px;min-height:58px;padding:10px 18px;border-radius:16px;font-weight:800;font-size:.86rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(24,43,40,.1)}
+.subtab:active{transform:translateY(3px)}
+.subtab.active{background:var(--accent);color:#fff;border-color:#14527A;box-shadow:0 4px 0 #0F3E5D}
+
+.submode-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.submode-panel.active{display:flex}
+
+/* Reclamation Map & Slider */
+.era-slider-wrap{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.era-range{width:100%;height:14px;accent-color:var(--primary);cursor:pointer}
+.era-presets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.era-btn{min-height:58px;padding:6px 8px;border-radius:13px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 rgba(24,43,40,.1);font-size:.72rem;font-weight:800;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.era-btn:active{transform:translateY(2px)}
+.era-btn strong{font-size:.86rem;color:var(--primary)}
+.era-btn.active{background:var(--primary);color:#fff;border-color:#114B3C;box-shadow:0 3px 0 #0C382D}
+.era-btn.active strong{color:#C8F7E8}
+
+.map-box{background:#DDEEF5;border:2px solid #B5D6EC;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.map-svg{width:100%;height:auto;max-height:420px;display:block;border-radius:12px}
+.legend-row{display:flex;gap:10px;flex-wrap:wrap;font-size:.74rem;font-weight:800;color:var(--ink)}
+.leg-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line)}
+.leg-dot{width:14px;height:14px;border-radius:4px;display:inline-block}
+.reclaim-layer{transition:opacity .35s ease}
+
+.area-meter{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.area-bar-bg{height:22px;background:#DFEAE5;border-radius:999px;overflow:hidden;border:1.5px solid #C2D7CE}
+.area-bar-fill{height:100%;background:linear-gradient(90deg,#1B6B57,#1D6FA5);border-radius:999px;transition:width .4s ease}
+
+.impact-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.imp-box{border-radius:14px;padding:12px 14px;border:2px solid transparent;display:flex;flex-direction:column;gap:6px;font-size:.82rem;line-height:1.55}
+.imp-pos{background:var(--good-soft);border-color:#9ED4BC;color:#124D36}
+.imp-neg{background:var(--hint-soft);border-color:#E7BE74;color:#633C06}
+
+/* Climograph & Weather Simulator */
+.climo-svg{width:100%;height:auto;max-height:330px;display:block;background:#FAFDFB;border:2px solid var(--line);border-radius:14px}
+.month-bar-hit{cursor:pointer}
+.month-pills{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.m-pill{min-height:48px;border-radius:11px;background:#fff;border:2px solid var(--line);font-size:.74rem;font-weight:800;color:var(--ink-2);box-shadow:0 2px 0 rgba(24,43,40,.08)}
+.m-pill.active{background:var(--accent);color:#fff;border-color:#14527A}
+.month-readout{background:var(--accent-soft);border:2px solid #B5D6EC;border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.55;color:#123C59;font-weight:700}
+
+.wx-toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wx-btn{min-height:58px;padding:8px 10px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 rgba(24,43,40,.1);font-size:.78rem;font-weight:900;color:var(--ink)}
+.wx-btn:active{transform:translateY(2px)}
+.wx-btn.active-summer{background:var(--primary);color:#fff;border-color:#114B3C}
+.wx-btn.active-winter{background:var(--accent);color:#fff;border-color:#14527A}
+.wx-btn.active-typhoon{background:#B84423;color:#fff;border-color:#842E16}
+
+.sim-svg{width:100%;height:auto;max-height:240px;display:block;border-radius:14px;border:2px solid var(--line)}
+.wind-flow{animation:windMove 1.6s linear infinite}
+.wind-fast{animation:windMove .75s linear infinite}
+.surge-wave{animation:waveBob 1.2s ease-in-out infinite}
+@keyframes windMove{0%{transform:translateX(0);opacity:.25}50%{opacity:1}100%{transform:translateX(26px);opacity:.25}}
+@keyframes waveBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* Stage 3 Quiz */
+.q-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.q-dots{display:flex;gap:8px;flex-wrap:wrap}
+.q-dot{min-height:58px;min-width:58px;padding:0 12px;border-radius:14px;font-weight:900;font-size:.82rem;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 rgba(24,43,40,.1);color:var(--ink-2)}
+.q-dot.active{background:var(--primary);color:#fff;border-color:#114B3C}
+.q-dot.done{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.q-dot.active.done{background:var(--good);color:#fff;border-color:#13553C}
+.q-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:.76rem;font-weight:900;background:var(--accent-soft);color:var(--accent);border:2px solid #B5D6EC}
+.q-stem{font-size:1.02rem;font-weight:900;line-height:1.55;color:var(--ink)}
+.q-data-box{background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--primary);border-radius:14px;padding:13px 16px;font-size:.86rem;line-height:1.6;color:var(--ink)}
+.quiz-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.quiz-btn{min-height:64px;padding:14px 16px;border-radius:16px;font-weight:800;font-size:.86rem;line-height:1.45;text-align:left;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 rgba(24,43,40,.1);display:flex;align-items:flex-start;gap:10px}
+.quiz-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(24,43,40,.1)}
+.quiz-btn .opt-key{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--bg);border:2px solid var(--line);font-weight:900;font-size:.78rem;flex-shrink:0}
+.quiz-btn.ok{background:var(--good-soft);border-color:var(--good);color:#124D36}
+.quiz-btn.ok .opt-key{background:var(--good);color:#fff;border-color:var(--good)}
+.quiz-btn.try{background:var(--hint-soft);border-color:var(--hint);color:#6B4105}
+.quiz-btn.try .opt-key{background:var(--hint);color:#fff;border-color:var(--hint)}
+
+.feedback{border-radius:16px;padding:14px 16px;font-size:.86rem;line-height:1.6;display:none;border:2px solid transparent;font-weight:700}
+.feedback.show{display:block;animation:pop .24s ease}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#124D36}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#6B4105}
+
+/* Stage 4 Table & Exit */
+.cmp-table{width:100%;border-collapse:separate;border-spacing:0;border:2px solid var(--line);border-radius:16px;overflow:hidden;font-size:.82rem}
+.cmp-table th{background:var(--primary);color:#fff;padding:12px 14px;text-align:left;font-weight:900}
+.cmp-table td{padding:12px 14px;border-top:2px solid var(--line);background:#fff;vertical-align:top;line-height:1.55}
+.cmp-table tr:nth-child(even) td{background:var(--bg)}
+.exit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.exit-card{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.exit-opts{display:flex;flex-direction:column;gap:8px}
+
+footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2);padding-top:4px}
+@keyframes pop{0%{transform:scale(.98)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.04vw,20px)}
+  body{padding:10px 14px 8px;gap:9px}
+  .card{padding:14px 16px;gap:10px}
+  .btn,.stage-btn,.subtab,.timer-wrap,.era-btn,.wx-btn,.q-dot{min-height:50px}
+  .map-svg{max-height:310px}
+  .climo-svg{max-height:250px}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,19px)}
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-3,.impact-2,.quiz-opts,.exit-grid,.wx-toggles{grid-template-columns:1fr}
+  .era-presets{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">地理 · 城市空間與氣候</span>
+    <h1 class="title">澳門填海造地演變與亞熱帶季風氣候探究板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-wrap" aria-label="課堂計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button class="t-mini" data-min="1" type="button">1'</button>
+      <button class="t-mini" data-min="3" type="button">3'</button>
+      <button class="t-mini" data-min="5" type="button">5'</button>
+      <button class="t-mini" id="btnTimerToggle" type="button" aria-label="開始或暫停">▶</button>
+      <button class="t-mini" id="btnTimerReset" type="button" aria-label="重設計時器">↺</button>
+    </div>
+    <button class="btn" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn" id="btnReset" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" role="tablist" aria-label="40分鐘課堂節奏">
+  <button class="stage-btn active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-btn" data-stage="2" type="button">② 互動探索 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<!-- STAGE 1 -->
+<section class="stage-panel active" id="stage1">
+  <div class="keli-banner">
+    📘 對應澳門初／高中《地理》基本學力要求：掌握澳門亞熱帶海洋性季風氣候特徵與氣象災害（颱風、風暴潮）防範，探究澳門填海造地空間演變的成因、人地關係與城市可持續發展。
+  </div>
+  <div class="card" style="flex:1">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <div class="sec-tag">① 導入暖身（5 分鐘）· 澳門地理三大探究問題</div>
+        <div class="h-title">由生活現象切入：土地面積、季風轉向與風暴潮水浸</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-soft" id="btnToggleAllHooks" type="button">👁️ 全部揭曉／收合</button>
+        <button class="btn btn-primary" type="button" data-go-stage="2">進入 ② 互動探索 →</button>
+      </div>
+    </div>
+    <div class="grid-3" id="hookGrid" style="flex:1"></div>
+  </div>
+</section>
+
+<!-- STAGE 2 -->
+<section class="stage-panel" id="stage2">
+  <nav class="subtabs" role="tablist" aria-label="互動探索模式">
+    <button class="subtab active" data-sub="reclaim" type="button">🗺️ 百年填海演變地圖 (1912–2024)</button>
+    <button class="subtab" data-sub="climate" type="button">🌦️ 季風氣候圖與風暴潮模擬</button>
+  </nav>
+
+  <!-- Submode A: Reclamation Map -->
+  <div class="submode-panel active" id="sub-reclaim">
+    <div class="era-slider-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong style="font-size:.82rem;color:var(--primary)">⏱ 拖曳時期滑桿或點擊年代按鈕，觀察澳門百年陸地空間演變：</strong>
+        <span id="eraTagBadge" style="font-size:.82rem;font-weight:900;color:#fff;background:var(--primary);padding:4px 12px;border-radius:999px">1912 年 · 11.6 km²</span>
+      </div>
+      <input class="era-range" id="eraSlider" type="range" min="0" max="4" step="1" value="0" aria-label="澳門填海年代選擇"/>
+      <div class="era-presets" id="eraPresets"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="map-box">
+          <svg class="map-svg" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="澳門1912至2024年填海造地演變示意圖">
+            <defs>
+              <linearGradient id="oceanGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#CFE7F2"/>
+                <stop offset="100%" stop-color="#B5D8EA"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="640" height="460" rx="12" fill="url(#oceanGrad)"/>
+            <!-- Sea Grid -->
+            <g stroke="#9CC6DC" stroke-width="1" stroke-dasharray="4 6" opacity=".6">
+              <line x1="0" y1="115" x2="640" y2="115"/>
+              <line x1="0" y1="230" x2="640" y2="230"/>
+              <line x1="0" y1="345" x2="640" y2="345"/>
+              <line x1="160" y1="0" x2="160" y2="460"/>
+              <line x1="320" y1="0" x2="320" y2="460"/>
+              <line x1="480" y1="0" x2="480" y2="460"/>
+            </g>
+            <text x="26" y="102" font-size="13" font-weight="800" fill="#2A5E7A">內港水道</text>
+            <text x="488" y="340" font-size="13" font-weight="800" fill="#2A5E7A">珠江口水域</text>
+
+            <!-- Layer 4 (2024): New Urban Zones A-E & HZMB Artificial Island -->
+            <g id="layer2024" class="reclaim-layer" opacity="0">
+              <!-- Zone A -->
+              <path d="M358,48 L412,56 L422,120 L380,126 L354,96 Z" fill="#1D6FA5" stroke="#134E75" stroke-width="2"/>
+              <text x="386" y="92" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">新城A區</text>
+              <!-- HZMB Artificial Island -->
+              <path d="M430,52 L490,62 L494,126 L438,120 Z" fill="#1D6FA5" stroke="#134E75" stroke-width="2"/>
+              <text x="462" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">港珠澳</text>
+              <text x="462" y="103" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">口岸島</text>
+              <!-- Zone B -->
+              <path d="M274,174 L344,172 L346,192 L274,192 Z" fill="#1D6FA5" stroke="#134E75" stroke-width="2"/>
+              <text x="310" y="186" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">新城B區</text>
+              <!-- Zone C/D & E -->
+              <path d="M238,214 L306,210 L306,228 L238,228 Z" fill="#1D6FA5" stroke="#134E75" stroke-width="2"/>
+              <text x="272" y="223" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">新城C/D</text>
+              <path d="M404,218 L450,218 L452,242 L404,242 Z" fill="#1D6FA5" stroke="#134E75" stroke-width="2"/>
+              <text x="427" y="234" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">新城E區</text>
+            </g>
+
+            <!-- Layer 3 (2000): Cotai Strip & Airport & Nam Van Lakes -->
+            <g id="layer2000" class="reclaim-layer" opacity="0">
+              <!-- Cotai Reclamation connecting Taipa and Coloane -->
+              <path d="M238,288 L372,288 L368,356 L246,356 Z" fill="#2E9683" stroke="#1C685A" stroke-width="2"/>
+              <text x="306" y="328" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">路氹城連貫填海</text>
+              <!-- Macau Airport Runway -->
+              <path d="M428,248 L476,256 L468,358 L424,352 Z" fill="#2E9683" stroke="#1C685A" stroke-width="2"/>
+              <text x="451" y="308" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">國際機場</text>
+              <!-- Nam Van / Sai Van outer edge -->
+              <path d="M210,164 L272,168 L266,184 L206,178 Z" fill="#2E9683" stroke="#1C685A" stroke-width="2"/>
+            </g>
+
+            <!-- Layer 2 (1986): Areia Preta, Pac On & Taipa North -->
+            <g id="layer1986" class="reclaim-layer" opacity="0">
+              <!-- Areia Preta / Fai Chi Kei -->
+              <path d="M220,38 L314,34 L344,72 L308,82 L214,66 Z" fill="#63B69B" stroke="#367C65" stroke-width="2"/>
+              <text x="276" y="58" text-anchor="middle" font-size="11.5" font-weight="900" fill="#10382C">黑沙環／筷子基</text>
+              <!-- Pac On -->
+              <path d="M352,238 L412,240 L416,286 L354,288 Z" fill="#63B69B" stroke="#367C65" stroke-width="2"/>
+              <text x="384" y="268" text-anchor="middle" font-size="11.5" font-weight="900" fill="#10382C">北安填海</text>
+            </g>
+
+            <!-- Layer 1 (1957): NAPE & Inner Harbour early reclamation -->
+            <g id="layer1957" class="reclaim-layer" opacity="0">
+              <!-- NAPE / Outer Harbour -->
+              <path d="M276,84 L350,94 L352,162 L274,164 Z" fill="#89C9B3" stroke="#4F8F79" stroke-width="2"/>
+              <text x="316" y="132" text-anchor="middle" font-size="11.5" font-weight="900" fill="#10382C">新口岸初期</text>
+              <!-- Inner harbour strip -->
+              <path d="M180,82 L208,76 L204,162 L176,154 Z" fill="#89C9B3" stroke="#4F8F79" stroke-width="2"/>
+            </g>
+
+            <!-- Layer 0 (1912): Original Hilly Islands -->
+            <g id="layer1912">
+              <!-- Original Macao Peninsula -->
+              <path d="M214,68 C252,58 294,70 304,96 C312,118 292,150 264,162 C238,172 204,168 198,144 C192,118 196,76 214,68 Z" fill="#CDBB91" stroke="#8C7A52" stroke-width="2.5"/>
+              <text x="248" y="122" text-anchor="middle" font-size="13.5" font-weight="900" fill="#2A2213">澳門半島</text>
+              <text x="248" y="139" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5A4B2E">原山體丘陵</text>
+
+              <!-- Original Taipa (Two linked islets merged early) -->
+              <path d="M222,246 C248,232 326,232 356,248 C370,256 364,284 338,288 C298,292 246,292 222,278 C210,270 210,254 222,246 Z" fill="#CDBB91" stroke="#8C7A52" stroke-width="2.5"/>
+              <text x="290" y="268" text-anchor="middle" font-size="13.5" font-weight="900" fill="#2A2213">氹仔島</text>
+
+              <!-- Original Coloane -->
+              <path d="M242,358 C278,346 346,350 374,370 C392,384 384,422 352,434 C308,444 252,438 232,412 C220,396 224,366 242,358 Z" fill="#CDBB91" stroke="#8C7A52" stroke-width="2.5"/>
+              <text x="308" y="402" text-anchor="middle" font-size="14" font-weight="900" fill="#2A2213">路環島</text>
+              <text x="308" y="420" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5A4B2E">疊石塘山綠肺</text>
+            </g>
+
+            <!-- Bridges (appear from 1986+) -->
+            <g id="layerBridges" class="reclaim-layer" opacity="0" stroke="#475569" stroke-width="3" stroke-dasharray="5 3">
+              <line x1="258" y1="168" x2="262" y2="236"/>
+              <line x1="322" y1="166" x2="340" y2="238"/>
+              <line x1="386" y1="126" x2="418" y2="218"/>
+            </g>
+
+            <!-- Compass -->
+            <g transform="translate(584,54)">
+              <circle cx="0" cy="0" r="22" fill="#fff" stroke="#9CC6DC" stroke-width="2"/>
+              <polygon points="0,-15 5,0 0,15 -5,0" fill="#1B6B57"/>
+              <text x="0" y="-25" text-anchor="middle" font-size="11" font-weight="900" fill="#182B28">N</text>
+            </g>
+          </svg>
+          <div class="legend-row">
+            <span class="leg-chip"><span class="leg-dot" style="background:#CDBB91;border:1px solid #8C7A52"></span>原始山體島嶼</span>
+            <span class="leg-chip"><span class="leg-dot" style="background:#89C9B3"></span>1957 初期填海</span>
+            <span class="leg-chip"><span class="leg-dot" style="background:#63B69B"></span>1986 北安／黑沙環</span>
+            <span class="leg-chip"><span class="leg-dot" style="background:#2E9683"></span>2000 路氹連貫</span>
+            <span class="leg-chip"><span class="leg-dot" style="background:#1D6FA5"></span>2024 新城A–E／口岸島</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Area & Human-Environment Card -->
+      <div class="card" id="eraDetailCard"></div>
+    </div>
+  </div>
+
+  <!-- Submode B: Climograph & Monsoon / Storm Surge -->
+  <div class="submode-panel" id="sub-climate">
+    <div class="grid-2">
+      <!-- Left: 12-Month Climograph -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div>
+            <div class="sec-tag">澳門 12 個月氣候圖 · 點擊月份查看精確數據</div>
+            <div class="h-title">亞熱帶海洋性季風氣候（高溫多雨、雨熱同期）</div>
+          </div>
+          <span style="font-size:.74rem;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px">藍柱=雨量(mm) · 紅線=氣溫(°C)</span>
+        </div>
+        <svg class="climo-svg" id="climoSvg" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="澳門十二個月氣溫與降雨量氣候圖"></svg>
+        <div class="month-pills" id="monthPills"></div>
+        <div class="month-readout" id="monthReadout"></div>
+      </div>
+
+      <!-- Right: Weather Pattern & Storm Surge Simulator -->
+      <div class="card">
+        <div>
+          <div class="sec-tag">互動模擬 · 季風環流與內港風暴潮機制</div>
+          <div class="h-title">切換三種典型天氣系統，觀察風向與水位變化</div>
+        </div>
+        <div class="wx-toggles">
+          <button class="wx-btn active-summer" data-wx="summer" type="button">☀️ 夏季偏南季風</button>
+          <button class="wx-btn" data-wx="winter" type="button">🌬️ 冬季東北季風</button>
+          <button class="wx-btn" data-wx="typhoon" type="button">🌀 颱風＋天文大潮</button>
+        </div>
+        <svg class="sim-svg" id="wxSimSvg" viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="季風與風暴潮剖面模擬圖"></svg>
+        <div id="wxInfoBox" style="display:flex;flex-direction:column;gap:10px;flex:1"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 3 -->
+<section class="stage-panel" id="stage3">
+  <div class="card" style="flex:1">
+    <div class="q-nav">
+      <div>
+        <div class="sec-tag">③ 實作挑戰（15 分鐘）· 氣候判讀、填海可持續發展與防災決策</div>
+        <div style="font-size:.82rem;color:var(--ink-2);font-weight:700" id="quizScoreText">已完成 0 / 6 題</div>
+      </div>
+      <div class="q-dots" id="quizDots"></div>
+    </div>
+
+    <div id="quizBody" style="display:flex;flex-direction:column;gap:14px;flex:1"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="btnPrevQ" type="button">← 上一題</button>
+        <button class="btn btn-soft" id="btnSpeakQ" type="button">🔊 廣東話朗讀題目</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btnNextQ" type="button">下一題 →</button>
+        <button class="btn btn-accent" type="button" data-go-stage="4">進入 ④ 總結檢核 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 4 -->
+<section class="stage-panel" id="stage4">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div>
+        <div class="sec-tag">④ 總結檢核（5 分鐘）· 澳門空間演變與氣候防災核心對照</div>
+        <div class="h-title">人地協調與可持續城市發展要點</div>
+      </div>
+      <button class="btn btn-soft" id="btnSpeakSummary" type="button">🔊 朗讀課堂小結</button>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th style="width:20%">地理主題</th>
+          <th style="width:27%">關鍵特徵與數據</th>
+          <th style="width:27%">成因與人地關係</th>
+          <th style="width:26%">可持續發展與防災對策</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>🗺️ 澳門填海造地演變</strong></td>
+          <td>1912 年 11.6 km² → 2024 年約 33.3 km²（增近 3 倍），涵蓋新口岸、路氹城及新城 A–E 區</td>
+          <td>緩解地狹人稠、拓展居住與交通空間；同時對近岸紅樹林、海洋生態、水道淤積與熱島效應構成壓力</td>
+          <td>科學規劃新城綠化通風廊、保育路環山林與海岸紅樹林、平衡發展與生態承載力</td>
+        </tr>
+        <tr>
+          <td><strong>🌦️ 亞熱帶季風與風暴潮</strong></td>
+          <td>夏季（5–9 月）高溫多雨、盛行偏南風；冬季（12–2 月）清涼少雨、盛行東北季風；年雨量逾 2000 mm</td>
+          <td>海陸熱力性質差異形成季風；夏秋颱風低氣壓與向岸強風若疊加天文大潮，令內港低窪地區海水倒灌</td>
+          <td>密切留意氣象局風球與風暴潮分級警告、建設防洪堤與抽水泵站、掌握低窪撤離路線與防災物資</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="sec-tag">課堂離堂檢核（Exit Ticket）· 2 題即時驗收</div>
+    <div class="exit-grid" id="exitGrid"></div>
+  </div>
+</section>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Audio & Speech ---------- */
+  function playDing(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = new AC();
+      var now = ctx.currentTime;
+      [523.25, 783.99].forEach(function(freq, idx){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.3);
+      });
+    }catch(e){}
+  }
+
+  function speakCantonese(text){
+    try{
+      if(!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-HK';
+      u.rate = 0.96;
+      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      var hk = voices.find(function(v){ return /zh[-_]HK/i.test(v.lang); }) ||
+               voices.find(function(v){ return /zh/i.test(v.lang); });
+      if(hk) u.voice = hk;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- Timer ---------- */
+  var timerSec = 0, timerRunning = false, timerId = null;
+  var timerDisplay = document.getElementById('timerDisplay');
+  var btnTimerToggle = document.getElementById('btnTimerToggle');
+
+  function renderTimer(){
+    var m = Math.floor(timerSec / 60);
+    var s = timerSec % 60;
+    timerDisplay.textContent = '⏱ ' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    timerDisplay.classList.toggle('urgent', timerRunning && timerSec > 0 && timerSec <= 15);
+    btnTimerToggle.textContent = timerRunning ? '⏸' : '▶';
+    btnTimerToggle.classList.toggle('running', timerRunning);
+  }
+  function stopTimer(){
+    timerRunning = false;
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    renderTimer();
+  }
+  function startTimer(){
+    if(timerSec <= 0) timerSec = 60;
+    if(timerRunning) return;
+    timerRunning = true;
+    renderTimer();
+    timerId = setInterval(function(){
+      if(timerSec > 0){
+        timerSec--;
+        renderTimer();
+        if(timerSec === 0){ playDing(); stopTimer(); }
+      }else{
+        stopTimer();
+      }
+    }, 1000);
+  }
+  document.querySelectorAll('.t-mini[data-min]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      stopTimer();
+      timerSec = Number(btn.getAttribute('data-min')) * 60;
+      startTimer();
+    });
+  });
+  btnTimerToggle.addEventListener('click', function(){
+    if(timerRunning) stopTimer(); else startTimer();
+  });
+  document.getElementById('btnTimerReset').addEventListener('click', function(){
+    stopTimer();
+    timerSec = 0;
+    renderTimer();
+  });
+
+  /* ---------- Stage & Submode Navigation ---------- */
+  function goStage(n){
+    document.querySelectorAll('.stage-btn').forEach(function(b){
+      b.classList.toggle('active', Number(b.getAttribute('data-stage')) === n);
+    });
+    document.querySelectorAll('.stage-panel').forEach(function(p){
+      p.classList.toggle('active', p.id === 'stage' + n);
+    });
+  }
+  document.querySelectorAll('.stage-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ goStage(Number(btn.getAttribute('data-stage'))); });
+  });
+  document.querySelectorAll('[data-go-stage]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goStage(Number(btn.getAttribute('data-go-stage'))); });
+  });
+  document.querySelectorAll('.subtab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-sub');
+      document.querySelectorAll('.subtab').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('.submode-panel').forEach(function(p){
+        p.classList.toggle('active', p.id === 'sub-' + key);
+      });
+    });
+  });
+
+  /* ---------- Stage 1: 3 Geography Hooks ---------- */
+  var HOOKS = [
+    {
+      tag:'探究 ① · 土地面積',
+      q:'1912 年約 11.6 km² 到今日超過 33 km²，新增陸地主要喺邊度嚟？',
+      a:'新增的超過 21 km² 土地幾乎全部來自「百年填海造地」！由早期新口岸、黑沙環、北安，到 2000 年把氹仔與路環連成一體的路氹城，再到近年落成的新城 A–E 區與港珠澳大橋珠澳口岸人工島。'
+    },
+    {
+      tag:'探究 ② · 季風氣候',
+      q:'點解澳門夏季多吹偏南風兼高溫多雨，冬季吹偏北風較清涼少雨？',
+      a:'澳門位於歐亞大陸東南沿海、瀕臨南海，受「海陸熱力性質差異」影響：夏季陸地升溫快形成低壓，暖濕偏南風由海洋吹向陸地帶來豐沛雨水；冬季內陸降溫快形成冷高壓，乾涼東北季風由內陸吹向海洋。'
+    },
+    {
+      tag:'探究 ③ · 氣象災害',
+      q:'點解強颱風遇上天文大潮時，內港低窪地區特別容易風暴潮水浸？',
+      a:'內港地勢本身低窪，當強颱風中心低氣壓吸升海面，加上向岸強風把海水推入珠江口，若剛好疊加農曆初一或十五前後的「天文大潮」，潮位會急劇高過岸堤，造成嚴重海水倒灌。'
+    }
+  ];
+  var hookOpen = [false, false, false];
+
+  function renderHooks(){
+    var grid = document.getElementById('hookGrid');
+    grid.innerHTML = '';
+    HOOKS.forEach(function(h, i){
+      var el = document.createElement('article');
+      el.className = 'hook-card';
+      el.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+          '<span class="hook-num">' + (i+1) + '</span>' +
+          '<span style="font-size:.76rem;font-weight:900;color:var(--primary)">' + h.tag + '</span>' +
+        '</div>' +
+        '<div class="hook-q">' + h.q + '</div>' +
+        '<div class="hook-ans ' + (hookOpen[i] ? 'show' : '') + '"><strong>🧭 地理關鍵：</strong>' + h.a + '</div>' +
+        '<div class="hook-actions">' +
+          '<button class="btn btn-soft" type="button" data-speak-h="' + i + '">🔊 廣東話朗讀</button>' +
+          '<button class="btn btn-sky" style="flex:1" type="button" data-rev-h="' + i + '">' + (hookOpen[i] ? '收合解析' : '揭曉地理原因') + '</button>' +
+        '</div>';
+      grid.appendChild(el);
+    });
+    grid.querySelectorAll('[data-speak-h]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var idx = Number(b.getAttribute('data-speak-h'));
+        speakCantonese(HOOKS[idx].q + (hookOpen[idx] ? '。' + HOOKS[idx].a : ''));
+      });
+    });
+    grid.querySelectorAll('[data-rev-h]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var idx = Number(b.getAttribute('data-rev-h'));
+        hookOpen[idx] = !hookOpen[idx];
+        if(hookOpen[idx]) playDing();
+        renderHooks();
+      });
+    });
+  }
+  document.getElementById('btnToggleAllHooks').addEventListener('click', function(){
+    var allOpen = hookOpen.every(Boolean);
+    hookOpen = hookOpen.map(function(){ return !allOpen; });
+    if(!allOpen) playDing();
+    renderHooks();
+  });
+
+  /* ---------- Stage 2A: Reclamation Era Explorer ---------- */
+  var ERAS = [
+    {
+      year:'1912', area:11.6, short:'原有島嶼',
+      title:'1912 年：原有山體島嶼格局（11.6 km²）',
+      func:'澳門半島、氹仔、路環三地以自然丘陵與港灣為主，平地稀缺，居民與商貿高度集中於半島內港及歷史城區一帶。',
+      pos:'保留完整的自然海岸線、淺海灘塗與原生態丘陵地形，內港天然港灣有利傳統漁商船泊岸。',
+      neg:'平地面積嚴重不足，人口增長與衛生、居住、港口擴建均面臨空間瓶頸，促成大規模填海需求。'
+    },
+    {
+      year:'1957', area:15.1, short:'新口岸初期',
+      title:'1957 年：新口岸與內港初期填海（15.1 km²）',
+      func:'外港新口岸及內港岸線初步填築，開闢較工整的街道與碼頭，為近代工商業、客運碼頭與市區擴展提供平地。',
+      pos:'較 1912 年增加約 30% 陸地，初步紓緩半島舊區擁擠，改善外港客貨運碼頭條件。',
+      neg:'天然海灣逐漸平直化，內港水道變窄並開始出現泥沙淤積與低窪排水壓力。'
+    },
+    {
+      year:'1986', area:16.9, short:'北安與黑沙環',
+      title:'1986 年：黑沙環、筷子基與氹仔北安填海（16.9 km²）',
+      func:'配合工業化與人口急增，北部黑沙環成為高密度住宅與工業區，氹仔北安開發為工業、倉儲及客運基地，澳氹大橋亦連結兩地。',
+      pos:'大幅提供住宅、學校與工業用地，推動離島與半島經濟聯動發展。',
+      neg:'高密度樓群令局部區域通風減弱、城市熱島效應浮現，近岸淺海棲地縮減。'
+    },
+    {
+      year:'2000', area:25.4, short:'路氹連貫填海',
+      title:'2000 年：路氹連貫填海與國際機場（25.4 km²）',
+      func:'填平氹仔與路環之間淺海形成「路氹城」，並建成澳門國際機場與南西灣湖景觀帶，成為綜合旅遊休閒與航空樞紐。',
+      pos:'陸地面積較 1912 年翻倍，打通澳氹路陸路交通，奠定世界旅遊休閒中心與國際航空門戶基礎。',
+      neg:'原路氹之間的紅樹林與潮間帶濕地大幅減少，需透過路氹生態保護區進行人工修復與保育。'
+    },
+    {
+      year:'2024', area:33.3, short:'新城A–E與口岸島',
+      title:'2024 年：新城 A–E 區與港珠澳口岸人工島（33.3 km²）',
+      func:'新城 A 區集中建設公共房屋與社區設施，港珠澳大橋珠澳口岸人工島連接粵港澳大灣區，新城 B–E 區規劃政法、文化與宜居社區。',
+      pos:'面積達 1912 年近 2.9 倍，有力緩解住屋壓力並融入大灣區一小時生活圈，同時引入濱海綠廊規劃。',
+      neg:'需嚴格管控近岸水動力變化、水道淤積與海洋生態影響，並在高密度新城落實海綿城市與通風廊設計。'
+    }
+  ];
+  var eraIdx = 0;
+
+  function renderEra(){
+    var cur = ERAS[eraIdx];
+    document.getElementById('eraSlider').value = eraIdx;
+    document.getElementById('eraTagBadge').textContent = cur.year + ' 年 · ' + cur.area.toFixed(1) + ' km²';
+
+    // Update SVG layers
+    document.getElementById('layer1957').setAttribute('opacity', eraIdx >= 1 ? '1' : '0');
+    document.getElementById('layer1986').setAttribute('opacity', eraIdx >= 2 ? '1' : '0');
+    document.getElementById('layerBridges').setAttribute('opacity', eraIdx >= 2 ? '0.9' : '0');
+    document.getElementById('layer2000').setAttribute('opacity', eraIdx >= 3 ? '1' : '0');
+    document.getElementById('layer2024').setAttribute('opacity', eraIdx >= 4 ? '1' : '0');
+
+    // Presets
+    var presets = document.getElementById('eraPresets');
+    presets.innerHTML = '';
+    ERAS.forEach(function(e, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'era-btn' + (i === eraIdx ? ' active' : '');
+      b.innerHTML = '<strong>' + e.year + '</strong><span>' + e.short + '</span><span>' + e.area.toFixed(1) + ' km²</span>';
+      b.addEventListener('click', function(){ eraIdx = i; renderEra(); });
+      presets.appendChild(b);
+    });
+
+    // Right Detail Card
+    var pct = Math.round((cur.area / 33.3) * 100);
+    var growth = Math.round(((cur.area - 11.6) / 11.6) * 100);
+    var card = document.getElementById('eraDetailCard');
+    card.innerHTML =
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+        '<div>' +
+          '<div class="sec-tag">填海時期空間檔案</div>' +
+          '<div class="h-title">' + cur.title + '</div>' +
+        '</div>' +
+        '<button class="btn btn-soft" type="button" id="btnSpeakEra">🔊 廣東話講解</button>' +
+      '</div>' +
+      '<div class="area-meter">' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:900">' +
+          '<span style="font-size:.82rem;color:var(--ink-2)">陸地總面積指標</span>' +
+          '<span style="font-size:1.15rem;color:var(--primary)">' + cur.area.toFixed(1) + ' km² <span style="font-size:.76rem;color:var(--accent)">(' + (growth === 0 ? '基準年' : '較 1912 年 +' + growth + '%') + ')</span></span>' +
+        '</div>' +
+        '<div class="area-bar-bg"><div class="area-bar-fill" style="width:' + pct + '%"></div></div>' +
+      '</div>' +
+      '<div style="background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.58"><strong style="color:var(--primary)">🏙️ 主要城市功能：</strong>' + cur.func + '</div>' +
+      '<div class="impact-2">' +
+        '<div class="imp-box imp-pos"><strong>✅ 人地關係・正面效益</strong><span>' + cur.pos + '</span></div>' +
+        '<div class="imp-box imp-neg"><strong>⚠️ 人地關係・生態與環境挑戰</strong><span>' + cur.neg + '</span></div>' +
+      '</div>';
+
+    document.getElementById('btnSpeakEra').addEventListener('click', function(){
+      speakCantonese(cur.title + '。主要城市功能：' + cur.func + '正面效益：' + cur.pos + '生態與環境挑戰：' + cur.neg);
+    });
+  }
+
+  document.getElementById('eraSlider').addEventListener('input', function(e){
+    eraIdx = Number(e.target.value);
+    renderEra();
+  });
+
+  /* ---------- Stage 2B: Climograph & Monsoon Simulator ---------- */
+  var MONTHS = [
+    { m:'1月', t:15.2, r:32,  season:'冬季・東北季風盛行，全年最清涼乾燥，降雨稀少。' },
+    { m:'2月', t:16.3, r:52,  season:'冬末初春・偶有冷空氣南下，濕度漸增，偶現回南霧氣。' },
+    { m:'3月', t:18.8, r:85,  season:'春季・冷暖氣團交匯，天氣潮濕多霧，雨量開始上升。' },
+    { m:'4月', t:22.4, r:175, season:'春季・進入前汛期，偏南暖濕氣流增強，對流陣雨增多。' },
+    { m:'5月', t:25.9, r:312, season:'初夏・西南季風爆發，雨量急劇攀升，出現暴雨與雷暴。' },
+    { m:'6月', t:27.9, r:364, season:'盛夏・高溫多雨，全年雨量最高峰之一，典型「雨熱同期」。' },
+    { m:'7月', t:28.8, r:298, season:'盛夏・氣溫達全年高位，熱帶氣旋（颱風）進入活躍期。' },
+    { m:'8月', t:28.6, r:348, season:'盛夏・高溫與颱風暴雨並行，內港須高度戒備風暴潮。' },
+    { m:'9月', t:27.5, r:228, season:'夏末初秋・仍受秋颱影響，強颱風遇天文大潮風險不可忽視。' },
+    { m:'10月', t:25.1, r:82, season:'秋季・東北季風逐漸南下，天朗氣清、秋高氣爽。' },
+    { m:'11月', t:21.2, r:44, season:'晚秋・氣溫舒適，雨量明顯減少，日照充足。' },
+    { m:'12月', t:16.9, r:34, season:'冬季・受乾燥冷高壓控制，盛行偏北／東北風，少雨清涼。' }
+  ];
+  var activeMonth = 5; // June default
+
+  function renderClimo(){
+    var svg = document.getElementById('climoSvg');
+    var padL = 52, padR = 52, padT = 28, padB = 38;
+    var W = 600, H = 300;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var maxR = 400; // mm
+    var minT = 10, maxT = 35; // °C
+
+    var parts = [];
+    // Horizontal grid
+    for(var g = 0; g <= 4; g++){
+      var y = padT + (plotH / 4) * g;
+      var rVal = maxR - g * 100;
+      var tVal = maxT - g * 6.25;
+      parts.push('<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#DCE8E2" stroke-width="1.2"/>');
+      parts.push('<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" font-weight="800" fill="#1D6FA5">' + rVal + '</text>');
+      parts.push('<text x="' + (W - padR + 8) + '" y="' + (y + 4) + '" text-anchor="start" font-size="11" font-weight="800" fill="#D9534F">' + Math.round(tVal) + '°</text>');
+    }
+    parts.push('<text x="' + padL + '" y="16" font-size="11" font-weight="900" fill="#1D6FA5">雨量 (mm)</text>');
+    parts.push('<text x="' + (W - padR) + '" y="16" text-anchor="end" font-size="11" font-weight="900" fill="#D9534F">平均氣溫 (°C)</text>');
+
+    var step = plotW / 12;
+    var linePts = [];
+
+    MONTHS.forEach(function(d, i){
+      var cx = padL + step * i + step / 2;
+      var barW = step * 0.56;
+      var barH = (d.r / maxR) * plotH;
+      var barY = padT + plotH - barH;
+      var isAct = i === activeMonth;
+
+      // Active column highlight
+      if(isAct){
+        parts.push('<rect x="' + (padL + step * i + 2) + '" y="' + padT + '" width="' + (step - 4) + '" height="' + plotH + '" rx="6" fill="#E1EFF8" opacity=".8"/>');
+      }
+      // Rainfall bar
+      parts.push('<rect class="month-bar-hit" data-mi="' + i + '" x="' + (cx - barW / 2) + '" y="' + barY + '" width="' + barW + '" height="' + barH + '" rx="5" fill="' + (isAct ? '#1D6FA5' : '#6EB0D8') + '"/>');
+      // Month label
+      parts.push('<text x="' + cx + '" y="' + (H - 14) + '" text-anchor="middle" font-size="11.5" font-weight="' + (isAct ? '900' : '700') + '" fill="' + (isAct ? '#1D6FA5' : '#4B635E') + '">' + (i+1) + '月</text>');
+
+      // Temp point
+      var ty = padT + plotH - ((d.t - minT) / (maxT - minT)) * plotH;
+      linePts.push(cx.toFixed(1) + ',' + ty.toFixed(1));
+    });
+
+    // Temp polyline
+    parts.push('<polyline fill="none" stroke="#D9534F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="' + linePts.join(' ') + '"/>');
+
+    // Temp dots + invisible full-height hit areas
+    MONTHS.forEach(function(d, i){
+      var cx = padL + step * i + step / 2;
+      var ty = padT + plotH - ((d.t - minT) / (maxT - minT)) * plotH;
+      var isAct = i === activeMonth;
+      parts.push('<circle cx="' + cx + '" cy="' + ty + '" r="' + (isAct ? 7 : 4.5) + '" fill="' + (isAct ? '#B82E2A' : '#D9534F') + '" stroke="#fff" stroke-width="2"/>');
+      parts.push('<rect class="month-bar-hit" data-mi="' + i + '" x="' + (padL + step * i) + '" y="' + padT + '" width="' + step + '" height="' + (plotH + 24) + '" fill="transparent"/>');
+    });
+
+    svg.innerHTML = parts.join('');
+    svg.querySelectorAll('.month-bar-hit').forEach(function(el){
+      el.addEventListener('click', function(){
+        activeMonth = Number(el.getAttribute('data-mi'));
+        renderClimo();
+      });
+    });
+
+    // Month pills
+    var pills = document.getElementById('monthPills');
+    pills.innerHTML = '';
+    MONTHS.forEach(function(d, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'm-pill' + (i === activeMonth ? ' active' : '');
+      b.textContent = d.m;
+      b.addEventListener('click', function(){ activeMonth = i; renderClimo(); });
+      pills.appendChild(b);
+    });
+
+    var cur = MONTHS[activeMonth];
+    document.getElementById('monthReadout').innerHTML =
+      '📅 <strong>' + cur.m + ' 澳門氣候數據：</strong>平均氣溫 <strong style="color:#C9302C">' + cur.t.toFixed(1) + ' °C</strong> ｜ 平均雨量 <strong style="color:#1D6FA5">' + cur.r + ' mm</strong><br>' +
+      '<span>🔎 季節特徵：' + cur.season + '</span>';
+  }
+
+  /* ---------- Weather Pattern & Storm Surge Simulator ---------- */
+  var WX_MODES = {
+    summer:{
+      title:'☀️ 夏季偏南季風（5–9 月）',
+      sky1:'#DDF2FC', sky2:'#B7E3F7', seaY:158, seaColor:'#2C88B8', flood:false,
+      windDir:'right', windColor:'#1B6B57', windLabel:'暖濕偏南季風（由南海吹向澳門）', windFast:false,
+      cause:'夏季歐亞大陸升溫快、氣壓較低，海洋氣壓相對較高，暖濕的東南／西南季風由南海源源吹向澳門，帶來高溫與豐沛對流雨（雨熱同期）。',
+      tip:'生活與規劃提示：雨季須注意暴雨積水與城市渠網暢通，並善用通風廊道減輕夏季酷熱與熱島效應。'
+    },
+    winter:{
+      title:'🌬️ 冬季東北季風（12–2 月）',
+      sky1:'#E9F1F6', sky2:'#D4E2EB', seaY:166, seaColor:'#3E7A9C', flood:false,
+      windDir:'left', windColor:'#1D6FA5', windLabel:'乾涼東北季風（由內陸吹向南海）', windFast:false,
+      cause:'冬季亞歐大陸內部降溫快、形成強大蒙古—西伯利亞冷高壓，乾燥清涼的偏北／東北風由內陸吹向海洋，澳門氣溫下降且雨量大幅減少。',
+      tip:'生活與地理現象：冬季空氣較乾燥、能見度較高，偶爾因強冷空氣南下出現 10 °C 以下寒冷天氣。'
+    },
+    typhoon:{
+      title:'🌀 強颱風＋天文大潮（風暴潮水浸警報）',
+      sky1:'#CFD7DF', sky2:'#9BAAB8', seaY:122, seaColor:'#1D5678', flood:true,
+      windDir:'right', windColor:'#B84423', windLabel:'向岸烈風＋低氣壓增水＋天文大潮！', windFast:true,
+      cause:'強颱風中心低氣壓令海面隆起，加上強烈向岸風把南海海水推湧入珠江口；若恰逢農曆初一或十五前後「天文大潮」，疊加效應會令潮位迅速漫過內港岸堤，造成低窪地區嚴重水浸。',
+      tip:'防災關鍵：緊盯澳門氣象局熱帶氣旋及風暴潮分級警告（藍／黃／橙／紅／黑），低窪地帶居民應及早按指引撤離至高處或避險中心，切勿進入地下停車場。'
+    }
+  };
+  var activeWx = 'summer';
+
+  function renderWx(){
+    document.querySelectorAll('.wx-btn').forEach(function(b){
+      var m = b.getAttribute('data-wx');
+      b.className = 'wx-btn' + (m === activeWx ? (' active-' + m) : '');
+    });
+
+    var w = WX_MODES[activeWx];
+    var svg = document.getElementById('wxSimSvg');
+    var arrows = '';
+    if(w.windDir === 'right'){
+      arrows =
+        '<g class="' + (w.windFast ? 'wind-fast' : 'wind-flow') + '" stroke="' + w.windColor + '" fill="' + w.windColor + '">' +
+          '<line x1="40" y1="62" x2="150" y2="62" stroke-width="5" stroke-linecap="round"/><polygon points="150,53 168,62 150,71"/>' +
+          '<line x1="70" y1="92" x2="195" y2="92" stroke-width="5" stroke-linecap="round"/><polygon points="195,83 213,92 195,101"/>' +
+        '</g>';
+    }else{
+      arrows =
+        '<g class="wind-flow" stroke="' + w.windColor + '" fill="' + w.windColor + '">' +
+          '<line x1="470" y1="62" x2="350" y2="62" stroke-width="5" stroke-linecap="round"/><polygon points="350,53 332,62 350,71"/>' +
+          '<line x1="430" y1="92" x2="305" y2="92" stroke-width="5" stroke-linecap="round"/><polygon points="305,83 287,92 305,101"/>' +
+        '</g>';
+    }
+
+    svg.innerHTML =
+      '<defs><linearGradient id="wxSky" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + w.sky1 + '"/><stop offset="100%" stop-color="' + w.sky2 + '"/>' +
+      '</linearGradient></defs>' +
+      '<rect x="0" y="0" width="540" height="220" fill="url(#wxSky)"/>' +
+      /* Sun / Cloud / Typhoon symbol */
+      (activeWx === 'summer' ? '<circle cx="470" cy="44" r="22" fill="#F6B93B"/>' : '') +
+      (activeWx === 'typhoon' ? '<g transform="translate(88,40)"><circle cx="0" cy="0" r="20" fill="none" stroke="#B84423" stroke-width="4" stroke-dasharray="10 6"/><circle cx="0" cy="0" r="6" fill="#B84423"/></g>' : '') +
+      /* Land & Low-lying Inner Harbour */
+      '<path d="M235,220 L235,142 L355,142 L410,96 L540,96 L540,220 Z" fill="#D5C6A3" stroke="#8C7A52" stroke-width="2.5"/>' +
+      /* Buildings in Inner Harbour (low-lying) */
+      '<rect x="255" y="106" width="32" height="36" rx="3" fill="#FFFDF7" stroke="#6E6555" stroke-width="2"/>' +
+      '<rect x="296" y="96" width="38" height="46" rx="3" fill="#FFFDF7" stroke="#6E6555" stroke-width="2"/>' +
+      '<text x="295" y="162" text-anchor="middle" font-size="12" font-weight="900" fill="#2A2213">內港低窪地區</text>' +
+      '<text x="468" y="132" text-anchor="middle" font-size="12" font-weight="900" fill="#2A2213">澳門山體高地</text>' +
+      /* Sea Level */
+      '<g class="' + (w.flood ? 'surge-wave' : '') + '">' +
+        '<rect x="0" y="' + w.seaY + '" width="' + (w.flood ? 372 : 235) + '" height="' + (220 - w.seaY) + '" fill="' + w.seaColor + '" opacity="' + (w.flood ? '0.84' : '0.92') + '"/>' +
+        '<text x="112" y="' + (w.seaY + 26) + '" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff">' + (w.flood ? '⚠️ 海水倒灌越堤！' : '南海／珠江口海面') + '</text>' +
+      '</g>' +
+      /* Wind arrows */
+      arrows +
+      '<rect x="14" y="12" width="326" height="28" rx="9" fill="#fff" opacity=".92"/>' +
+      '<text x="24" y="31" font-size="12.5" font-weight="900" fill="' + w.windColor + '">' + w.windLabel + '</text>';
+
+    var box = document.getElementById('wxInfoBox');
+    box.innerHTML =
+      '<div style="background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.58"><strong style="color:var(--primary)">🧭 形成機制：</strong>' + w.cause + '</div>' +
+      '<div class="imp-box ' + (w.flood ? 'imp-neg' : 'imp-pos') + '" style="flex:1"><strong>' + (w.flood ? '🚨 防災減災要點' : '🌿 地理與生活觀察') + '</strong><span>' + w.tip + '</span></div>' +
+      '<button class="btn btn-soft" type="button" id="btnSpeakWx">🔊 廣東話講解此天氣模式</button>';
+
+    document.getElementById('btnSpeakWx').addEventListener('click', function(){
+      speakCantonese(w.title + '。' + w.cause + w.tip);
+    });
+  }
+
+  document.querySelectorAll('.wx-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      activeWx = b.getAttribute('data-wx');
+      renderWx();
+    });
+  });
+
+  /* ---------- Stage 3: 6 Geography Questions ---------- */
+  var QUIZZES = [
+    {
+      tag:'🌦️ 氣候圖判讀（1/2）',
+      stem:'根據澳門 12 個月氣候圖，澳門的氣溫與降雨量配合呈現甚麼最顯著特徵？',
+      data:'數據提示：6–8 月平均氣溫達 27.9–28.8 °C、月雨量 298–364 mm；12–1 月平均氣溫約 15.2–16.9 °C、月雨量僅約 32–34 mm。',
+      opts:[
+        '雨熱同期：夏季高溫多雨，冬季清涼少雨',
+        '雨熱不同期：夏季炎熱乾旱，冬季寒冷多雨',
+        '全年高溫乾旱，沒有明顯季節變化',
+        '全年嚴寒降雪，降雨集中在 1 月份'
+      ],
+      ans:0,
+      good:'判讀精準！澳門屬亞熱帶海洋性季風氣候，夏季受暖濕偏南季風影響而高溫多雨，冬季受乾涼東北季風影響而清涼少雨，是典型的「雨熱同期」。',
+      hint:'再睇睇氣候圖數據：6–8 月氣溫最高時，雨量柱狀圖亦係最高；12–1 月氣溫最低時，雨量最少。呢種組合叫咩？'
+    },
+    {
+      tag:'🌦️ 氣候圖與季風成因（2/2）',
+      stem:'為何澳門冬季（12–2 月）雨量遠低於夏季（5–8 月）？',
+      data:'地理原理提示：思考歐亞大陸與南海在冬、夏兩季的氣壓高低與風向來源地。',
+      opts:[
+        '因為冬季南海海水完全結冰，無法蒸發水氣',
+        '因為冬季盛行由亞歐大陸內陸吹來的乾涼東北季風，水氣含量較少',
+        '因為冬季太陽直射澳門，把所有雲層蒸發掉',
+        '因為冬季澳門四周山脈全部升高擋住海風'
+      ],
+      ans:1,
+      good:'概念非常清晰！冬季冷高壓中心位於內陸，東北季風由乾燥大陸吹向海洋，攜帶水氣少，因此澳門冬季清涼少雨。',
+      hint:'提示：水氣多寡取決於風從「海洋」定「內陸」吹來。冬季吹偏北／東北風，它的源頭是海洋還是乾冷的內陸？'
+    },
+    {
+      tag:'🗺️ 填海造地空間演變（3/6）',
+      stem:'從 1912 年（11.6 km²）到 2024 年（約 33.3 km²），推動澳門持續百年填海造地的最核心地理原因為何？',
+      data:'空間背景：澳門原有地形多丘陵、平地少，卻是全球人口密度最高的城市之一。',
+      opts:[
+        '為了增加農田面積種植小麥與棉花',
+        '解決地狹人稠、平地不足的限制，拓展居住、交通、港口與城市發展空間',
+        '因為珠江口海水已經完全乾涸，不得不填平',
+        '只為了讓地圖形狀變得更對稱美觀'
+      ],
+      ans:1,
+      good:'答啱喇！「地狹人稠、平地稀缺」是澳門百年填海造地的根本動力，透過向海拓地支撐住房、機場、口岸及社區設施建設。',
+      hint:'回顧 1912 年地圖：澳門半島與離島原本山多平地少，人口與經濟增長最迫切需要解決甚麼空間瓶頸？'
+    },
+    {
+      tag:'🌿 人地關係與可持續發展（4/6）',
+      stem:'路氹連貫填海與新城 A–E 區帶來龐大發展空間，同時亦衍生生態挑戰。以下哪項規劃最符合「城市可持續發展」原則？',
+      data:'人地協調思考：填海可能壓縮近岸紅樹林與海洋棲地，亦容易加劇高密度市區熱島效應。',
+      opts:[
+        '把路環疊石塘山全部夷平並取消所有濕地保護區，全數興建高樓',
+        '完全停止所有房屋與基礎設施建設，無視市民住屋需求',
+        '在新城區保留濱海綠化與通風廊道、推動海綿城市排水，並嚴格保育路環山林與路氹生態保護區',
+        '將所有城市污水未經處理直接排入新城周邊海域'
+      ],
+      ans:2,
+      good:'極具可持續發展視野！透過綠化通風廊、海綿城市設計以及保育現有山林濕地，才能在改善民生與保護生態之間取得平衡。',
+      hint:'可持續發展強調「社會民生、經濟發展與環境保護」三者平衡。哪一個方案既照顧市民居住，又守護生態與微氣候？'
+    },
+    {
+      tag:'🌀 風暴潮成因分析（5/6）',
+      stem:'在甚麼氣象與天文條件「同時疊加」時，澳門內港低窪地區發生嚴重風暴潮水浸的風險最高？',
+      data:'模擬觀察回顧：思考氣壓、風向與潮汐三股力量的共同作用。',
+      opts:[
+        '冬季微風加上天文小潮',
+        '強颱風正面吹襲（低氣壓增水＋向岸強風推湧海水）並遇上天文大潮',
+        '晴朗無風的秋日午後',
+        '冬季東北季風配合乾燥晴天'
+      ],
+      ans:1,
+      good:'完全掌握風暴潮機制！「低氣壓吸升＋向岸強風推水＋天文大潮」三重疊加，正是內港低窪地區出現嚴重海水倒灌的關鍵成因。',
+      hint:'回想剛才的模擬器：令海平面瞬間越過內港岸堤的，是強颱風加上哪一種周期性潮汐現象？'
+    },
+    {
+      tag:'🚨 颱風與風暴潮防災決策（6/6）',
+      stem:'當澳門氣象局發出八號風球及「橙色／紅色風暴潮警告」時，居於內港低窪地帶的市民應採取哪項最安全的行動？',
+      data:'防災原則：風暴潮湧水速度極快，地下空間（如地庫停車場）在數分鐘內便可被淹沒。',
+      opts:[
+        '立即趕往海邊堤岸拍攝巨浪打卡',
+        '衝進地庫停車場搶救私家車，直到水深及膝才離開',
+        '及早關好門窗並切斷低窪處電源，按民防指引有序撤離至高地或就近避險中心',
+        '認為過往沒有水浸過，完全忽略官方風暴潮預警'
+      ],
+      ans:2,
+      good:'非常正確的防災意識！生命安全永遠第一，面對高階風暴潮警告應切斷低處電源並提早撤離至安全高處或避險中心，絕不可進入地庫或海邊觀浪。',
+      hint:'記住防災鐵律：海邊觀浪和進入地庫停車場都是颱風風暴潮期間最危險的行為。哪個做法最能保障生命安全？'
+    }
+  ];
+
+  var curQ = 0;
+  var quizState = QUIZZES.map(function(){ return { chosen:-1, solved:false }; });
+
+  function renderQuiz(){
+    var solved = quizState.filter(function(s){ return s.solved; }).length;
+    document.getElementById('quizScoreText').textContent = '已完成 ' + solved + ' / ' + QUIZZES.length + ' 題';
+
+    var dots = document.getElementById('quizDots');
+    dots.innerHTML = '';
+    QUIZZES.forEach(function(_, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-dot' + (i === curQ ? ' active' : '') + (quizState[i].solved ? ' done' : '');
+      b.textContent = (quizState[i].solved ? '✓ ' : '') + (i+1);
+      b.addEventListener('click', function(){ curQ = i; renderQuiz(); });
+      dots.appendChild(b);
+    });
+
+    var q = QUIZZES[curQ];
+    var st = quizState[curQ];
+    var letters = ['A','B','C','D'];
+    var fbCls = '', fbTxt = '';
+    if(st.chosen !== -1){
+      if(st.chosen === q.ans){
+        fbCls = 'show good';
+        fbTxt = '✅ ' + q.good;
+      }else{
+        fbCls = 'show hint';
+        fbTxt = '💡 地理思考提示：' + q.hint;
+      }
+    }
+
+    var body = document.getElementById('quizBody');
+    body.innerHTML =
+      '<div><span class="q-pill">' + q.tag + '</span></div>' +
+      '<div class="q-stem">第 ' + (curQ+1) + ' 題：' + q.stem + '</div>' +
+      '<div class="q-data-box">' + q.data + '</div>' +
+      '<div class="quiz-opts">' +
+        q.opts.map(function(opt, idx){
+          var cls = 'quiz-btn';
+          if(st.chosen === idx) cls += (idx === q.ans ? ' ok' : ' try');
+          else if(st.solved && idx === q.ans) cls += ' ok';
+          return '<button class="' + cls + '" type="button" data-opt="' + idx + '"><span class="opt-key">' + letters[idx] + '</span><span>' + opt + '</span></button>';
+        }).join('') +
+      '</div>' +
+      '<div class="feedback ' + fbCls + '">' + fbTxt + '</div>';
+
+    body.querySelectorAll('[data-opt]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var idx = Number(btn.getAttribute('data-opt'));
+        quizState[curQ].chosen = idx;
+        if(idx === q.ans){
+          quizState[curQ].solved = true;
+          playDing();
+        }
+        renderQuiz();
+      });
+    });
+
+    document.getElementById('btnPrevQ').disabled = (curQ === 0);
+    document.getElementById('btnNextQ').disabled = (curQ === QUIZZES.length - 1);
+  }
+
+  document.getElementById('btnPrevQ').addEventListener('click', function(){ if(curQ > 0){ curQ--; renderQuiz(); } });
+  document.getElementById('btnNextQ').addEventListener('click', function(){ if(curQ < QUIZZES.length - 1){ curQ++; renderQuiz(); } });
+  document.getElementById('btnSpeakQ').addEventListener('click', function(){
+    speakCantonese('第' + (curQ+1) + '題。' + QUIZZES[curQ].stem);
+  });
+
+  /* ---------- Stage 4: Exit Ticket ---------- */
+  var EXITS = [
+    {
+      title:'檢核 ① · 填海與人地關係',
+      q:'澳門百年填海造地令土地面積增至逾 33 km²，下列哪一句最能總結其中的「人地關係」？',
+      opts:[
+        '填海只有好處、完全不會對自然生態造成任何影響',
+        '填海展現人類改造環境以拓展空間的能力，同時亦須透過生態保育與科學規劃回應環境承載力挑戰',
+        '填海沒有增加任何城市建設用地'
+      ],
+      ans:1,
+      good:'完全命中地理核心素養！人地關係是雙向互動的，拓地發展與生態保育必須並行不悖。',
+      hint:'回顧剛才的正反對照：填海一方面解決地狹人稠，另一方面亦影響海岸生態與微氣候，因此需要平衡規劃。'
+    },
+    {
+      title:'檢核 ② · 季風氣候與防災',
+      q:'澳門夏季高溫多雨、冬季清涼少雨，主要受哪一種大氣環流系統主導？',
+      opts:[
+        '由海陸熱力性質差異所形成的亞熱帶季風環流',
+        '終年吹襲的極地東風帶',
+        '全年受赤道無風帶單一控制'
+      ],
+      ans:0,
+      good:'答得好！海陸熱力差異造就冬夏風向交替，帶來「雨熱同期」的亞熱帶海洋性季風氣候，亦是夏秋防颱減災的背景。',
+      hint:'提示：澳門位於歐亞大陸與南海交界，夏天吹偏南風、冬天吹東北風，這種隨季節轉換風向的系統叫甚麼？'
+    }
+  ];
+  var exitState = [-1, -1];
+
+  function renderExits(){
+    var grid = document.getElementById('exitGrid');
+    grid.innerHTML = '';
+    EXITS.forEach(function(ex, ei){
+      var chosen = exitState[ei];
+      var fbCls = chosen === -1 ? '' : (chosen === ex.ans ? 'show good' : 'show hint');
+      var fbTxt = chosen === -1 ? '' : (chosen === ex.ans ? '✅ ' + ex.good : '💡 ' + ex.hint);
+      var card = document.createElement('div');
+      card.className = 'exit-card';
+      card.innerHTML =
+        '<div style="font-size:.78rem;font-weight:900;color:var(--accent)">' + ex.title + '</div>' +
+        '<div style="font-size:.92rem;font-weight:900;line-height:1.5">' + ex.q + '</div>' +
+        '<div class="exit-opts">' +
+          ex.opts.map(function(o, oi){
+            var cls = 'quiz-btn';
+            if(chosen === oi) cls += (oi === ex.ans ? ' ok' : ' try');
+            return '<button class="' + cls + '" style="min-height:54px;padding:10px 14px" type="button" data-ei="' + ei + '" data-oi="' + oi + '"><span class="opt-key">' + (oi+1) + '</span><span>' + o + '</span></button>';
+          }).join('') +
+        '</div>' +
+        '<div class="feedback ' + fbCls + '">' + fbTxt + '</div>';
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll('[data-ei]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var ei = Number(btn.getAttribute('data-ei'));
+        var oi = Number(btn.getAttribute('data-oi'));
+        exitState[ei] = oi;
+        if(oi === EXITS[ei].ans) playDing();
+        renderExits();
+      });
+    });
+  }
+
+  document.getElementById('btnSpeakSummary').addEventListener('click', function(){
+    speakCantonese('今日我哋探究咗澳門兩大地理主題：第一，百年填海造地由十一點六平方公里增至超過三十三平方公里，發展同時要兼顧紅樹林保育同通風綠廊；第二，澳門屬於雨熱同期嘅亞熱帶季風氣候，夏秋面對強颱風同天文大潮疊加時，內港低窪地區必須做好風暴潮防災撤離。');
+  });
+
+  /* ---------- Fullscreen & Reset ---------- */
+  document.getElementById('btnFullscreen').addEventListener('click', function(){
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function(){
+    try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+    stopTimer();
+    timerSec = 0;
+    renderTimer();
+    hookOpen = [false, false, false];
+    eraIdx = 0;
+    activeMonth = 5;
+    activeWx = 'summer';
+    curQ = 0;
+    quizState = QUIZZES.map(function(){ return { chosen:-1, solved:false }; });
+    exitState = [-1, -1];
+    document.querySelectorAll('.subtab').forEach(function(b, i){ b.classList.toggle('active', i === 0); });
+    document.querySelectorAll('.submode-panel').forEach(function(p, i){ p.classList.toggle('active', i === 0); });
+    goStage(1);
+    renderHooks();
+    renderEra();
+    renderClimo();
+    renderWx();
+    renderQuiz();
+    renderExits();
+  });
+
+  /* ---------- Init ---------- */
+  renderTimer();
+  renderHooks();
+  renderEra();
+  renderClimo();
+  renderWx();
+  renderQuiz();
+  renderExits();
+})();
+</script>
+</body>
+</html>

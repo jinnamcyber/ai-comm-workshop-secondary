@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中葡職業技術學校 · 中學教師 AI 輔助教學工作坊（20 個電子白板教件）</title>
+<style>
+:root{
+  /* Professional yet warm editorial palette */
+  --bg:#F7F3EC;
+  --bg-2:#EFE9DE;
+  --surface:#FFFFFF;
+  --surface-warm:#FCF9F4;
+  --ink:#182433;
+  --ink-2:#4B596B;
+  --ink-3:#738094;
+  --line:#E3DACB;
+  --line-strong:#CFC3B0;
+
+  --brand:#1B5E63;        /* Deep warm teal */
+  --brand-dark:#124246;
+  --brand-soft:#E3F0F0;
+
+  --warm:#C86432;         /* Terracotta amber */
+  --warm-dark:#9F4A20;
+  --warm-soft:#FBECE3;
+
+  --good:#1E7E5A;
+  --good-soft:#E2F3EC;
+  --hint:#B87414;
+  --hint-soft:#FDF2DC;
+
+  /* Subject accent colors */
+  --sub-en:#1D4E89; --sub-en-bg:#E7EFF8;
+  --sub-zh:#A8383B; --sub-zh-bg:#F9E9E9;
+  --sub-sen:#1F7A6E; --sub-sen-bg:#E3F3F0;
+  --sub-math:#3B4CCA; --sub-math-bg:#EAEBFD;
+  --sub-sci:#0E7C7B; --sub-sci-bg:#E2F4F3;
+  --sub-ict:#C05621; --sub-ict-bg:#FCECE2;
+  --sub-hist:#8C431E; --sub-hist-bg:#F9E8DC;
+  --sub-geo:#1B6B57; --sub-geo-bg:#E0F2EC;
+  --sub-he:#C84B31; --sub-he-bg:#FCEAE5;
+
+  --radius:20px;
+  --radius-sm:14px;
+  --shadow-sm:0 2px 8px rgba(24,36,51,.05);
+  --shadow:0 10px 30px rgba(24,36,51,.07), 0 2px 6px rgba(24,36,51,.04);
+  --shadow-lg:0 20px 50px rgba(24,36,51,.12), 0 4px 12px rgba(24,36,51,.06);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(900px 520px at 8% -6%, rgba(200,100,50,.10), transparent 65%),
+    radial-gradient(850px 520px at 92% 4%, rgba(27,94,99,.11), transparent 65%),
+    var(--bg);
+  color:var(--ink);
+  font:400 17px/1.68 var(--font);
+  min-height:100vh;
+}
+
+.wrap{max-width:1460px;margin:0 auto;padding:clamp(20px,3.2vw,44px) clamp(16px,3vw,40px) 84px}
+
+/* Top Utility Bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line);
+}
+.brand-mark{display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px;color:var(--ink)}
+.brand-dot{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--brand),#2B7F84);
+  color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;
+  box-shadow:0 6px 14px rgba(27,94,99,.24);
+}
+.topbar-badges{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill-stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;font-size:14px;font-weight:700;color:var(--ink-2);
+  display:inline-flex;align-items:center;gap:7px;box-shadow:var(--shadow-sm);
+}
+.pill-stat i{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}
+
+/* Hero Card */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#18293A 0%,#1B4B54 62%,#245F63 100%);
+  color:#FAF7F2;border-radius:28px;padding:clamp(28px,4vw,48px);
+  box-shadow:var(--shadow-lg);margin-bottom:28px;
+  display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(600px 320px at 88% 15%,rgba(235,152,96,.24),transparent 70%);
+}
+.hero-left{position:relative;z-index:1;display:grid;gap:14px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;width:fit-content;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+  padding:5px 14px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:.06em;color:#FBE3D2;
+}
+.hero h1{
+  margin:0;font-size:clamp(30px,3.8vw,50px);line-height:1.18;font-weight:900;letter-spacing:-.01em;
+}
+.hero h1 em{
+  font-style:normal;color:#FFD5AE;
+  text-decoration:underline;text-decoration-color:rgba(255,213,174,.45);text-underline-offset:8px;
+}
+.hero p{margin:0;color:rgba(250,247,242,.86);font-size:clamp(16px,1.3vw,19px);max-width:44em}
+
+.hero-right{
+  position:relative;z-index:1;
+  background:rgba(255,255,255,.09);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:22px 24px;
+  display:grid;gap:14px;
+}
+.hero-right h2{margin:0;font-size:17px;font-weight:800;color:#FFD5AE;display:flex;align-items:center;gap:8px}
+.flow-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.flow-step{
+  background:rgba(16,28,40,.32);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:11px 13px;
+}
+.flow-step b{display:block;font-size:15px;color:#fff;margin-bottom:2px}
+.flow-step span{font-size:13px;color:rgba(250,247,242,.78);line-height:1.4;display:block}
+.hero-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:6px;border-top:1px solid rgba(255,255,255,.14)}
+.metric strong{display:block;font-size:24px;font-weight:900;color:#fff;line-height:1.1}
+.metric small{font-size:12px;color:rgba(250,247,242,.75)}
+
+/* 5-Element Prompt Framework */
+.five-wrap{margin-bottom:28px}
+.section-label{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;
+}
+.section-label h2{margin:0;font-size:18px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px}
+.section-label span{font-size:14px;color:var(--ink-3)}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.five-item{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;box-shadow:var(--shadow-sm);display:grid;gap:4px;
+  transition:transform .16s ease,border-color .16s ease;
+}
+.five-item:hover{transform:translateY(-2px);border-color:var(--brand)}
+.five-num{
+  width:28px;height:28px;border-radius:9px;background:var(--brand-soft);color:var(--brand);
+  font-weight:900;font-size:15px;display:grid;place-items:center;margin-bottom:2px;
+}
+.five-item strong{font-size:16px;color:var(--ink)}
+.five-item span{font-size:13.5px;color:var(--ink-2);line-height:1.45}
+
+/* Filter & Search Dock */
+.dock{
+  position:sticky;top:12px;z-index:20;
+  background:rgba(252,249,244,.92);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:20px;padding:12px 14px;
+  box-shadow:var(--shadow);margin-bottom:26px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.dock-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+  appearance:none;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);
+  font:800 16px var(--font);min-height:48px;padding:0 18px;border-radius:13px;cursor:pointer;
+  transition:all .15s ease;touch-action:manipulation;display:inline-flex;align-items:center;gap:8px;
+}
+.tab .cnt{
+  background:var(--bg-2);color:var(--ink-2);border-radius:999px;
+  padding:1px 8px;font-size:13px;font-weight:800;
+}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(27,94,99,.25)}
+.tab.on .cnt{background:rgba(255,255,255,.22);color:#fff}
+.tab:active{transform:scale(.98)}
+
+.search-box{
+  position:relative;flex:1 1 240px;max-width:340px;
+}
+.search-box input{
+  width:100%;min-height:48px;padding:0 16px 0 42px;border-radius:13px;
+  border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);
+  font:500 16px var(--font);outline:none;transition:border-color .15s;
+}
+.search-box input:focus{border-color:var(--brand)}
+.search-box::before{
+  content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:20px;color:var(--ink-3);pointer-events:none;
+}
+
+.sub-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sub-pill{
+  appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+  font:700 14px var(--font);min-height:36px;padding:0 13px;border-radius:999px;cursor:pointer;
+  transition:all .14s ease;touch-action:manipulation;
+}
+.sub-pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* Cards Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,415px),1fr));gap:22px}
+.card{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px 22px 20px;
+  display:grid;gap:13px;grid-template-rows:auto auto auto 1fr auto;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:6px;background:var(--accent-bar,var(--brand));
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--line-strong)}
+
+.card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code{
+  font-weight:900;font-size:15px;letter-spacing:.03em;padding:3px 10px;border-radius:8px;
+  background:var(--ink);color:#fff;font-variant-numeric:tabular-nums;
+}
+.chip{font-size:13.5px;font-weight:800;border-radius:999px;padding:3px 11px}
+.chip-subj{background:var(--subj-bg,var(--brand-soft));color:var(--subj-fg,var(--brand))}
+.chip-grade{background:var(--bg-2);color:var(--ink-2)}
+.chip-kind{background:var(--warm-soft);color:var(--warm-dark)}
+
+.card h3{margin:0;font-size:23px;line-height:1.3;font-weight:900;color:var(--ink)}
+.card-summary{margin:0;font-size:15.5px;color:var(--ink-2);line-height:1.58}
+.baa-tag{
+  padding:8px 12px;border-radius:11px;background:var(--brand-soft);
+  border-left:4px solid var(--brand);font-size:13.5px;line-height:1.5;color:var(--brand-dark);font-weight:700;
+}
+.baa-tag b{font-weight:900}
+
+.pacing{
+  display:flex;gap:6px;flex-wrap:wrap;
+}
+.pacing span{
+  font-size:12.5px;font-weight:700;color:var(--ink-2);
+  background:var(--surface-warm);border:1px solid var(--line);border-radius:8px;padding:3px 8px;
+}
+
+blockquote{
+  margin:0;padding:10px 14px;border-left:4px solid var(--warm);
+  background:var(--surface-warm);border-radius:0 12px 12px 0;
+  font-size:14.5px;line-height:1.55;color:var(--ink-2);
+}
+blockquote small{display:block;color:var(--warm-dark);font-weight:800;font-size:12px;margin-bottom:2px}
+
+.btns{display:flex;gap:9px;flex-wrap:wrap;padding-top:2px}
+.btn{
+  appearance:none;border:0;cursor:pointer;font:800 15.5px var(--font);
+  min-height:48px;padding:0 16px;border-radius:13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  text-decoration:none;transition:transform .08s,background .15s,box-shadow .15s;
+  touch-action:manipulation;
+}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 0 var(--brand-dark);flex:1 1 auto}
+.btn.primary:hover{background:#164F53}
+.btn.secondary{background:var(--bg-2);color:var(--ink);border:1px solid var(--line-strong)}
+.btn.secondary:hover{background:#E6DEC9}
+.btn:active{transform:translateY(2px)}
+
+.empty{
+  grid-column:1/-1;text-align:center;padding:48px 20px;
+  background:var(--surface);border:1.5px dashed var(--line-strong);border-radius:var(--radius);
+  color:var(--ink-2);font-size:18px;
+}
+
+/* Modal */
+dialog{
+  border:0;border-radius:26px;padding:0;width:min(1220px,95vw);max-height:92vh;
+  background:var(--bg);color:var(--ink);box-shadow:0 32px 90px rgba(15,23,42,.38);
+}
+dialog::backdrop{background:rgba(20,30,44,.62);backdrop-filter:blur(4px)}
+.dhead{
+  position:sticky;top:0;background:var(--surface);
+  display:flex;align-items:center;gap:12px;padding:18px 24px;
+  border-bottom:1px solid var(--line);z-index:2;
+}
+.dhead h3{margin:0;font-size:22px;font-weight:900;flex:1}
+.dbody{padding:22px 24px 28px;display:grid;gap:18px}
+.vs{display:grid;grid-template-columns:1fr 1.65fr;gap:18px;align-items:start}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{
+  border-radius:18px;padding:18px 20px;background:var(--surface);
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.box h4{margin:0 0 10px;font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+.box.bad{border-top:6px solid var(--warm)}
+.box.good{border-top:6px solid var(--good)}
+.box.fix{border-top:6px solid var(--brand)}
+.box.use{border-top:6px solid #6366F1}
+.txt{white-space:pre-wrap;font-size:15.5px;line-height:1.72;color:var(--ink)}
+.bad .txt{font-size:20px;font-weight:800;color:var(--warm-dark)}
+.copy-sm{margin-left:auto;min-height:38px;padding:0 13px;font-size:14px}
+
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:100;
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;
+  font-weight:700;font-size:15px;box-shadow:var(--shadow-lg);
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:all .2s ease;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+footer{
+  margin-top:52px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  color:var(--ink-3);font-size:14px;
+}
+
+@media (max-width:1120px){
+  .hero{grid-template-columns:1fr}
+  .five{grid-template-columns:repeat(3,1fr)}
+  .vs,.row2{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .five{grid-template-columns:1fr}
+  .flow-steps{grid-template-columns:1fr}
+  .dock{position:static}
+  .btns .btn{flex:1 1 100%}
+  dialog{width:100vw;max-width:100vw;max-height:100vh;height:100vh;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand-mark">
+      <div class="brand-dot">AI</div>
+      <div>中葡職業技術學校 · 中學教師 AI 教學工作坊</div>
+    </div>
+    <div class="topbar-badges">
+      <span class="pill-stat"><i></i>20 個單檔離線教件</span>
+      <span class="pill-stat">全數對齊澳門基力要求</span>
+      <span class="pill-stat">40 分鐘完整課堂節奏</span>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-left">
+      <div class="eyebrow">中學兩大分組 · 教學實戰示範庫</div>
+      <h1>每個教件，都為<em>真實上一堂 40 分鐘中學課</em>而設</h1>
+      <p>針對問卷反映的教學核心需求（備課效率、出題與錯題診斷、特教 IEP 分層、視覺化互動與防 AI 代寫實作），按學科配搭專屬專業風格。點擊「打開教件」即可喺電子白板即堂使用；點擊「睇 Prompt」可睇背後點樣同 AI 溝通。</p>
+    </div>
+    <div class="hero-right">
+      <h2>⏱ 標準 40 分鐘白板課堂結構</h2>
+      <div class="flow-steps">
+        <div class="flow-step"><b>① 導入暖身（5 分鐘）</b><span>生活情境提問或快速破冰，聚焦本節重點</span></div>
+        <div class="flow-step"><b>② 互動探索（15 分鐘）</b><span>老師喺白板動態演示、拉桿拆解或分層切換</span></div>
+        <div class="flow-step"><b>③ 實作挑戰（15 分鐘）</b><span>抽組上台操作、找錯題或分層練習即時回饋</span></div>
+        <div class="flow-step"><b>④ 總結檢核（5 分鐘）</b><span>一鍵整理本節要點與離堂檢核（Exit Ticket）</span></div>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric"><strong>10 + 10</strong><small>文史地語特組 / 數理科創家政組</small></div>
+        <div class="metric"><strong>9 科</strong><small>對齊澳門基力與特教指引</small></div>
+        <div class="metric"><strong>0 依賴</strong><small>免登入 · 離線即開</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="five-wrap" aria-label="同 AI 有效溝通五要素">
+    <div class="section-label">
+      <h2>🧭 同 AI 做出好用教件嘅五要素</h2>
+      <span>點開任何教件嘅「睇 Prompt」都有完整範例可直接複製</span>
+    </div>
+    <div class="five">
+      <div class="five-item"><div class="five-num">1</div><strong>身份同對象</strong><span>講明科目、年級（初中／職技／特教小班）與學生能力</span></div>
+      <div class="five-item"><div class="five-num">2</div><strong>40 分鐘教學目標</strong><span>明確呢堂課由導入到總結要學生掌握乜嘢</span></div>
+      <div class="five-item"><div class="five-num">3</div><strong>白板互動形式</strong><span>指明要拉桿模擬、螢光筆找證據、天平定分層切換</span></div>
+      <div class="five-item"><div class="five-num">4</div><strong>課室硬性限制</strong><span>繁體中文、單檔離線、大字大掣、唔靠 hover、可列印</span></div>
+      <div class="five-item"><div class="five-num">5</div><strong>第二輪具體回饋</strong><span>邊步唔清晰、答錯提示太短、配色唔夠對比，逐樣微調</span></div>
+    </div>
+  </section>
+
+  <section class="dock" aria-label="篩選與搜尋">
+    <div class="dock-row">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-g="all" role="tab" aria-selected="true">全部教件 <span class="cnt">20</span></button>
+        <button class="tab" data-g="A" role="tab" aria-selected="false">第一組：英・中・史・地・特教 <span class="cnt">10</span></button>
+        <button class="tab" data-g="B" role="tab" aria-selected="false">第二組：資科・數・科・家政 <span class="cnt">10</span></button>
+      </div>
+      <div class="search-box">
+        <input id="q" type="search" placeholder="搜尋教件、科目或關鍵字（如：錯題、IEP、電路）" aria-label="搜尋教件">
+      </div>
+    </div>
+    <div class="sub-pills" id="subPills"></div>
+  </section>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>中葡職業技術學校 · 中學教師 AI 輔助教學工作坊</span>
+    <span>所有教件均為單一 HTML 檔，免登入、無外部依賴，支援離線電子白板直接開啟</span>
+  </footer>
+</div>
+
+<dialog id="dlg">
+  <div class="dhead">
+    <h3 id="dt"></h3>
+    <a class="btn primary" id="dopen" target="_blank" style="flex:0 0 auto">▶ 打開教件</a>
+    <button class="btn secondary" id="dclose" type="button">✕ 關閉</button>
+  </div>
+  <div class="dbody">
+    <blockquote id="dq"></blockquote>
+    <div class="vs">
+      <div class="box bad"><h4>❌ 無效講法</h4><div class="txt" id="dbad"></div></div>
+      <div class="box good"><h4>✅ 有效講法（可直接貼入 Gemini） <button class="btn secondary copy-sm" id="dcopy" type="button">📋 複製</button></h4><div class="txt" id="dgood"></div></div>
+    </div>
+    <div class="row2">
+      <div class="box fix"><h4>🔁 第二輪：具體回饋示範</h4><div class="txt" id="dfix"></div></div>
+      <div class="box use"><h4>💡 40 分鐘課堂節奏建議</h4><div class="txt" id="duse"></div></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SUBJ_STYLE = {
+  '英文': { bar:'var(--sub-en)', bg:'var(--sub-en-bg)', fg:'var(--sub-en)' },
+  '中文': { bar:'var(--sub-zh)', bg:'var(--sub-zh-bg)', fg:'var(--sub-zh)' },
+  '歷史': { bar:'var(--sub-hist)', bg:'var(--sub-hist-bg)', fg:'var(--sub-hist)' },
+  '地理': { bar:'var(--sub-geo)', bg:'var(--sub-geo-bg)', fg:'var(--sub-geo)' },
+  '特殊教育小班': { bar:'var(--sub-sen)', bg:'var(--sub-sen-bg)', fg:'var(--sub-sen)' },
+  '數學': { bar:'var(--sub-math)', bg:'var(--sub-math-bg)', fg:'var(--sub-math)' },
+  '科學': { bar:'var(--sub-sci)', bg:'var(--sub-sci-bg)', fg:'var(--sub-sci)' },
+  '資訊科技': { bar:'var(--sub-ict)', bg:'var(--sub-ict-bg)', fg:'var(--sub-ict)' },
+  '家政／烹調': { bar:'var(--sub-he)', bg:'var(--sub-he-bg)', fg:'var(--sub-he)' }
+};
+
+const ITEMS = [
+  {
+    group:'A', num:'A1', subj:'英文', grade:'初中／職技', kind:'時態拼圖',
+    name:'時態時間軸與句型拼圖白板',
+    slug:'A1-英文時態與句型拼圖',
+    baa:'初／高中英語基力 · 語言知識與寫作（掌握核心動詞時態、被動語態與條件句結構並準確造句）',
+    summary:'以動態 SVG 時間軸對比 Past Simple / Present Perfect / Passive / Conditionals，配觸控組句拼圖與英式朗讀。',
+    quote:'希望 AI 幫手做切合課題的互動教學，快速生成教材同練習。',
+    bad:'幫我做一個英文時態練習網頁。',
+    good:'我係澳門中學英文老師，對象係初中及高中職技學生。請做一個可支撐完整 40 分鐘課堂嘅電子白板單檔 HTML（導入 5\'→講解 15\'→實作 15\'→總結 5\'，配計時器）：左邊用 SVG 時間軸圖解 Past Simple vs Present Perfect（基礎）同 Passive Voice／Conditionals（進階），右邊點選詞卡重組句子，配 en-GB 朗讀同溫和錯因提示。深海藍配象牙白專業中學風格、離線可用、大字大掣。',
+    fix:'時間軸箭咀再粗少少，後排先睇得清；答錯時要指出決定時態嘅時間關鍵詞（如 yesterday / since），而唔係只顯示錯。',
+    use:'① 導入(5\')：對比兩句似是而非嘅例句引起討論。\n② 探索(15\')：喺時間軸逐一拆解基礎／進階時態規則。\n③ 實作(15\')：分組輪流上白板點詞卡組句並全班跟讀。\n④ 總結(5\')：用離堂快測總結易錯提示詞。'
+  },
+  {
+    group:'A', num:'A2', subj:'英文', grade:'初中／職技', kind:'口語演練',
+    name:'職技與生活情境對話演練板',
+    slug:'A2-英文職技情境對話',
+    baa:'初／高中英語基力 · 聆聽與說話 A/B ＋ 職技專業英語（日常與職場禮貌應對、查詢與接待會話）',
+    summary:'涵蓋酒店接待、餐廳點餐、澳門問路與實習面試，支援「全句→挖空→中文提示」三段口語鷹架與隨機抽組。',
+    quote:'透過 AI 扮演角色，協助學生練習外語會話同職場情境。',
+    bad:'寫幾段酒店同餐廳英文對話。',
+    good:'我係澳門職技中學英文老師，想喺電子白板上一堂 40 分鐘職場口語課（酒店接待、餐廳點餐、澳門問路、實習面試）。請做單檔離線 HTML，內建四段課堂節奏與計時器，配場景 SVG 插圖、逐句 en-GB 朗讀、三級鷹架（全句示範→挖空關鍵詞→只留中文提示）同隨機抽組掣。',
+    fix:'挖空模式加返「一鍵揭曉全部」掣方便核對；對話氣泡字體加大，確保坐課室最後排都清楚讀到。',
+    use:'① 導入(5\')：睇場景圖估計會用到邊幾個職場關鍵詞。\n② 探索(15\')：全句示範＋播音跟讀，拆解禮貌句式。\n③ 實作(15\')：切去挖空／中文提示，用隨機抽組做兩分鐘對話演練。\n④ 總結(5\')：點評常見發音與應對禮儀。'
+  },
+  {
+    group:'A', num:'A3', subj:'英文', grade:'中學閱讀', kind:'找證據白板',
+    name:'閱讀理解「找證據」螢光筆白板',
+    slug:'A3-英文閱讀找證據白板',
+    baa:'初／高中英語基力 · 閱讀範疇 C（從生活及公共議題文本定位關鍵資訊、提取證據並推論主旨）',
+    summary:'訓練學生先喺短文中用白板螢光筆「點出證據句」再揀答案，附生字小提示開關，對治盲猜與抄答案。',
+    quote:'察覺學生偷用 AI 做閱讀功課，想喺堂上訓練佢哋自己搵重點。',
+    bad:'整兩篇英文閱讀理解同選擇題。',
+    good:'我係中學英文老師，想做一個支撐 40 分鐘閱讀課嘅白板單檔 HTML，重點訓練「先搵證據句，再揀答案」。兩篇貼近澳門學生生活短文，每句編號可點按當螢光筆高亮；設生字提示開關、計時器與四階段流程。配對正確時證據句變綠並顯示推論邏輯。',
+    fix:'答錯證據句時唔好直接開估，改為提示「請再睇第 2 段講原因嗰句」，留空間畀學生自己搵。',
+    use:'① 導入(5\')：由標題預測文章內容。\n② 探索(15\')：老師示範點樣用關鍵字定位第一題證據句。\n③ 實作(15\')：學生上台畫螢光筆再全班投票揀答案。\n④ 總結(5\')：整理閱讀搵證據三步法。'
+  },
+  {
+    group:'A', num:'A4', subj:'中文', grade:'中學語文', kind:'課文透視',
+    name:'課文「拆句、註釋與修辭」透視板',
+    slug:'A4-中文拆句修辭透視板',
+    baa:'初／高中中國語文基力 · 閱讀範疇（閱讀淺易文言文與現代散文，理解詞句、修辭手法與思想感情）',
+    summary:'宣紙典雅風格，一鍵逐層開關字詞註釋、逐句白話對譯、修辭色標（比喻／排比／對偶／反問）及分層提問卡。',
+    quote:'配合教學進度表，快速整理課文內容同做互動講解課件。',
+    bad:'幫我做一份文言文同散文嘅教學網頁。',
+    good:'我係中學中文老師，想做一個典雅易讀、可上足 40 分鐘嘅電子白板課文講解單檔 HTML。內置文言文（《論語》選段）與現代散文兩篇，設四階段課堂導航、計時器及四個開關層：①字詞註釋固定卡片、②逐句白話對譯、③修辭色標、④分層思考提問卡。宣紙暖白配黛藍硃砂色。',
+    fix:'字詞註釋唔好用懸停氣泡，改做點字後顯示喺下方固定卡片，喺觸控白板先唔會遮住原文。',
+    use:'① 導入(5\')：關晒輔助層帶全班朗讀原文，感受節奏。\n② 探索(15\')：逐層開註釋→對譯→修辭，帶學生睇清層次。\n③ 實作(15\')：開分層提問卡做小組討論與匯報。\n④ 總結(5\')：回顧本課核心句式與修辭效果。'
+  },
+  {
+    group:'A', num:'A5', subj:'中文', grade:'中學寫作', kind:'結構積木',
+    name:'議論文／實用文「結構積木」寫作板',
+    slug:'A5-中文寫作結構積木',
+    baa:'初／高中中國語文基力 · 寫作範疇（掌握議論與實用文結構，做到論點清晰、論據恰當並能修改病段）',
+    summary:'將引論、分論點、論據、反駁與結論化作互動積木重組，並內建「病段診所」與三級寫作鷹架提示。',
+    quote:'設計更能引起學生參與的活動及提問，幫學生理清寫作結構。',
+    bad:'做一個教寫議論文嘅網頁。',
+    good:'我係中學中文老師，想喺白板上一堂 40 分鐘議論文結構與改病段寫作課。請做單檔離線 HTML，分四階段節奏＋計時器，包含：①結構積木重組（中學生應否帶手機回校）配高／中／低寫作鷹架；②病段診所（3 段常見離題／缺論據病段，點按診斷再對比修改版）。',
+    fix:'病段診所修改前後並排顯示，並用顏色標出「補返論證句」嘅位置，學生一眼就明點解改完好咗。',
+    use:'① 導入(5\')：全班舉手表態「應否帶手機回校」。\n② 探索(15\')：白板即場拖點結構積木排好完整篇章框架。\n③ 實作(15\')：用病段診所捉常見失分位，按三級鷹架即場起草一段。\n④ 總結(5\')：核對議論文四項自檢清單。'
+  },
+  {
+    group:'A', num:'A6', subj:'特殊教育小班', grade:'特教小／初／高', kind:'IEP 三層教材',
+    name:'IEP 一鍵三層工作紙與配對白板',
+    slug:'A6-特教IEP三層工作紙',
+    baa:'教青局《課程指引補充本（特殊教育）》· 語文及常識生活適應（「同一課程為本」A/B/C 三層學習進程調適）',
+    summary:'同一「澳門社區生活」主題一鍵切換 A/B/C 三層難度，特大觸控鍵＋廣東話朗讀，支援一鍵列印三份 A4 工作紙。',
+    quote:'設計不同等級的工作紙，以便配合個別化教學計劃（IEP）。',
+    bad:'幫特教學生整三份社區認知工作紙。',
+    good:'我係澳門特殊教育小班老師，需要做一個可支撐 40 分鐘課堂兼可列印三層工作紙嘅白板單檔 HTML。主題為澳門社區生活與乘車，設四階段課堂流程與計時器，一鍵切換 A 層（大圖卡配詞）、B 層（選詞填空）、C 層（短句排序）；柔和清晰高對比配色、按鈕 ≥68px、廣東話朗讀及 A4 列印排版。',
+    fix:'每張圖卡都要獨立喇叭掣重複聽廣東話發音；列印模式自動分頁成三張獨立工作紙，留返姓名同日期欄。',
+    use:'① 導入(5\')：播廣東話認 6 個澳門社區地標圖卡。\n② 探索(15\')：全班由 A 層圖詞配對開始建立成功感。\n③ 實作(15\')：按學生 IEP 程度切換 B/C 層上台作答，同時派印好嘅分層工作紙。\n④ 總結(5\')：星星獎勵回顧今日學會嘅句子。'
+  },
+  {
+    group:'A', num:'A7', subj:'特殊教育小班', grade:'特教小／初／高', kind:'SEL 情緒支援',
+    name:'情緒溫度計與校園衝突抉擇板',
+    slug:'A7-特教情緒溫度計與抉擇',
+    baa:'教青局《課程指引補充本（特殊教育）》／品德與公民基力 · 情緒管理與人際溝通（辨識情緒與正向處理衝突）',
+    summary:'5 級互動 SVG 情緒溫度計配具體冷靜行動卡，結合 4 個校園衝突情境做「紅燈衝動 vs 綠燈冷靜」抉擇練習。',
+    quote:'希望培訓支援情緒困擾學生，處理學生之間的衝突及課堂行為。',
+    bad:'做一個教學生控制情緒嘅網頁。',
+    good:'我係澳門特殊教育小班老師，想做一個支撐 40 分鐘 SEL 情緒課嘅電子白板單檔 HTML。設四階段課堂導航與計時器：左邊 5 級互動 SVG 情緒溫度計（點按有廣東話朗讀同 2 個冷靜行動）；右邊 4 個校園衝突情境，先揀情緒等級，再喺紅燈衝動 vs 綠燈冷靜方案間抉擇。溫和柔和配色、超大觸控掣。',
+    fix:'點選紅燈選項時唔好用尖銳錯誤聲，改用溫暖黃色提示講明後果，再鼓勵學生試揀綠燈方案。',
+    use:'① 導入(5\')：全班用情緒溫度計做今日心情簽到。\n② 探索(15\')：認識 1–5 級情緒身體訊號與對應冷靜方法。\n③ 實作(15\')：逐一演練 4 個校園衝突情境揀出綠燈處理。\n④ 總結(5\')：一齊練一次 4-4-4 深呼吸收結。'
+  },
+  {
+    group:'A', num:'A8', subj:'特殊教育小班', grade:'特教初／高', kind:'生活數學＋溝通',
+    name:'澳門元找贖與實用購物模擬台',
+    slug:'A8-特教澳門元購物模擬台',
+    baa:'教青局《課程指引補充本（特殊教育）》· 實用數學與社區生活技能（澳門元幣值辨識、付款找贖與購物溝通）',
+    summary:'模擬澳門茶餐廳與超市收銀台，提供 MOP $1–$100 互動幣卡、總額提示開關與廣東話點餐溝通句式卡。',
+    quote:'出不同版本差異性的教材與作業，貼近學生日常生活需要。',
+    bad:'整一個買嘢計錢嘅小遊戲。',
+    good:'我係澳門特教中學老師，想上一堂 40 分鐘生活數學同實用溝通課。請做單檔離線白板 HTML：左邊澳門茶餐廳／超市菜單（SVG 圖示），右邊 MOP $1/$2/$5/$10/$20/$50/$100 互動幣卡，設整數付款與大鈔找贖兩級難度、可開關目前總額提示、底部附廣東話點餐句式卡，配四階段流程與計時器。',
+    fix:'金額總計提示預設開啟，熟習後老師可一鍵隱藏，等能力較高嘅學生心算後再按核對。',
+    use:'① 導入(5\')：認清澳門元硬幣同紙幣面值顏色。\n② 探索(15\')：老師示範點餐＋用最簡組合付整數金額。\n③ 實作(15\')：學生輪流上白板讀出點餐句並完成付款／找贖。\n④ 總結(5\')：回顧購物禮貌三句話。'
+  },
+  {
+    group:'A', num:'A9', subj:'歷史', grade:'初中／高中', kind:'史料與世遺探究',
+    name:'澳門歷史城區與中西文化交流史料探究板',
+    slug:'A9-歷史中西文化與世遺史料板',
+    baa:'初／高中歷史基力 · 澳門本土歷史與世遺保育（東西文化交流中介角色、「澳門歷史城區」普世價值與一手／二手史料辨析）',
+    summary:'內嵌 SVG 澳門世遺走廊地圖與 16–20 世紀時間軸，逐點解剖中西建築元素，配一手／二手史料判讀與世遺保育決策挑戰。',
+    quote:'想結合澳門本土歷史同史料探究，令歷史課更互動、有代入感。',
+    bad:'整一個澳門歷史城區簡介網頁。',
+    good:'我係澳門中學歷史老師，想按教青局初／高中《歷史》基本學力要求，喺白板上一堂 40 分鐘「澳門歷史城區與中西文化交流」史料探究課。請做單檔離線 HTML，館藏羊皮紙暖棕風格，設四階段流程＋計時器：內嵌 SVG 世遺走廊地圖（媽閣廟、崗頂、議事亭、大三巴、東望洋）對比中西建築元素與一手文物證據，另設 1557–2005 時間軸與 6 題史料判讀／保育決策挑戰。',
+    fix:'史料挑戰要分清楚「一手史料 vs 二手詮釋」，答錯時要溫和解釋史料來源與成書年代，引導學生再判斷。',
+    use:'① 導入(5\')：用大三巴石獅與漢字浮雕之謎引發討論。\n② 探索(15\')：沿世遺走廊逐點對比中西元素，配合時間軸梳理歷史脈絡。\n③ 實作(15\')：分組做一手／二手史料判讀與東望洋景觀保育決策。\n④ 總結(5\')：歸納澳門東西文化交流三大歷史角色並完成離堂檢核。'
+  },
+  {
+    group:'A', num:'A10', subj:'地理', grade:'初中／高中', kind:'填海地圖＋氣候圖',
+    name:'澳門填海造地演變與亞熱帶季風氣候探究板',
+    slug:'A10-地理澳門填海與季風氣候板',
+    baa:'初／高中地理基力 · 自然環境與城市可持續發展（澳門亞熱帶季風氣候與風暴潮防災、填海造地空間演變與人地關係）',
+    summary:'1912–2024 澳門百年填海演變滑桿地圖（原始島嶼 vs 新增填海與人地利弊），配 12 個月澳門氣候圖、季風風向與風暴潮模擬。',
+    quote:'希望將地圖演變同氣候圖變做白板互動工具，幫學生理解人地關係。',
+    bad:'整一張澳門填海地圖同氣候圖。',
+    good:'我係澳門中學地理老師，想按教青局初／高中《地理》基本學力要求，喺白板上一堂 40 分鐘「澳門填海造地與亞熱帶季風氣候」探究課。請做單檔離線 HTML，地圖冊青綠風格，設四階段流程＋計時器：①1912–2024 五個年代填海滑桿 SVG 地圖，即時顯示面積變化與環境利弊；②12 個月澳門氣候圖（點按讀溫雨）＋夏冬季風及風暴潮模擬；③6 題讀圖與防災挑戰。',
+    fix:'填海地圖用明顯雙色區分「原始山體島嶼」同「歷年填海陸地」，氣候圖點選月份時要同時講出季節特徵。',
+    use:'① 導入(5\')：對比 1912 年 11.6 km² 與今日 33.3 km² 引發提問。\n② 探索(15\')：拖動年代滑桿睇填海擴張與熱島／生態取捨，再讀澳門氣候圖與風暴潮。\n③ 實作(15\')：完成 6 題氣候判讀、填海規劃與防災應變挑戰。\n④ 總結(5\')：整理澳門人地關係與防災要點。'
+  },
+  {
+    group:'B', num:'B1', subj:'數學', grade:'初中／高中', kind:'動態圖像',
+    name:'函數圖像「拉桿即變」實驗室',
+    slug:'B1-數學函數圖像實驗室',
+    baa:'初／高中數學基力 · 數與代數／函數範疇（透過圖象與解析式探究一次函數及二次函數拋物線性質與參數變化）',
+    summary:'支援一次函數與二次函數，拖動係數滑桿即時變形 SVG 座標圖像、自動標註頂點／截距／判別式，附看圖猜方程挑戰。',
+    quote:'用 AI 協助一些切合課題的互動教學，將抽象概念視覺化。',
+    bad:'做一個畫一次同二次函數圖嘅網頁。',
+    good:'我係中學數學老師，想喺電子白板上一堂 40 分鐘函數圖像課。請做單檔離線 HTML，設四階段流程＋計時器，支援一次函數 y=mx+b、二次函數 y=ax²+bx+c 同看圖猜方程挑戰。俐落幾何藍白專業風格，SVG 座標系自動標示截距、頂點、對稱軸，配特大滑桿同 −/+ 步進掣。',
+    fix:'滑桿旁邊加 −/+ 微調掣，喺白板用手指調 0.5 單位先唔會跳過龍；判別式 Δ 要即時顯示交點個數。',
+    use:'① 導入(5\')：從生活例子（的士計費／投籃軌跡）引入函數。\n② 探索(15\')：拖動 m, b, a, c 叫學生先預測再驗證圖像變化。\n③ 實作(15\')：切去「看圖猜方程」分組搶答。\n④ 總結(5\')：整理係數正負與圖像關係速查表。'
+  },
+  {
+    group:'B', num:'B2', subj:'數學', grade:'初中幾何', kind:'立體展開',
+    name:'立體幾何展開圖與三視圖透視板',
+    slug:'B2-數學立體展開與三視圖',
+    baa:'初／高中數學基力 · 圖形與空間／幾何範疇（認識柱體空間結構、三視圖與平面展開圖，推導立體表面積）',
+    summary:'涵蓋正方體、長方體、正三角柱與圓柱，0%–100% 滑桿即時展開摺合，同步顯示三視圖與 6 題正方體展開圖挑戰。',
+    quote:'希望用互動動畫幫學生理解立體圖形，取代死記公式。',
+    bad:'整一個立體展開圖動畫。',
+    good:'我係中學數學老師，想喺白板上一堂 40 分鐘立體展開圖與三視圖課。請做單檔離線 HTML，設四階段流程＋計時器：支援正方體、長方體、正三角柱、圓柱，用 SVG 動畫滑桿 0%–100% 展開摺合並同步顯示表面積拆解與前／左／上三視圖，另附 6 題「邊張展開圖摺得埋？」判斷挑戰。',
+    fix:'各面用固定顏色編碼（頂／底／前／後／左／右），展開同摺合時顏色一致，方便對照邊長關係。',
+    use:'① 導入(5\')：睇三視圖估下係邊種立體物件。\n② 探索(15\')：拖動展開進度桿，由立體攤平講解表面積公式。\n③ 實作(15\')：全班舉手判斷 6 張正方體展開圖邊張摺得埋。\n④ 總結(5\')：歸納常見 11 種正方體展開規律與避錯位。'
+  },
+  {
+    group:'B', num:'B3', subj:'數學', grade:'初中代數', kind:'天平＋錯題診所',
+    name:'方程天平與「錯題診所」白板',
+    slug:'B3-數學方程天平與錯題診所',
+    baa:'初中數學基力 · 數與代數範疇（理解等式性質與移項原理，解一元一次方程及不等式並檢驗合理性）',
+    summary:'用動態 SVG 天平示範等量公理與移項，再切換「錯題診所」讓全班喺白板點出 5 類常見代數錯步並對比修正。',
+    quote:'每次測驗後整理各班錯題並寫回饋，解釋錯的原因。',
+    bad:'做一個解一元一次方程嘅教學網頁。',
+    good:'我係中學數學老師，想做一個兼顧新課講解同測驗後錯題講評嘅 40 分鐘白板單檔 HTML。設四階段流程＋計時器：①動態 SVG 方程天平（點按兩邊同時加減乘除並自動記錄步驟）；②錯題診所（5 條典型錯誤如移項忘變號、去括號漏乘負號），學生上台點出錯步即顯示錯因診斷。',
+    fix:'錯題診所每題分 4 步大按鈕顯示，點中錯步後要用並排對比顯示「原錯步 vs 正確做法」。',
+    use:'① 導入(5\')：展示一條看似正確但答案錯晒嘅方程引發好奇。\n② 探索(15\')：用天平逐步消元，理解點解移項要變號。\n③ 實作(15\')：開「錯題診所」逐組派代表上白板捉蟲。\n④ 總結(5\')：抄錄全班五大易錯防雷清單。'
+  },
+  {
+    group:'B', num:'B4', subj:'科學', grade:'初中／職技物理', kind:'電路模擬',
+    name:'互動電路實驗室（串並聯與歐姆定律）',
+    slug:'B4-科學互動電路實驗室',
+    baa:'初中自然科學／高中物理基力 · 電磁學範疇（連接串聯與並聯電路，運用電流錶與電壓錶探究歐姆定律與用電安全）',
+    summary:'可直接在 SVG 電路圖上開關電掣、切換串並聯、拖動電壓與電阻滑桿觀察燈泡亮度與安培／伏特讀數，附排障挑戰。',
+    quote:'解決設備限制，用互動教材喺堂上示範物理實驗。',
+    bad:'整一個串聯並聯電路模擬網頁。',
+    good:'我係中學物理／科學老師，想喺電子白板上一堂 40 分鐘電路與歐姆定律課。請做單檔離線 HTML，清爽實驗室藍綠風格，設四階段節奏＋計時器：內嵌 SVG 電路圖（可點擊開關、串／並聯切換、燈泡亮度隨功率變化、電流粒子動畫、安培計與伏特計），配 V/R1/R2 滑桿與 4 題故障排解挑戰。',
+    fix:'串聯同並聯嘅燈泡光暈差異要一眼分明；開關要直接喺圖上點得郁，唔使搵細細粒掣。',
+    use:'① 導入(5\')：問屋企廳燈壞咗一盞，點解其他燈仲著？\n② 探索(15\')：即場拉高電壓與電阻，用讀數驗證 I=V/R，對比串並聯亮度。\n③ 實作(15\')：做 4 題斷路／燒燈／短路排障挑戰。\n④ 總結(5\')：總結串聯與並聯三大差異表。'
+  },
+  {
+    group:'B', num:'B5', subj:'科學', grade:'初中化學', kind:'化學模擬',
+    name:'酸鹼度（pH 值）與中和滴定模擬器',
+    slug:'B5-科學酸鹼值與中和滴定',
+    baa:'初中自然科學／高中化學基力 · 物質變化與酸鹼反應（運用指示劑與 pH 值分辨酸鹼度，理解中和反應與生活應用）',
+    summary:'8 種日常液體即點即測 pH 色尺與試紙變色，切換滴定模式可逐滴加鹼觀察燒杯變色與即時繪製 SVG 滴定曲線。',
+    quote:'用 AI 製作互動課件，令堂上實驗示範更直觀、慳時間。',
+    bad:'做一個測 pH 值嘅化學網頁。',
+    good:'我係中學科學老師，想喺白板上一堂 40 分鐘酸鹼與中和課。請做單檔離線 HTML，實驗室清爽風格，設四階段流程＋計時器：①日常物質 pH 測試（檸檬汁、醋、咖啡、純水、小蘇打、肥皂水、漂白水、通渠水，點選倒入 SVG 燒杯見試紙變色與 pH 0–14 標尺）；②中和滴定（+1/+5mL NaOH 即時繪製滴定曲線）。',
+    fix:'滴定去到 25mL 中和點附近要清晰見到 pH 急升同溶液由紅轉綠，方便講解當量點概念。',
+    use:'① 導入(5\')：叫學生先猜日常飲品同清潔劑邊啲係酸邊啲係鹼。\n② 探索(15\')：逐瓶倒入燒杯驗證並建立 pH 0–14 色譜概念。\n③ 實作(15\')：逐滴加入 NaOH 觀察滴定曲線，預測中和點體積。\n④ 總結(5\')：回顧日常中和應用（如胃藥、防蚊咬）。'
+  },
+  {
+    group:'B', num:'B6', subj:'科學', grade:'初中生物', kind:'分層解剖圖',
+    name:'人體循環與消化系統分層解剖板',
+    slug:'B6-科學人體循環與消化解剖',
+    baa:'初中自然科學／高中生物基力 · 生命科學「人體與健康」（描述體／肺血液循環途徑及消化器官與消化酶的生理作用）',
+    summary:'高對比內嵌 SVG 解剖圖，支援肺／體循環紅藍血流動畫分層切換、消化器官消化液速查，以及圖上直點快問快答。',
+    quote:'快速生成教學圖片同互動教材，幫助學生記清結構與路徑。',
+    bad:'整一張人體循環同消化系統圖。',
+    good:'我係中學生物／科學老師，想喺白板上一堂 40 分鐘循環與消化系統課。請做單檔離線 HTML，設四階段流程＋計時器：內嵌清晰 SVG 圖解，循環系統可切換「肺循環／體循環／全部」並配紅藍血流動畫；消化系統點器官顯示消化液與分解養分；另設隱藏標籤嘅圖上直點快問快答。',
+    fix:'快問快答模式要自動隱藏器官文字標籤，等學生真係憑位置認出器官先有評量作用。',
+    use:'① 導入(5\')：摸脈搏計算心跳，思考血液去咗邊。\n② 探索(15\')：先亮肺循環、再疊體循環，或逐個器官拆解消化路徑。\n③ 實作(15\')：開無標籤快問快答，抽學生上白板直接篤器官。\n④ 總結(5\')：完成血液／食物旅程順序口訣。'
+  },
+  {
+    group:'B', num:'B7', subj:'資訊科技', grade:'初中／職技 ICT', kind:'數制與邏輯閘',
+    name:'二進制轉換與邏輯閘（Logic Gates）互動台',
+    slug:'B7-資訊二進制與邏輯閘',
+    baa:'初／高中資訊科技基力 · 電腦系統與數據表示（理解二進制與十六進制編碼轉換，認識布林邏輯運算與邏輯閘真值表）',
+    summary:'8-bit 燈泡開關即時換算 DEC/HEX 並附目標挑戰；下半部切換 AND/OR/NOT/XOR/NAND 邏輯閘，線路亮燈同步高亮真值表。',
+    quote:'希望用互動工具教抽象嘅電腦底層原理，提升學生參與度。',
+    bad:'做一個二進制同邏輯閘練習網頁。',
+    good:'我係中學資訊科技老師，想喺白板上一堂 40 分鐘二進制與邏輯閘課。請做單檔離線 HTML，清爽淺色工程白板風格（投影機高對比），設四階段流程＋計時器：①8-bit 燈泡開關（128–1）即時轉 DEC/HEX 附數字挑戰；②AND/OR/NOT/XOR/NAND 標準 SVG 符號、大輸入掣、線路亮燈與真值表同步高亮。',
+    fix:'每個 bit 卡片同時寫明 2⁷…2⁰ 同 128…1，真值表當前組合用醒目底色高亮，後排都一眼睇到。',
+    use:'① 導入(5\')：點解電腦淨係識 0 同 1 都可以存圖片文字？\n② 探索(15\')：開關 8-bit 燈泡示範二進制與十六進制換算。\n③ 實作(15\')：分組玩目標數字挑戰＋預測五種邏輯閘輸出。\n④ 總結(5\')：回顧各邏輯閘一句話口訣。'
+  },
+  {
+    group:'B', num:'B8', subj:'資訊科技', grade:'初中／職技編程', kind:'演算法視覺化',
+    name:'排序演算法與流程圖「逐步行走」白板',
+    slug:'B8-資訊排序演算法視覺化',
+    baa:'高中資訊科技基力 · 算法與程式實現 A-2（運用流程步驟與虛擬碼描述排序及二分搜尋演算法並比較效率）',
+    summary:'彩色長條柱逐拍演練 Bubble Sort、Selection Sort 與 Binary Search，右側同步高亮執行中虛擬碼與白話解說。',
+    quote:'避免學生只叫 AI 寫程式而唔明原理，想逐拍示範運算思維。',
+    bad:'做一個氣泡排序動畫網頁。',
+    good:'我係中學資訊科技老師，想喺白板上一堂 40 分鐘演算法思維課，逐拍示範 Bubble Sort、Selection Sort 同 Binary Search。請做單檔離線 HTML，淺色工程白板風格，設四階段流程＋計時器：左邊 8 條彩色長條柱＋超大「下一步」逐拍掣、比較／交換計數器；右邊同步高亮執行中虛擬碼同白話解釋。',
+    fix:'「下一步」掣要放大放最順手位置，老師每問完一個問題先按一拍，等學生真係預判完先見結果。',
+    use:'① 導入(5\')：如果手動幫 100 份試卷排分數，你會點排最快？\n② 探索(15\')：按「下一步」逐拍帶全班預判 Bubble Sort 每次比較與交換。\n③ 實作(15\')：對比 Selection Sort 交換次數，再用 Binary Search 搵目標值。\n④ 總結(5\')：比較三種演算法適用場景與效率。'
+  },
+  {
+    group:'B', num:'B9', subj:'資訊科技', grade:'初中／高中編程', kind:'Python 追蹤除錯',
+    name:'Python 變數、條件與迴圈「逐步追蹤與除錯」白板',
+    slug:'B9-資訊Python編程追蹤與除錯台',
+    baa:'初／高中資訊科技基力 · 程式設計與問題解決 A-2/A-3（掌握變數交換、if/else 條件分支、for/while 迴圈追蹤與程式除錯 Debug）',
+    summary:'對齊澳門資訊科技編程基力：單步追蹤 4 段 Python 程式（變數交換、分支、for/while 迴圈），聯動記憶體變數盒與 Trace Table，附 6 題預測與 Debug 診所。',
+    quote:'學生好易叫 AI 直接出程式碼但唔識追蹤變數同 Debug，想喺白板逐行帶佢哋睇清楚。',
+    bad:'做一個教 Python 編程嘅網頁。',
+    good:'我係澳門中學資訊科技老師，想按教青局《資訊科技》基本學力要求（程式設計與問題解決 A-2/A-3），喺白板上一堂 40 分鐘 Python 追蹤與除錯課。請做單檔離線 HTML，淺色工程白板風格，設四階段流程＋計時器：內置 4 段程式（temp 變數交換、if/elif/else 布林判定、for 累加、while 儲蓄），單步執行時聯動記憶體變數盒、Trace Table 與輸出區；另設 3 題追蹤預測＋3 題 Debug 捉蟲題。',
+    fix:'每按一次「單步執行」，變更咗嘅變數盒要閃一下高亮，並喺 Trace Table 自動加一行，等學生睇清迴圈變數點樣一步步變。',
+    use:'① 導入(5\')：用「交換兩杯水」同 range(1,5) 破除三大編程迷思。\n② 探索(15\')：按單步執行帶全班口頭填寫變數追蹤表。\n③ 實作(15\')：做 3 題輸出預測＋3 題白板點選 Bug 行並修正。\n④ 總結(5\')：總結順序／分支／循環與常見 Bug 清單。'
+  },
+  {
+    group:'B', num:'B10', subj:'家政／烹調', grade:'初中／職技餐飲', kind:'食譜換算與工序',
+    name:'烹調食譜比例換算、火候工序與營養安全白板',
+    slug:'B10-家政烹調食譜換算與工序板',
+    baa:'教青局《綜合應用技能教育課程指引》／職技餐飲與家政課程（食譜比例換算、烹調熱力工序、防交叉污染與均衡飲食）',
+    summary:'3 款貼近澳門家政課食譜一鍵按人數換算（可遮蓋考心算），附「少鹽少油健康版」即時營養分析條、5 步火候工序卡與食安捉錯挑戰。',
+    quote:'家政烹調課前講解份量換算、生熟衛生同火候次序，想用互動白板取代靜態食譜紙。',
+    bad:'整一個葡式免治同番茄炒蛋食譜網頁。',
+    good:'我係澳門中學家政／職技餐飲老師，想喺白板上一堂 40 分鐘烹調食譜與食品安全實作前導課。請做單檔離線 HTML，溫暖廚藝工作室配色，設四階段流程＋計時器：內置 3 款食譜（葡式免治薯仔粒、番茄滑蛋炒牛肉、低糖燕麥香蕉鬆餅），支援 2/4/6/10 人份一鍵換算＋遮蓋考心算掣、「減鹽減糖健康版」營養分析 SVG 條、5 步火候工序卡，以及 6 題換算／工序／食安挑戰。',
+    fix:'加一個「遮蓋換算份量」掣方便老師堂上考學生心算；油鍋起火安全題答錯時要重點強調絕對唔可以潑水。',
+    use:'① 導入(5\')：由「2 人份食譜轉 6 人小組點計」引起動機。\n② 探索(15\')：先遮蓋份量叫各組心算再點開核對，開啟健康版比較鈉／糖變化，再逐格講解火候工序。\n③ 實作(15\')：完成 6 題換算、工序與廚房安全捉錯題。\n④ 總結(5\')：複習入廚四大守則後正式進入實作。'
+  }
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const grid = $('grid');
+const subPills = $('subPills');
+const qInput = $('q');
+
+let activeGroup = 'all';
+let activeSubj = '全部科目';
+
+function buildSubjPills(){
+  const pool = ITEMS.filter(it => activeGroup === 'all' || it.group === activeGroup);
+  const subjs = ['全部科目', ...Array.from(new Set(pool.map(it => it.subj)))];
+  if (!subjs.includes(activeSubj)) activeSubj = '全部科目';
+  subPills.innerHTML = subjs.map(s =>
+    `<button type="button" class="sub-pill ${s === activeSubj ? 'on' : ''}" data-s="${esc(s)}">${esc(s)}</button>`
+  ).join('');
+}
+
+function render(){
+  const kw = (qInput.value || '').trim().toLowerCase();
+  const list = ITEMS.filter(it => {
+    if (activeGroup !== 'all' && it.group !== activeGroup) return false;
+    if (activeSubj !== '全部科目' && it.subj !== activeSubj) return false;
+    if (kw) {
+      const hay = `${it.num} ${it.subj} ${it.grade} ${it.kind} ${it.name} ${it.baa || ''} ${it.summary} ${it.quote}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">搵唔到符合「${esc(qInput.value)}」嘅教件，試吓清除搜尋字詞或切換分組。</div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  list.forEach(it => {
+    const idx = ITEMS.indexOf(it);
+    const st = SUBJ_STYLE[it.subj] || { bar:'var(--brand)', bg:'var(--brand-soft)', fg:'var(--brand)' };
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.style.setProperty('--accent-bar', st.bar);
+    el.style.setProperty('--subj-bg', st.bg);
+    el.style.setProperty('--subj-fg', st.fg);
+    el.innerHTML = `
+      <div class="card-top">
+        <span class="code">${esc(it.num)}</span>
+        <span class="chip chip-subj">${esc(it.subj)}</span>
+        <span class="chip chip-grade">${esc(it.grade)}</span>
+        <span class="chip chip-kind">${esc(it.kind)}</span>
+      </div>
+      <h3>${esc(it.name)}</h3>
+      <p class="card-summary">${esc(it.summary)}</p>
+      <div class="baa-tag">📘 <b>澳門基力對應：</b>${esc(it.baa || '')}</div>
+      <div class="pacing" aria-label="40分鐘課堂結構">
+        <span>① 導入 5'</span><span>② 探索 15'</span><span>③ 實作 15'</span><span>④ 總結 5'</span>
+      </div>
+      <blockquote><small>呼應問卷教學需求</small>「${esc(it.quote)}」</blockquote>
+      <div class="btns">
+        <a class="btn primary" href="${encodeURI(it.slug)}.html" target="_blank">▶ 打開教件</a>
+        <button class="btn secondary" type="button" data-i="${idx}">💬 睇 Prompt</button>
+        <button class="btn secondary" type="button" data-c="${idx}">📋 複製</button>
+      </div>`;
+    grid.appendChild(el);
+  });
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => {
+      b.classList.remove('on');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('on');
+    btn.setAttribute('aria-selected', 'true');
+    activeGroup = btn.dataset.g;
+    buildSubjPills();
+    render();
+  });
+});
+
+subPills.addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]');
+  if (!b) return;
+  activeSubj = b.dataset.s;
+  buildSubjPills();
+  render();
+});
+
+qInput.addEventListener('input', render);
+
+let toastTimer = null;
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('✓ 已複製有效 Prompt，可直接貼入 Gemini')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('✓ 已複製有效 Prompt'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+let cur = null;
+const dlg = $('dlg');
+
+grid.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.i !== undefined) {
+    cur = ITEMS[Number(b.dataset.i)];
+    $('dt').textContent = `${cur.num} · ${cur.name}`;
+    $('dopen').href = encodeURI(cur.slug) + '.html';
+    $('dq').innerHTML = `<small>📘 對應澳門基力要求</small>${esc(cur.baa || '')}<div style="margin-top:6px;opacity:.88">「${esc(cur.quote)}」</div>`;
+    $('dbad').textContent = cur.bad;
+    $('dgood').textContent = cur.good;
+    $('dfix').textContent = cur.fix;
+    $('duse').textContent = cur.use;
+    dlg.showModal();
+  } else if (b.dataset.c !== undefined) {
+    copyText(ITEMS[Number(b.dataset.c)].good);
+  }
+});
+
+$('dclose').addEventListener('click', () => dlg.close());
+$('dcopy').addEventListener('click', () => { if (cur) copyText(cur.good); });
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+buildSubjPills();
+render();
+</script>
+</body>
+</html>

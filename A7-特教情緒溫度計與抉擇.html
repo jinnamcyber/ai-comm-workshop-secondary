@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>情緒溫度計與校園衝突抉擇板</title>
+<style>
+:root{
+  --bg:#FAF6EE;
+  --card:#FFFFFF;
+  --ink:#1E293B;
+  --ink-2:#526071;
+  --line:#E2DACB;
+  --primary:#1F7A7A;
+  --primary-soft:#E0F2F1;
+  --good:#1E8E63;
+  --good-soft:#DCF4E9;
+  --hint:#D9822B;
+  --hint-soft:#FFF1DC;
+  --accent:#C85A5A;
+  --accent-soft:#FDEAEA;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(30,41,59,.08), 0 14px 28px rgba(30,41,59,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  line-height:1.45;
+  touch-action:manipulation;
+}
+button{
+  font-family:var(--font);
+  font-size:.9rem;
+  font-weight:800;
+  color:var(--ink);
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:18px;
+  min-height:68px;
+  padding:10px 18px;
+  cursor:pointer;
+  touch-action:manipulation;
+  box-shadow:0 5px 0 rgba(30,41,59,.12);
+  transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(30,41,59,.12);}
+button.primary{background:var(--primary);color:#fff;border-color:#155B5B;box-shadow:0 5px 0 #124D4D;}
+button.primary:active{box-shadow:0 1px 0 #124D4D;}
+button.tts-btn{
+  min-height:54px;
+  min-width:54px;
+  padding:6px 14px;
+  border-radius:14px;
+  font-size:.82rem;
+  background:var(--primary-soft);
+  color:var(--primary);
+  border-color:#B5DFDC;
+  box-shadow:0 4px 0 rgba(31,122,122,.18);
+  flex-shrink:0;
+}
+button.tts-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(31,122,122,.18);}
+
+/* Header */
+header.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 22px;
+  background:var(--card);
+  border-bottom:2px solid var(--line);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.chip{
+  background:var(--primary-soft);
+  color:var(--primary);
+  border:2px solid #B5DFDC;
+  padding:5px 14px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:900;
+}
+h1.title{margin:0;font-size:1.14rem;font-weight:900;}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.top-actions > button{min-height:56px;padding:8px 14px;font-size:.8rem;}
+
+/* Compact Whiteboard Timer */
+.timer-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#F4EFE4;
+  border:2px solid var(--line);
+  border-radius:16px;
+  padding:4px 8px;
+}
+.timer-display{
+  font-variant-numeric:tabular-nums;
+  font-weight:900;
+  font-size:.88rem;
+  color:var(--primary);
+  min-width:68px;
+  text-align:center;
+}
+.timer-display.done{color:var(--hint);}
+.timer-pill button{
+  min-height:44px;
+  min-width:44px;
+  padding:4px 8px;
+  font-size:.74rem;
+  border-radius:11px;
+  box-shadow:0 3px 0 rgba(30,41,59,.1);
+}
+.timer-pill button.t-active{background:var(--primary);color:#fff;border-color:#155B5B;}
+
+/* 4-Stage 40-min Lesson Pacing Bar */
+.pacing-bar{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  padding:12px 22px 0;
+}
+.stage-btn{
+  min-height:68px;
+  font-size:.84rem;
+  background:var(--card);
+  color:var(--ink-2);
+  border-radius:18px;
+  padding:8px 12px;
+}
+.stage-btn.active{
+  background:var(--primary);
+  color:#fff;
+  border-color:#155B5B;
+  box-shadow:0 5px 0 #124D4D;
+}
+
+main.workspace{
+  flex:1;
+  padding:14px 22px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.hidden{display:none !important;}
+.card{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:18px;
+}
+.card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.card-title{margin:0;font-size:1.02rem;font-weight:900;}
+.sub-note{font-size:.8rem;color:var(--ink-2);font-weight:700;}
+
+/* Feedback */
+.feedback{
+  margin-top:12px;
+  padding:14px 18px;
+  border-radius:18px;
+  border:2px solid transparent;
+  font-size:.9rem;
+  font-weight:800;
+  display:none;
+  align-items:center;
+  gap:10px;
+}
+.feedback.show{display:flex;}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#115A3E;animation:pop .36s ease;}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#7E4912;}
+
+/* Stage 1: Warm-up Check-in + Breathing */
+.warmup-grid{
+  display:grid;
+  grid-template-columns:1.3fr .9fr;
+  gap:18px;
+}
+.checkin-list{
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  gap:10px;
+}
+.checkin-btn{
+  flex-direction:column;
+  min-height:158px;
+  padding:12px 8px;
+  gap:8px;
+  border-width:3px;
+}
+.checkin-btn svg{width:64px;height:64px;}
+.checkin-count{
+  background:#F4EFE4;
+  border-radius:999px;
+  padding:2px 12px;
+  font-size:.78rem;
+  font-weight:900;
+}
+.breath-box{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  text-align:center;
+  padding:12px;
+}
+.breath-circle{
+  width:154px;
+  height:154px;
+  border-radius:50%;
+  background:var(--primary-soft);
+  border:6px solid var(--primary);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.05rem;
+  font-weight:900;
+  color:var(--primary);
+  transition:transform 3.8s ease-in-out, background .4s ease;
+}
+.breath-circle.inhale{transform:scale(1.18);background:#C9EAE7;}
+.breath-circle.hold{transform:scale(1.18);background:#FFF1DC;border-color:var(--hint);color:#8C5214;}
+.breath-circle.exhale{transform:scale(.92);background:#DCF4E9;border-color:var(--good);color:#115A3E;}
+
+/* Stage 2: Interactive Thermometer + Calming Actions */
+.thermo-layout{
+  display:grid;
+  grid-template-columns:1fr 1.15fr;
+  gap:18px;
+  align-items:stretch;
+}
+.thermo-left{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.thermo-svg-wrap{
+  width:110px;
+  flex-shrink:0;
+  display:flex;
+  justify-content:center;
+}
+.level-stack{
+  flex:1;
+  display:flex;
+  flex-direction:column-reverse;
+  gap:10px;
+}
+.lv-btn{
+  width:100%;
+  justify-content:flex-start;
+  min-height:68px;
+  padding:8px 14px;
+  gap:12px;
+  border-width:3px;
+  text-align:left;
+}
+.lv-btn svg{width:46px;height:46px;flex-shrink:0;}
+.lv-btn.active{box-shadow:0 0 0 4px rgba(31,122,122,.22);}
+.lv-1{border-color:#4B8FD9;background:#EDF5FD;}
+.lv-2{border-color:#2E9E6E;background:#E8F8F0;}
+.lv-3{border-color:#E0A82E;background:#FFF8E3;}
+.lv-4{border-color:#E07B39;background:#FFF0E4;}
+.lv-5{border-color:#D44C4C;background:#FDECEC;}
+
+.detail-banner{
+  border-radius:20px;
+  padding:16px 18px;
+  border:3px solid var(--line);
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.detail-banner svg{width:76px;height:76px;flex-shrink:0;}
+.calming-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.calm-card{
+  background:#FAF6EE;
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.calm-card h3{margin:0;font-size:.94rem;color:var(--primary);}
+.calm-card p{margin:0;font-size:.82rem;color:var(--ink-2);font-weight:700;}
+
+/* Stage 3: Campus Conflict Decision Board */
+.scenario-tabs{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  margin-bottom:14px;
+}
+.scen-tab{min-height:68px;font-size:.84rem;}
+.scen-tab.active{background:var(--primary);color:#fff;border-color:#155B5B;box-shadow:0 5px 0 #124D4D;}
+.scen-box{
+  background:#FAF6EE;
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:14px 18px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.scen-text{font-size:.98rem;font-weight:900;flex:1;}
+.step-label{
+  font-size:.86rem;
+  font-weight:900;
+  color:var(--primary);
+  margin:10px 0 8px;
+}
+.mini-levels{
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  gap:10px;
+  margin-bottom:12px;
+}
+.mini-lv{
+  flex-direction:column;
+  min-height:86px;
+  padding:8px 6px;
+  font-size:.78rem;
+  gap:4px;
+  border-width:3px;
+}
+.mini-lv svg{width:40px;height:40px;}
+.mini-lv.picked{box-shadow:0 0 0 4px rgba(31,122,122,.28);}
+.choice-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.choice-card{
+  min-height:112px;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  padding:16px 18px;
+  gap:8px;
+  border-width:3px;
+}
+.choice-card.impulsive{border-color:#E2A5A5;background:#FFF7F7;}
+.choice-card.calm{border-color:#9FDAC1;background:#F4FCF8;}
+.choice-card.is-good{background:var(--good-soft);border-color:var(--good);animation:pop .36s ease;}
+.choice-card.is-hint{background:var(--hint-soft);border-color:var(--hint);}
+.choice-badge{
+  font-size:.78rem;
+  font-weight:900;
+  padding:4px 12px;
+  border-radius:999px;
+}
+.impulsive .choice-badge{background:var(--accent-soft);color:#A83838;}
+.calm .choice-badge{background:var(--good-soft);color:#115A3E;}
+
+/* Stage 4: Wrap-up Checklist */
+.wrap-grid{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:18px;
+}
+.check-list{display:flex;flex-direction:column;gap:12px;}
+.check-btn{
+  width:100%;
+  justify-content:flex-start;
+  min-height:72px;
+  padding:12px 18px;
+  font-size:.92rem;
+  text-align:left;
+}
+.check-btn.checked{
+  background:var(--good-soft);
+  border-color:var(--good);
+  color:#115A3E;
+  animation:pop .32s ease;
+}
+.pledge-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+.pledge-btn{
+  justify-content:space-between;
+  min-height:68px;
+  text-align:left;
+  padding:12px 16px;
+}
+.pledge-btn.selected{
+  background:var(--primary-soft);
+  border-color:var(--primary);
+  color:var(--primary);
+}
+
+footer.foot{
+  padding:10px 22px 14px;
+  text-align:right;
+  font-size:.72rem;
+  color:var(--ink-2);
+  font-weight:700;
+}
+
+@keyframes pop{
+  0%{transform:scale(.97);}
+  50%{transform:scale(1.02);}
+  100%{transform:scale(1);}
+}
+
+@media (max-height:800px){
+  html{font-size:clamp(17px,1.1vw,21px);}
+  header.topbar{padding:8px 18px;}
+  .pacing-bar{padding:8px 18px 0;}
+  main.workspace{padding:10px 18px 6px;}
+  .card{padding:14px;}
+  .checkin-btn{min-height:132px;}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,20px);}
+  .pacing-bar, .scenario-tabs{grid-template-columns:1fr 1fr;}
+  .warmup-grid, .thermo-layout, .choice-grid, .wrap-grid{grid-template-columns:1fr;}
+  .checkin-list, .mini-levels{grid-template-columns:repeat(3, 1fr);}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">特殊教育小班 · SEL</span>
+    <h1 class="title">情緒溫度計與校園衝突抉擇板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-pill" aria-label="白板計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button type="button" data-min="1">1'</button>
+      <button type="button" data-min="3">3'</button>
+      <button type="button" data-min="5">5'</button>
+      <button type="button" id="btnTimerStop" aria-label="停止計時">■</button>
+    </div>
+    <button type="button" id="btnFullscreen">⛶ 全螢幕</button>
+    <button type="button" id="btnReset">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂四階段">
+  <button type="button" class="stage-btn active" data-stage="1">① 導入暖身 (5')</button>
+  <button type="button" class="stage-btn" data-stage="2">② 互動講解 (15')</button>
+  <button type="button" class="stage-btn" data-stage="3">③ 實作挑戰 (15')</button>
+  <button type="button" class="stage-btn" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<main class="workspace">
+  <!-- STAGE 1: Warm-up -->
+  <section id="stage1" class="warmup-grid">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🌤️ 今日心情簽到：你而家係幾多度？</h2>
+        <span class="sub-note">請同學輪流點選表情簽到</span>
+      </div>
+      <div id="checkinList" class="checkin-list"></div>
+      <div id="checkinFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+    <div class="card breath-box">
+      <h2 class="card-title">🌬️ 課前 4-4-4 深呼吸練習</h2>
+      <div id="breathCircle" class="breath-circle">準備開始</div>
+      <button type="button" class="primary" id="btnBreath">▶ 開始一輪深呼吸</button>
+      <div class="sub-note">吸氣 4 秒 → 停一停 4 秒 → 慢慢呼氣 4 秒</div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: Interactive Thermometer -->
+  <section id="stage2" class="thermo-layout hidden">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🌡️ 情緒溫度計（點選 1 至 5 級）</h2>
+        <span class="sub-note">點選即可聽廣東話朗讀</span>
+      </div>
+      <div class="thermo-left">
+        <div class="thermo-svg-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 380" width="104" height="360" aria-label="情緒溫度計圖示">
+            <rect x="36" y="16" width="38" height="284" rx="19" fill="#F4EFE4" stroke="#1E293B" stroke-width="5"/>
+            <circle cx="55" cy="322" r="36" fill="#F4EFE4" stroke="#1E293B" stroke-width="5"/>
+            <rect id="mercuryBar" x="44" y="236" width="22" height="72" rx="11" fill="#4B8FD9" style="transition:all .35s ease;"/>
+            <circle id="mercuryBulb" cx="55" cy="322" r="26" fill="#4B8FD9" style="transition:fill .35s ease;"/>
+            <line x1="80" y1="54" x2="96" y2="54" stroke="#D44C4C" stroke-width="4" stroke-linecap="round"/>
+            <line x1="80" y1="108" x2="96" y2="108" stroke="#E07B39" stroke-width="4" stroke-linecap="round"/>
+            <line x1="80" y1="162" x2="96" y2="162" stroke="#E0A82E" stroke-width="4" stroke-linecap="round"/>
+            <line x1="80" y1="216" x2="96" y2="216" stroke="#2E9E6E" stroke-width="4" stroke-linecap="round"/>
+            <line x1="80" y1="270" x2="96" y2="270" stroke="#4B8FD9" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div id="levelStack" class="level-stack"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🧰 情緒訊號與冷靜行動</h2>
+        <button type="button" class="tts-btn" id="btnReadLevel">🔊 朗讀本級</button>
+      </div>
+      <div id="levelDetail"></div>
+      <div id="calmingGrid" class="calming-grid"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: Campus Conflict Decision Board -->
+  <section id="stage3" class="card hidden">
+    <div class="card-head">
+      <h2 class="card-title">🏫 校園衝突抉擇板（澳門中學校園情境）</h2>
+      <span class="sub-note" id="scenScore">已完成情境：0 / 4</span>
+    </div>
+    <div id="scenarioTabs" class="scenario-tabs"></div>
+    <div id="scenBox" class="scen-box"></div>
+
+    <div class="step-label">第一步：呢個情況下，你估情緒溫度去到幾多級？（點選一級）</div>
+    <div id="miniLevels" class="mini-levels"></div>
+
+    <div class="step-label">第二步：揀一個處理方法（🔴 衝動反應 vs 🟢 冷靜處理）</div>
+    <div id="choiceGrid" class="choice-grid"></div>
+    <div id="scenFeedback" class="feedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- STAGE 4: Wrap-up -->
+  <section id="stage4" class="wrap-grid hidden">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">✅ 今日課堂檢核表</h2>
+        <button type="button" class="tts-btn" id="btnReadWrap">🔊 朗讀總結</button>
+      </div>
+      <div id="checkList" class="check-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🌟 我最常用嘅冷靜法寶</h2>
+        <span class="sub-note">點選並一齊讀出來</span>
+      </div>
+      <div id="pledgeGrid" class="pledge-grid"></div>
+      <div id="wrapFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  function playDing(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      var ctx = new Ctx();
+      var now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+    }catch(e){}
+  }
+
+  function speak(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-HK";
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* --- Expressive SVG Faces (Levels 1-5) --- */
+  var FACES = {
+    1: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#DCECFB" stroke="#4B8FD9" stroke-width="4"/><circle cx="28" cy="34" r="4" fill="#1E293B"/><circle cx="52" cy="34" r="4" fill="#1E293B"/><path d="M28 50q12 8 24 0" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/></svg>',
+    2: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#DCF4E9" stroke="#2E9E6E" stroke-width="4"/><path d="M23 34q5-6 10 0M47 34q5-6 10 0" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/><path d="M25 48q15 14 30 0" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/></svg>',
+    3: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#FFF4D1" stroke="#E0A82E" stroke-width="4"/><circle cx="28" cy="35" r="4" fill="#1E293B"/><circle cx="52" cy="35" r="4" fill="#1E293B"/><path d="M27 52q6-4 13 0t13 0" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/><path d="M58 18c3 5 3 9 0 11s-5-2-3-6z" fill="#4B8FD9"/></svg>',
+    4: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#FFE6D4" stroke="#E07B39" stroke-width="4"/><path d="M22 27l12 6M58 27l-12 6" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/><circle cx="29" cy="38" r="4" fill="#1E293B"/><circle cx="51" cy="38" r="4" fill="#1E293B"/><path d="M28 56q12-9 24 0" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/></svg>',
+    5: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#FADADA" stroke="#D44C4C" stroke-width="4"/><path d="M21 25l14 8M59 25l-14 8" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/><circle cx="29" cy="38" r="4" fill="#1E293B"/><circle cx="51" cy="38" r="4" fill="#1E293B"/><rect x="26" y="50" width="28" height="10" rx="5" fill="#1E293B"/><path d="M18 14l4 6M62 14l-4 6" stroke="#D44C4C" stroke-width="3.5" stroke-linecap="round"/></svg>'
+  };
+
+  var LEVELS = [
+    {
+      lv: 1, name: "1 級 · 平靜放鬆", color: "#4B8FD9", bg: "#EDF5FD", y: 244, h: 64,
+      signal: "心跳平穩、呼吸順暢、感覺舒服安全。",
+      actions: [
+        {title:"✨ 保持好狀態", desc:"專心聽老師講解，同身邊同學保持禮貌距離。"},
+        {title:"🤝 欣賞自己", desc:"心裡面讚下自己：我而家好平靜，準備好上堂！"}
+      ]
+    },
+    {
+      lv: 2, name: "2 級 · 開心專心", color: "#2E9E6E", bg: "#E8F8F0", y: 190, h: 118,
+      signal: "面帶微笑、有動力學習、願意參與課堂。",
+      actions: [
+        {title:"🙋 積極舉手", desc:"有想法時先舉手，等老師叫名再回答。"},
+        {title:"💬 分享正能量", desc:"主動幫同學遞紙或講句「唔該」「多謝」。"}
+      ]
+    },
+    {
+      lv: 3, name: "3 級 · 有點緊張／煩躁", color: "#E0A82E", bg: "#FFF8E3", y: 136, h: 172,
+      signal: "眉頭皺起、手心出汗、開始坐唔定或唔耐煩。",
+      actions: [
+        {title:"🌬️ 深呼吸 4-4-4", desc:"慢慢吸氣 4 秒、停 4 秒、呼氣 4 秒，做 3 次。"},
+        {title:"🙋 舉手搵老師", desc:"舉手同老師講：「老師，我而家有少少緊張／唔明。」"}
+      ]
+    },
+    {
+      lv: 4, name: "4 級 · 好嬲／委屈", color: "#E07B39", bg: "#FFF0E4", y: 82, h: 226,
+      signal: "塊面發熱、拳頭握緊、講嘢變大聲、好想反擊。",
+      actions: [
+        {title:"🛑 停一停數 10 秒", desc:"雙手放落大腿，心裡面慢慢由 1 數到 10，唔好即刻鬧人。"},
+        {title:"🪑 行開冷靜角", desc:"向老師示意去冷靜角坐 2 分鐘，飲啖水降溫。"}
+      ]
+    },
+    {
+      lv: 5, name: "5 級 · 就快爆發", color: "#D44C4C", bg: "#FDECEC", y: 30, h: 278,
+      signal: "心跳極快、想大叫或掟嘢、幾乎控制唔到自己。",
+      actions: [
+        {title:"🚪 立即離開衝突現場", desc:"即刻行開去安全嘅冷靜角，保護自己同同學。"},
+        {title:"🧑‍🏫 搵老師／社工幫手", desc:"交畀老師處理，等情緒降返去 2 級先再傾。"}
+      ]
+    }
+  ];
+
+  var SCENARIOS = [
+    {
+      title: "情境 1：被同學取笑",
+      story: "小息時，有同學笑你寫字慢，周圍幾個同學仲跟住笑，你覺得好唔開心又好嬲。",
+      expectedRange: [3, 4, 5],
+      impulsive: "大聲鬧返佢，仲推佢一下，叫佢收聲。",
+      impulsiveHint: "💡 衝動反應會令衝突升級，仲可能整傷人或者被記過！試下揀冷靜處理，保護自己又可以解決問題。",
+      calm: "深呼吸 4-4-4，行開去搵老師講：「老師，有同學取笑我，我好唔開心。」",
+      calmPraise: "🎉 處理得非常好！先深呼吸行開，再搵老師協助，既保護自己又唔會墮入衝動陷阱！"
+    },
+    {
+      title: "情境 2：功課唔識做",
+      story: "上堂做工作紙，望住條題目好耐都唔識做，見到隔離同學已經寫完，你開始好忟憎。",
+      expectedRange: [3, 4],
+      impulsive: "發脾氣將張工作紙搓成一團，伏喺枱度唔做。",
+      impulsiveHint: "💡 搓爛工作紙解決唔到問題，仲會令自己更加沮喪。試下揀另一張卡，睇下點樣求助！",
+      calm: "停低深呼吸，舉手同老師講：「老師，呢題我唔明，可唔可以教我第一步？」",
+      calmPraise: "🎉 好叻呀！唔識做就舉手請教老師，係最成熟、最有效嘅處理方法！"
+    },
+    {
+      title: "情境 3：唔問就拎文具",
+      story: "你去完洗手間返到座位，見到鄰座同學冇問過你，就拎咗你枝新買嘅螢光筆來用。",
+      expectedRange: [3, 4],
+      impulsive: "即刻搶返枝筆，仲掃跌佢枱面所有書本。",
+      impulsiveHint: "💡 搶嘢同掃跌人哋啲書會令件事變質，最後反而要自己道歉。試下用冷靜語氣表達界線！",
+      calm: "語氣平靜但堅定咁講：「呢枝筆係我嘅，下次請先問過我先好借，唔該還返畀我。」",
+      calmPraise: "🎉 讚！用堅定而禮貌嘅句子講出界線，既守住自己物品，又唔會起衝突！"
+    },
+    {
+      title: "情境 4：分組冇人揀我",
+      story: "堂上要三人一組做活動，同學好快就搵好拍檔，剩低你一個人，你覺得好委屈。",
+      expectedRange: [3, 4],
+      impulsive: "即刻衝出課室，唔再上堂，亦唔理老師叫你。",
+      impulsiveHint: "💡 衝出課室既危險又會錯過活動。其實老師一定會幫你安排合適嘅組別，試下冷靜處理！",
+      calm: "行去冷靜呼吸一下，同老師講：「老師，我未搵到組，可唔可以幫我安排加入一組？」",
+      calmPraise: "🎉 做得好！主動向老師表達需要，好快就可以順利加入小組一齊參與！"
+    }
+  ];
+
+  var CHECKLIST = [
+    "我識分辨 1 級（平靜）至 5 級（就快爆發）嘅情緒溫度。",
+    "當情緒升到 3 級或以上時，我會先停一停，唔好即刻發脾氣。",
+    "我記得至少 2 個冷靜方法（深呼吸 4-4-4、舉手搵老師、行開冷靜角）。",
+    "遇到校園衝突，我會選擇「冷靜處理」保護自己同同學。"
+  ];
+
+  var PLEDGES = [
+    "🌬️ 我會先做 3 次 4-4-4 深呼吸，等心跳慢落來。",
+    "🙋 我唔識做或者唔開心時，會舉手搵老師幫手。",
+    "🪑 當我覺得好嬲（4-5 級），我會先行開去冷靜角降溫。"
+  ];
+
+  /* --- State --- */
+  var state = {
+    stage: 1,
+    checkins: [0, 0, 0, 0, 0],
+    currentLv: 1,
+    scenIdx: 0,
+    pickedLv: null,
+    scenSolved: {},
+    checkedItems: {},
+    pledgeIdx: -1,
+    timerSec: 0,
+    timerId: null,
+    breathRunning: false
+  };
+
+  /* --- Timer --- */
+  function updateTimerUI(){
+    var m = Math.floor(state.timerSec / 60);
+    var s = state.timerSec % 60;
+    var disp = document.getElementById("timerDisplay");
+    disp.textContent = "⏱ " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    disp.classList.toggle("done", state.timerSec === 0 && !state.timerId);
+  }
+  function stopTimer(){
+    if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+    document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){ b.classList.remove("t-active"); });
+  }
+  function startTimer(mins, btnEl){
+    stopTimer();
+    state.timerSec = mins * 60;
+    if(btnEl) btnEl.classList.add("t-active");
+    updateTimerUI();
+    state.timerId = setInterval(function(){
+      state.timerSec--;
+      updateTimerUI();
+      if(state.timerSec <= 0){
+        stopTimer();
+        playDing();
+        speak("時間到喇，請大家望返白板。");
+      }
+    }, 1000);
+  }
+
+  /* --- Stage 1 --- */
+  function renderStage1(){
+    var list = document.getElementById("checkinList");
+    list.innerHTML = "";
+    LEVELS.forEach(function(item, idx){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "checkin-btn lv-" + item.lv;
+      btn.innerHTML = FACES[item.lv] +
+        '<span style="font-size:.78rem;">' + item.name.split(" · ")[1] + '</span>' +
+        '<span class="checkin-count">' + state.checkins[idx] + ' 人</span>';
+      btn.addEventListener("click", function(){
+        state.checkins[idx]++;
+        playDing();
+        var fb = document.getElementById("checkinFeedback");
+        fb.className = "feedback show good";
+        fb.textContent = "✅ 多謝簽到！你揀咗「" + item.name + "」。無論今日係咩心情，老師同同學都會一齊支持你！";
+        speak("多謝簽到，你而家係" + item.name.split(" · ")[1]);
+        renderStage1();
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function runBreathing(){
+    if(state.breathRunning) return;
+    state.breathRunning = true;
+    var circle = document.getElementById("breathCircle");
+    var btn = document.getElementById("btnBreath");
+    btn.disabled = true;
+    circle.className = "breath-circle inhale";
+    circle.textContent = "慢慢吸氣 4 秒";
+    speak("一齊慢慢吸氣，一、二、三、四。");
+    setTimeout(function(){
+      if(!state.breathRunning) return;
+      circle.className = "breath-circle hold";
+      circle.textContent = "停一停 4 秒";
+      speak("停一停，一、二、三、四。");
+    }, 4000);
+    setTimeout(function(){
+      if(!state.breathRunning) return;
+      circle.className = "breath-circle exhale";
+      circle.textContent = "慢慢呼氣 4 秒";
+      speak("慢慢呼氣，放鬆膊頭，一、二、三、四。");
+    }, 8000);
+    setTimeout(function(){
+      state.breathRunning = false;
+      btn.disabled = false;
+      circle.className = "breath-circle";
+      circle.textContent = "做得好！✨";
+      playDing();
+    }, 12000);
+  }
+
+  /* --- Stage 2: Thermometer --- */
+  function renderStage2(){
+    var stack = document.getElementById("levelStack");
+    stack.innerHTML = "";
+    LEVELS.forEach(function(item){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lv-btn lv-" + item.lv + (state.currentLv === item.lv ? " active" : "");
+      btn.innerHTML = FACES[item.lv] + '<span>' + item.name + '</span>';
+      btn.addEventListener("click", function(){
+        state.currentLv = item.lv;
+        renderStage2();
+        speak(item.name + "。" + item.signal + "可以試下：" + item.actions[0].title + "，或者" + item.actions[1].title);
+      });
+      stack.appendChild(btn);
+    });
+
+    var cur = LEVELS[state.currentLv - 1];
+    var bar = document.getElementById("mercuryBar");
+    var bulb = document.getElementById("mercuryBulb");
+    bar.setAttribute("y", cur.y);
+    bar.setAttribute("height", cur.h);
+    bar.setAttribute("fill", cur.color);
+    bulb.setAttribute("fill", cur.color);
+
+    document.getElementById("levelDetail").innerHTML =
+      '<div class="detail-banner" style="background:' + cur.bg + ';border-color:' + cur.color + ';">' +
+        FACES[cur.lv] +
+        '<div>' +
+          '<div style="font-size:1.05rem;font-weight:900;color:' + cur.color + ';">' + cur.name + '</div>' +
+          '<div style="font-size:.86rem;font-weight:700;margin-top:4px;">身體訊號：' + cur.signal + '</div>' +
+        '</div>' +
+      '</div>';
+
+    var grid = document.getElementById("calmingGrid");
+    grid.innerHTML = "";
+    cur.actions.forEach(function(act){
+      var div = document.createElement("div");
+      div.className = "calm-card";
+      div.innerHTML = '<h3>' + act.title + '</h3><p>' + act.desc + '</p>';
+      var tts = document.createElement("button");
+      tts.type = "button";
+      tts.className = "tts-btn";
+      tts.textContent = "🔊 朗讀方法";
+      tts.addEventListener("click", function(){ speak(act.title + "。" + act.desc); });
+      div.appendChild(tts);
+      grid.appendChild(div);
+    });
+  }
+
+  /* --- Stage 3: Scenarios --- */
+  function renderStage3(){
+    var solvedCount = Object.keys(state.scenSolved).length;
+    document.getElementById("scenScore").textContent = "已完成情境：" + solvedCount + " / " + SCENARIOS.length;
+
+    var tabs = document.getElementById("scenarioTabs");
+    tabs.innerHTML = "";
+    SCENARIOS.forEach(function(sc, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "scen-tab" + (idx === state.scenIdx ? " active" : "");
+      b.textContent = (state.scenSolved[idx] ? "⭐ " : "") + sc.title;
+      b.addEventListener("click", function(){
+        state.scenIdx = idx;
+        state.pickedLv = null;
+        var fb = document.getElementById("scenFeedback");
+        fb.className = "feedback";
+        fb.textContent = "";
+        renderStage3();
+      });
+      tabs.appendChild(b);
+    });
+
+    var cur = SCENARIOS[state.scenIdx];
+    var box = document.getElementById("scenBox");
+    box.innerHTML = '<div class="scen-text">📖 ' + cur.story + '</div>';
+    var readBtn = document.createElement("button");
+    readBtn.type = "button";
+    readBtn.className = "tts-btn";
+    readBtn.textContent = "🔊 朗讀情境";
+    readBtn.addEventListener("click", function(){ speak(cur.title + "。" + cur.story); });
+    box.appendChild(readBtn);
+
+    var mini = document.getElementById("miniLevels");
+    mini.innerHTML = "";
+    LEVELS.forEach(function(item){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-lv lv-" + item.lv + (state.pickedLv === item.lv ? " picked" : "");
+      btn.innerHTML = FACES[item.lv] + '<span>' + item.lv + ' 級</span>';
+      btn.addEventListener("click", function(){
+        state.pickedLv = item.lv;
+        var fb = document.getElementById("scenFeedback");
+        if(cur.expectedRange.indexOf(item.lv) !== -1){
+          fb.className = "feedback show good";
+          fb.textContent = "✅ 感同身受！呢個情況通常會去到 " + item.lv + " 級（" + item.name.split(" · ")[1] + "）。而家請喺第二步揀一個好嘅處理方法！";
+        } else {
+          fb.className = "feedback show hint";
+          fb.textContent = "💡 諗下：遇到呢件事，心跳同心情會唔會去到 3 級（煩躁）或者 4 級（好嬲／委屈）呢？你都可以繼續試下第二步！";
+        }
+        speak(item.name);
+        renderStage3();
+      });
+      mini.appendChild(btn);
+    });
+
+    var cGrid = document.getElementById("choiceGrid");
+    cGrid.innerHTML = "";
+
+    var btnImp = document.createElement("button");
+    btnImp.type = "button";
+    btnImp.className = "choice-card impulsive";
+    btnImp.innerHTML = '<span class="choice-badge">🔴 衝動反應</span><span>' + cur.impulsive + '</span>';
+    btnImp.addEventListener("click", function(){
+      btnImp.classList.add("is-hint");
+      var fb = document.getElementById("scenFeedback");
+      fb.className = "feedback show hint";
+      fb.textContent = cur.impulsiveHint;
+      speak(cur.impulsiveHint);
+    });
+
+    var btnCalm = document.createElement("button");
+    btnCalm.type = "button";
+    btnCalm.className = "choice-card calm" + (state.scenSolved[state.scenIdx] ? " is-good" : "");
+    btnCalm.innerHTML = '<span class="choice-badge">🟢 冷靜處理</span><span>' + cur.calm + '</span>';
+    btnCalm.addEventListener("click", function(){
+      state.scenSolved[state.scenIdx] = true;
+      playDing();
+      var fb = document.getElementById("scenFeedback");
+      fb.className = "feedback show good";
+      fb.textContent = cur.calmPraise;
+      speak(cur.calmPraise);
+      renderStage3();
+    });
+
+    // Alternate left/right order across scenarios so students read carefully
+    if(state.scenIdx % 2 === 0){
+      cGrid.appendChild(btnImp);
+      cGrid.appendChild(btnCalm);
+    } else {
+      cGrid.appendChild(btnCalm);
+      cGrid.appendChild(btnImp);
+    }
+  }
+
+  /* --- Stage 4: Wrap-up --- */
+  function renderStage4(){
+    var cl = document.getElementById("checkList");
+    cl.innerHTML = "";
+    CHECKLIST.forEach(function(text, idx){
+      var done = !!state.checkedItems[idx];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "check-btn" + (done ? " checked" : "");
+      b.textContent = (done ? "✅ " : "⬜ ") + text;
+      b.addEventListener("click", function(){
+        state.checkedItems[idx] = !done;
+        if(!done) playDing();
+        renderStage4();
+      });
+      cl.appendChild(b);
+    });
+
+    var pg = document.getElementById("pledgeGrid");
+    pg.innerHTML = "";
+    PLEDGES.forEach(function(text, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pledge-btn" + (state.pledgeIdx === idx ? " selected" : "");
+      b.innerHTML = '<span>' + text + '</span><span>🔊</span>';
+      b.addEventListener("click", function(){
+        state.pledgeIdx = idx;
+        playDing();
+        speak(text);
+        var fb = document.getElementById("wrapFeedback");
+        fb.className = "feedback show good";
+        fb.textContent = "⭐ 太好喇！一齊大聲讀出你嘅冷靜承諾：" + text;
+        renderStage4();
+      });
+      pg.appendChild(b);
+    });
+  }
+
+  /* --- Navigation --- */
+  function setStage(n){
+    state.stage = n;
+    document.querySelectorAll(".stage-btn").forEach(function(b){
+      b.classList.toggle("active", Number(b.dataset.stage) === n);
+    });
+    for(var i = 1; i <= 4; i++){
+      document.getElementById("stage" + i).classList.toggle("hidden", i !== n);
+    }
+  }
+
+  document.querySelectorAll(".stage-btn").forEach(function(b){
+    b.addEventListener("click", function(){ setStage(Number(b.dataset.stage)); });
+  });
+  document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){
+    b.addEventListener("click", function(){ startTimer(Number(b.dataset.min), b); });
+  });
+  document.getElementById("btnTimerStop").addEventListener("click", function(){
+    stopTimer();
+    state.timerSec = 0;
+    updateTimerUI();
+  });
+  document.getElementById("btnBreath").addEventListener("click", runBreathing);
+  document.getElementById("btnReadLevel").addEventListener("click", function(){
+    var cur = LEVELS[state.currentLv - 1];
+    speak(cur.name + "。" + cur.signal + "冷靜行動：" + cur.actions[0].title + "，" + cur.actions[0].desc);
+  });
+  document.getElementById("btnReadWrap").addEventListener("click", function(){
+    speak("今日課堂總結。" + CHECKLIST.join(""));
+  });
+  document.getElementById("btnFullscreen").addEventListener("click", function(){
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  function resetAll(){
+    try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+    stopTimer();
+    state.timerSec = 0;
+    state.checkins = [0, 0, 0, 0, 0];
+    state.currentLv = 1;
+    state.scenIdx = 0;
+    state.pickedLv = null;
+    state.scenSolved = {};
+    state.checkedItems = {};
+    state.pledgeIdx = -1;
+    state.breathRunning = false;
+    document.getElementById("checkinFeedback").className = "feedback";
+    document.getElementById("scenFeedback").className = "feedback";
+    document.getElementById("wrapFeedback").className = "feedback";
+    updateTimerUI();
+    renderStage1();
+    renderStage2();
+    renderStage3();
+    renderStage4();
+  }
+  document.getElementById("btnReset").addEventListener("click", resetAll);
+  resetAll();
+})();
+</script>
+</body>
+</html>

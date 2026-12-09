@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時態時間軸與句型拼圖白板</title>
+<style>
+:root{
+  --bg:#FAF9F6; --card:#FFFFFF; --ink:#1B2A4A; --ink-2:#51607A; --line:#DCE3EE;
+  --primary:#1B2A4A; --primary-soft:#EEF2F7;
+  --accent:#C85A32; --accent-soft:#FBECE6;
+  --good:#1E8E5A; --good-soft:#E2F5EC;
+  --hint:#D98A1F; --hint-soft:#FDF2DC;
+  --radius:20px;
+  --shadow:0 6px 0 rgba(27,42,74,.08), 0 14px 28px rgba(27,42,74,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px 12px;gap:14px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;user-select:none}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.76rem;padding:7px 15px;border-radius:999px;border:2px solid rgba(200,90,50,.28);letter-spacing:.03em}
+.title{font-size:1.3rem;font-weight:900;letter-spacing:.01em;color:var(--primary)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Tactile buttons */
+.btn{min-height:60px;padding:10px 18px;border-radius:15px;font-weight:800;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.14);transition:transform .08s, box-shadow .08s, background .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(27,42,74,.14)}
+.btn-primary{background:var(--primary);color:#fff;border-color:#111C33;box-shadow:0 4px 0 #0D1628}
+.btn-accent{background:var(--accent);color:#fff;border-color:#A54320;box-shadow:0 4px 0 #8A3618}
+.btn-good{background:var(--good);color:#fff;border-color:#146E44;box-shadow:0 4px 0 #105A37}
+.btn-hint{background:var(--hint-soft);color:#7E4D08;border-color:#E7BD74;box-shadow:0 4px 0 rgba(217,138,31,.3)}
+.btn-soft{background:var(--primary-soft);color:var(--primary);border-color:#CBD6E6;box-shadow:0 4px 0 rgba(27,42,74,.12)}
+
+/* Header timer */
+.timer-wrap{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:15px;padding:4px 8px;min-height:60px}
+.timer-display{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;font-size:.9rem;color:var(--primary);min-width:62px;text-align:center}
+.timer-display.urgent{color:var(--accent);animation:pop .7s infinite}
+.t-mini{min-height:46px;padding:4px 10px;border-radius:10px;font-size:.74rem;font-weight:900;background:#fff;color:var(--primary);border:2px solid #CBD6E6}
+.t-mini.running{background:var(--accent);color:#fff;border-color:#A54320}
+
+/* 4-stage lesson pacing bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-btn{min-height:60px;padding:10px 12px;border-radius:16px;font-weight:800;font-size:.82rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.08);display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s, background .15s}
+.stage-btn:active{transform:translateY(3px)}
+.stage-btn.active{background:var(--primary);color:#fff;border-color:#111C33;box-shadow:0 4px 0 #0D1628}
+.stage-time{font-size:.7rem;opacity:.85;background:rgba(27,42,74,.08);padding:2px 8px;border-radius:999px}
+.stage-btn.active .stage-time{background:rgba(255,255,255,.18);color:#fff}
+
+/* Stage panels */
+.stage-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.stage-panel.active{display:flex}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1.25fr;gap:16px;align-items:stretch}
+.grid-2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-label{font-size:.8rem;font-weight:800;color:var(--ink-2);letter-spacing:.04em}
+.badge{background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.76rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(200,90,50,.25)}
+.progress-pill{background:var(--primary-soft);color:var(--primary);font-weight:900;font-size:.8rem;padding:6px 14px;border-radius:999px}
+
+/* Mode tabs inside stages */
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{flex:1;min-width:240px;min-height:60px;padding:10px 16px;border-radius:16px;font-weight:800;font-size:.86rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(27,42,74,.08)}
+.tab.active{background:var(--accent);color:#fff;border-color:#A54320;box-shadow:0 4px 0 #8A3618}
+
+/* Warm-up compare cards */
+.compare-box{background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sent-big{font-size:1.12rem;font-weight:900;color:var(--primary);line-height:1.45}
+.sent-big mark{background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:8px}
+.reveal-box{background:var(--good-soft);border:2px solid var(--good);border-radius:16px;padding:16px 18px;color:#115334;font-size:.88rem;line-height:1.6;display:none}
+.reveal-box.show{display:block;animation:pop .25s ease}
+
+/* Timeline */
+.timeline-box{background:var(--primary-soft);border:2px solid #CBD6E6;border-radius:16px;padding:10px}
+.timeline-svg{width:100%;height:auto;display:block}
+.pulse-dot{transform-box:fill-box;transform-origin:center;animation:pulseDot 1.8s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.2);opacity:.78}}
+
+.rule-box{background:#FAF9F6;border:2px solid var(--line);border-left:6px solid var(--primary);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.rule-title{font-weight:900;font-size:.96rem;color:var(--primary)}
+.rule-formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#fff;padding:7px 12px;border-radius:10px;border:1px solid var(--line);color:var(--accent);font-weight:800}
+.rule-desc{font-size:.82rem;color:var(--ink);line-height:1.5}
+.rule-keywords{font-size:.76rem;color:var(--ink-2)}
+
+/* Puzzle trays */
+.zh-prompt{background:var(--primary-soft);border-left:6px solid var(--accent);border-radius:12px;padding:12px 16px;font-size:.9rem;line-height:1.45}
+.zh-prompt small{display:block;font-size:.72rem;color:var(--ink-2);font-weight:800;margin-bottom:2px}
+.tray-label{font-size:.74rem;font-weight:800;color:var(--ink-2);margin-bottom:6px;display:flex;justify-content:space-between}
+.answer-tray{min-height:102px;background:#F4F7FB;border:3px dashed #9EB1CE;border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;align-content:flex-start}
+.answer-tray.is-good{background:var(--good-soft);border-color:var(--good);border-style:solid;animation:pop .3s ease}
+.answer-tray.is-hint{background:var(--hint-soft);border-color:var(--hint);border-style:solid}
+.tray-placeholder{color:#7D8DA8;font-size:.82rem;font-weight:700;padding:8px 4px}
+.bank-tray{min-height:94px;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+
+.tile{min-height:60px;padding:10px 18px;border-radius:14px;font-size:.92rem;font-weight:800;background:#fff;color:var(--ink);border:2px solid #C6D1E2;box-shadow:0 4px 0 rgba(27,42,74,.14);transition:transform .08s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(27,42,74,.14)}
+.tile.placed{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.tile.correct{background:var(--good);color:#fff;border-color:#146E44;box-shadow:0 4px 0 #105A37}
+
+.feedback{border-radius:14px;padding:12px 15px;font-size:.84rem;line-height:1.5;display:none;border:2px solid transparent}
+.feedback.show{display:block;animation:pop .25s ease}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#115334}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#7E4D08}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.controls .btn{flex:1;min-width:125px}
+
+/* Exit ticket */
+.exit-q{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.exit-opts{display:flex;gap:10px;flex-wrap:wrap}
+.exit-opt{flex:1;min-width:160px;min-height:58px;padding:10px 14px;border-radius:13px;font-weight:800;font-size:.84rem;background:#fff;border:2px solid #C6D1E2;box-shadow:0 3px 0 rgba(27,42,74,.1)}
+.exit-opt.ok{background:var(--good-soft);border-color:var(--good);color:#115334}
+.exit-opt.try{background:var(--hint-soft);border-color:var(--hint);color:#7E4D08}
+
+footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2)}
+@keyframes pop{0%{transform:scale(.97)}55%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.06vw,20px)}
+  body{padding:10px 14px 8px;gap:10px}
+  .card{padding:14px 16px;gap:10px}
+  .btn,.tab,.tile,.stage-btn,.timer-wrap{min-height:52px}
+  .answer-tray,.bank-tray{min-height:78px;padding:8px}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,19px)}
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .grid,.grid-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">英文 · 中學</span>
+    <h1 class="title">時態時間軸與句型拼圖白板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-wrap" aria-label="課堂計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button class="t-mini" data-min="1" type="button">1'</button>
+      <button class="t-mini" data-min="3" type="button">3'</button>
+      <button class="t-mini" data-min="5" type="button">5'</button>
+      <button class="t-mini" id="btnTimerStop" type="button">⏹</button>
+    </div>
+    <button class="btn" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn" id="btnReset" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" role="tablist" aria-label="40分鐘課堂節奏">
+  <button class="stage-btn active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-btn" data-stage="2" type="button">② 互動講解 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<!-- STAGE 1: Warm-up Hook (5') -->
+<section class="stage-panel active" id="stage1">
+  <div class="card" style="flex:1">
+    <div class="card-head">
+      <span class="card-label">① 導入暖身（5 分鐘）· 語境對比引導</span>
+      <span class="badge">全班口頭討論</span>
+    </div>
+    <p style="font-size:.94rem;font-weight:800;color:var(--ink-2)">請比較以下兩句關於澳門生活的英文句子，哪一句表示「她現在仍住在氹仔」？為甚麼？</p>
+    <div class="grid-2" style="flex:0">
+      <div class="compare-box">
+        <span class="badge" style="align-self:flex-start">Sentence A</span>
+        <div class="sent-big">She <mark>lived</mark> in Taipa in 2021.</div>
+        <button class="btn btn-soft" type="button" onclick="window._speak('She lived in Taipa in 2021.')">🔊 朗讀 A 句</button>
+      </div>
+      <div class="compare-box">
+        <span class="badge" style="align-self:flex-start">Sentence B</span>
+        <div class="sent-big">She <mark>has lived</mark> in Taipa since 2021.</div>
+        <button class="btn btn-soft" type="button" onclick="window._speak('She has lived in Taipa since 2021.')">🔊 朗讀 B 句</button>
+      </div>
+    </div>
+    <div class="reveal-box" id="warmupReveal">
+      <strong>💡 概念揭示：</strong>Sentence B（<code>has lived ... since 2021</code>）表示她由 2021 年起<strong>一直住到現在</strong>；Sentence A（<code>lived ... in 2021</code>）只交代 2021 年發生的過去事實，與現在沒有直接延續。<br>
+      👉 接下來我們進入「② 互動講解」，用時間軸一次看清四大中學核心句型！
+    </div>
+    <div class="controls">
+      <button class="btn btn-accent" id="btnWarmupReveal" type="button">👁️ 揭示對比關鍵</button>
+      <button class="btn btn-primary" type="button" onclick="window._goStage(2)">進入 ② 互動講解 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 2: Interactive Teaching Board (15') -->
+<section class="stage-panel" id="stage2">
+  <div class="tabs" id="teachTabs">
+    <button class="tab active" data-rule="pastSimple" type="button">Past Simple 一般過去式</button>
+    <button class="tab" data-rule="presentPerfect" type="button">Present Perfect 現在完成式</button>
+    <button class="tab" data-rule="passive" type="button">Passive Voice 被動語態</button>
+    <button class="tab" data-rule="conditional" type="button">Conditionals 條件句</button>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <span class="card-label">動態時間軸與結構圖示</span>
+        <span class="badge" id="teachBadge">Past Simple</span>
+      </div>
+      <div class="timeline-box">
+        <svg class="timeline-svg" viewBox="0 0 540 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教學時間軸">
+          <defs>
+            <marker id="tArrow" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#51607A"/></marker>
+            <marker id="tAccent" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#C85A32"/></marker>
+            <marker id="tGood" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#1E8E5A"/></marker>
+          </defs>
+          <line x1="36" y1="115" x2="500" y2="115" stroke="#51607A" stroke-width="5" stroke-linecap="round" marker-end="url(#tArrow)"/>
+          <line x1="125" y1="103" x2="125" y2="127" stroke="#51607A" stroke-width="3"/>
+          <line x1="270" y1="98" x2="270" y2="132" stroke="#1B2A4A" stroke-width="4"/>
+          <line x1="415" y1="103" x2="415" y2="127" stroke="#51607A" stroke-width="3"/>
+          <text x="125" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#51607A">PAST 過去</text>
+          <text x="270" y="156" text-anchor="middle" font-size="17" font-weight="900" fill="#1B2A4A">NOW 現在</text>
+          <text x="415" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#51607A">FUTURE 將來</text>
+          <g id="teachOverlay"></g>
+        </svg>
+      </div>
+      <div class="rule-box">
+        <div class="rule-title" id="teachRuleTitle"></div>
+        <div class="rule-formula" id="teachRuleFormula"></div>
+        <div class="rule-desc" id="teachRuleDesc"></div>
+        <div class="rule-keywords" id="teachRuleKw"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-label">白板示範拆句（教師帶領全班分析）</span>
+        <span class="progress-pill">例句拆解</span>
+      </div>
+      <div class="compare-box" style="gap:12px">
+        <div style="font-size:.76rem;font-weight:800;color:var(--ink-2)">完整示範句</div>
+        <div class="sent-big" id="teachExEn"></div>
+        <div style="font-size:.86rem;color:var(--ink-2);font-weight:700" id="teachExZh"></div>
+      </div>
+      <div class="rule-box" style="border-left-color:var(--accent)">
+        <div class="rule-title" style="color:var(--accent)">⚠️ 常見中學生易錯點</div>
+        <div class="rule-desc" id="teachMistake"></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-soft" id="btnTeachSpeak" type="button">🔊 朗讀示範句</button>
+        <button class="btn btn-primary" type="button" onclick="window._goStage(3)">進入 ③ 實作挑戰 →</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 3: Classroom Practice / Puzzle Challenge (15') -->
+<section class="stage-panel" id="stage3">
+  <nav class="tabs" role="tablist" aria-label="難度模式">
+    <button class="tab active" id="tabBasic" type="button">基礎（Past Simple vs Present Perfect）</button>
+    <button class="tab" id="tabAdv" type="button">進階（Passive Voice &amp; Conditionals）</button>
+  </nav>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <span class="card-label">本題時態時間軸參考</span>
+        <span class="badge" id="tenseBadge">Past Simple</span>
+      </div>
+      <div class="timeline-box">
+        <svg class="timeline-svg" viewBox="0 0 540 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="實作時間軸">
+          <defs>
+            <marker id="pArrow" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#51607A"/></marker>
+            <marker id="pAccent" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#C85A32"/></marker>
+            <marker id="pGood" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#1E8E5A"/></marker>
+          </defs>
+          <line x1="36" y1="115" x2="500" y2="115" stroke="#51607A" stroke-width="5" stroke-linecap="round" marker-end="url(#pArrow)"/>
+          <line x1="125" y1="103" x2="125" y2="127" stroke="#51607A" stroke-width="3"/>
+          <line x1="270" y1="98" x2="270" y2="132" stroke="#1B2A4A" stroke-width="4"/>
+          <line x1="415" y1="103" x2="415" y2="127" stroke="#51607A" stroke-width="3"/>
+          <text x="125" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#51607A">PAST 過去</text>
+          <text x="270" y="156" text-anchor="middle" font-size="17" font-weight="900" fill="#1B2A4A">NOW 現在</text>
+          <text x="415" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#51607A">FUTURE 將來</text>
+          <g id="timelineOverlay"></g>
+        </svg>
+      </div>
+      <div class="rule-box">
+        <div class="rule-title" id="ruleTitle"></div>
+        <div class="rule-formula" id="ruleFormula"></div>
+        <div class="rule-desc" id="ruleDesc"></div>
+        <div class="rule-keywords" id="ruleKeywords"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-label">點擊詞塊拼出正確英文句子</span>
+        <span class="progress-pill" id="progressPill">第 1 / 6 題</span>
+      </div>
+      <div class="zh-prompt">
+        <small>中文情境與句意提示</small>
+        <span id="zhText"></span>
+      </div>
+      <div>
+        <div class="tray-label">
+          <span>作答區（點擊已放詞塊可收回）</span>
+          <span id="scoreText">已完成：0 / 6 題</span>
+        </div>
+        <div class="answer-tray" id="answerTray"></div>
+      </div>
+      <div>
+        <div class="tray-label"><span>詞塊區（點擊加入作答區）</span></div>
+        <div class="bank-tray" id="bankTray"></div>
+      </div>
+      <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+      <div class="controls">
+        <button class="btn btn-soft" id="btnSpeak" type="button">🔊 朗讀例句</button>
+        <button class="btn btn-hint" id="btnHint" type="button">💡 提示</button>
+        <button class="btn btn-primary" id="btnCheck" type="button">✓ 核對答案</button>
+        <button class="btn btn-good" id="btnNext" type="button">下一題 →</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 4: Exit Ticket & Summary (5') -->
+<section class="stage-panel" id="stage4">
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <span class="card-label">④ 總結檢核（5 分鐘）· 離堂快速測驗</span>
+        <span class="badge">舉手快答</span>
+      </div>
+      <div id="exitList" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <span class="card-label">本堂核心文法口訣</span>
+        <span class="progress-pill" id="finalSummaryPill">拼圖進度：0 / 12 題</span>
+      </div>
+      <div class="rule-box">
+        <div class="rule-title">1. Past Simple vs Present Perfect</div>
+        <div class="rule-desc">看到明確過去時間（<code>yesterday / ago / in 2021</code>）→ 用 <strong>V2</strong>；看到 <code>since / for / yet / already</code> → 用 <strong>have/has + V3</strong>。</div>
+      </div>
+      <div class="rule-box" style="border-left-color:var(--accent)">
+        <div class="rule-title" style="color:var(--accent)">2. Passive Voice 被動語態</div>
+        <div class="rule-desc">先看主語是否「動作承受者」，再選正確時態的 <strong>be + V3</strong>（<code>is / was / has been + V3</code>）。</div>
+      </div>
+      <div class="rule-box" style="border-left-color:var(--good)">
+        <div class="rule-title" style="color:var(--good)">3. Conditionals 條件句</div>
+        <div class="rule-desc">Type 1（可能發生）：<code>If + Present, will + V</code>；Type 2（假設想像）：<code>If + Past, would + V</code>。</div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  const RULES = {
+    pastSimple: {
+      badge: "Past Simple 一般過去式",
+      title: "Past Simple 一般過去式",
+      formula: "Subject + V-ed / V2 (+ specific past time)",
+      desc: "動作發生並結束於過去的明確時間點，與現在沒有直接延續關係。",
+      keywords: "yesterday, last Friday, in 2021, ten minutes ago",
+      exEn: "Our class visited the Macao Science Center last Friday.",
+      exZh: "我們班上星期五參觀了澳門科學館。",
+      mistake: "誤用 have visited 配 last Friday。只要出現明確過去時間點，必須使用一般過去式 V2。"
+    },
+    presentPerfect: {
+      badge: "Present Perfect 現在完成式",
+      title: "Present Perfect 現在完成式",
+      formula: "Subject + have / has + Past Participle (V3)",
+      desc: "動作從過去開始並延續至今，或過去經驗對現在仍有影響。",
+      keywords: "since, for, already, yet, ever, recently",
+      exEn: "We have practised for the school concert for three weeks.",
+      exZh: "我們已經為這次校慶排練了三個星期。",
+      mistake: "忘記第三人稱單數用 has（She has lived），或混淆 since（起點）與 for（一段時間）。"
+    },
+    passive: {
+      badge: "Passive Voice 被動語態",
+      title: "Passive Voice 被動語態",
+      formula: "Subject + be (is / was / has been) + V3 (+ by ...)",
+      desc: "強調動作的承受者或結果，常見於新聞報道、說明文與校園公告。",
+      keywords: "was designed, are used, has been uploaded",
+      exEn: "The new library was designed by a local architect.",
+      exZh: "這座新圖書館是由本地建築師設計的。",
+      mistake: "漏掉 be 動詞（誤寫成 The library designed by...），或未將動詞轉成過去分詞 V3。"
+    },
+    conditional: {
+      badge: "Conditionals 條件句",
+      title: "Conditionals 條件句（Type 1 / Type 2）",
+      formula: "If + Present → will + V  ｜  If + Past → would + V",
+      desc: "由條件子句推導結果，注意真實可能（Type 1）與假設想像（Type 2）的時態配對。",
+      keywords: "If ... will (真實可能) · If ... had/were ... would (假設)",
+      exEn: "If it doesn't rain tomorrow, we will hike near Hac Sa Beach.",
+      exZh: "如果明天不下雨，我們就會去黑沙海灘遠足。",
+      mistake: "在 If 子句內誤加 will（誤寫成 If it won't rain...）。切記 If 子句不可用 will。"
+    }
+  };
+
+  const DATA = {
+    basic: [
+      { rule: "pastSimple", zh: "我們班上星期五參觀了澳門科學館。", chunks: ["Our class", "visited", "the Macao Science Center", "last Friday."], hint: "句尾有明確過去時間 last Friday，動詞直接用過去式 visited。", explain: "last Friday 是過去明確時間點，所以用一般過去式 visited。" },
+      { rule: "presentPerfect", zh: "她自二零二一年起就一直住在氹仔。", chunks: ["She", "has lived", "in Taipa", "since 2021."], hint: "有 since 2021 表示延續到現在，主語 She 配 has + 過去分詞。", explain: "since 2021 連結過去與現在，使用現在完成式 has lived。" },
+      { rule: "pastSimple", zh: "陳老師十分鐘前把工作紙發給了我們。", chunks: ["Mr. Chan", "gave", "us", "the worksheets", "ten minutes ago."], hint: "ten minutes ago 是明確的過去時間，give 的過去式是 gave。", explain: "... ago 搭配一般過去式 gave。" },
+      { rule: "presentPerfect", zh: "你已經完成英文簡報了嗎？", chunks: ["Have you", "finished", "your English presentation", "yet?"], hint: "疑問句配 yet，用 Have you + 過去分詞開頭。", explain: "疑問句搭配 yet 詢問至今是否完成，用 Have you finished ... yet?" },
+      { rule: "pastSimple", zh: "昨晚因為下大雨，他們取消了戶外比賽。", chunks: ["They", "cancelled", "the outdoor match", "because it rained", "last night."], hint: "last night 表示昨晚，前後動作都用過去式。", explain: "last night 鎖定過去時間，cancelled 與 rained 都用一般過去式。" },
+      { rule: "presentPerfect", zh: "我們已經為這次校慶排練了三個星期。", chunks: ["We", "have practised", "for the school concert", "for three weeks."], hint: "for three weeks 表示持續一段時間到現在，用 We have + 過去分詞。", explain: "for + 一段時間（延續至今）配現在完成式 have practised。" }
+    ],
+    adv: [
+      { rule: "passive", zh: "這座新圖書館是由本地建築師設計的。", chunks: ["The new library", "was designed", "by", "a local architect."], hint: "主語是「新圖書館」（被設計），用過去被動式 was + V3。", explain: "圖書館是承受者且建於過去，用 was designed by ..." },
+      { rule: "conditional", zh: "如果明天不下雨，我們就會去黑沙海灘遠足。", chunks: ["If it", "doesn't rain", "tomorrow,", "we will hike", "near Hac Sa Beach."], hint: "Type 1 條件句：If 子句用現在式，主句用 will + 原形動詞。", explain: "If 子句雖指明天仍用現在式 doesn't rain，主句用 will hike。" },
+      { rule: "passive", zh: "學生平板電腦每個課堂都會用來做互動練習。", chunks: ["Student tablets", "are used", "for interactive tasks", "in every lesson."], hint: "every lesson 表示日常習慣，複數主語配 are + V3。", explain: "常態事實的被動語態用一般現在被動式 are used。" },
+      { rule: "conditional", zh: "如果我有多一點時間，我會學習葡語。", chunks: ["If I", "had", "more free time,", "I would learn", "Portuguese."], hint: "Type 2 條件句（假設）：If + 過去式，主句用 would + 原形。", explain: "與現況不同的想像，用 If I had ..., I would learn ..." },
+      { rule: "passive", zh: "最新的比賽時間表已經上載到學校網站。", chunks: ["The latest schedule", "has been uploaded", "to", "the school website."], hint: "「已經被上載」用現在完成被動式：has been + V3。", explain: "已完成且結果影響現在的被動動作，用 has been uploaded。" },
+      { rule: "conditional", zh: "如果我們減少使用即棄膠樽，澳門會變得更潔淨。", chunks: ["If we", "use", "fewer plastic bottles,", "Macao will become", "much cleaner."], hint: "真實可行的環保條件句：If we + 現在式，主句用 will become。", explain: "Type 1 Conditional：If we use ..., Macao will become ..." }
+    ]
+  };
+
+  const EXIT_QS = [
+    { q: "1. My brother ____ to Hong Kong yesterday morning.", opts: ["went", "has gone"], ans: 0, tip: "yesterday morning 是明確過去時間，選一般過去式 went。" },
+    { q: "2. These electric buses ____ in Macao every day.", opts: ["use", "are used"], ans: 1, tip: "巴士是「被使用」，要用被動語態 are used。" },
+    { q: "3. If she ____ hard, she will pass the English oral exam.", opts: ["practises", "will practise"], ans: 0, tip: "Type 1 條件句的 If 子句用一般現在式 practises，不加 will。" }
+  ];
+
+  let stage = 1, teachRule = "pastSimple", mode = "basic", idx = 0, bank = [], answer = [], hintLevel = 0;
+  let solvedAll = new Set();
+  let timerSec = 0, timerId = null;
+
+  const $ = id => document.getElementById(id);
+
+  function playDing(high){
+    try{
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      const ctx = new Ctx(), now = ctx.currentTime;
+      (high ? [587.33, 880] : [523.25, 659.25]).forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.09);
+        g.gain.setValueAtTime(0.001, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.13, now + i * 0.09 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.35);
+      });
+    }catch(e){}
+  }
+
+  function speak(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB"; u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  window._speak = speak;
+
+  /* Timer */
+  function updateTimerDisplay(){
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    const el = $("timerDisplay");
+    el.textContent = `⏱ ${m}:${s}`;
+    el.classList.toggle("urgent", timerSec > 0 && timerSec <= 10);
+  }
+  function stopTimer(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    document.querySelectorAll(".t-mini[data-min]").forEach(b => b.classList.remove("running"));
+  }
+  document.querySelectorAll(".t-mini[data-min]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopTimer();
+      timerSec = Number(btn.dataset.min) * 60;
+      btn.classList.add("running");
+      updateTimerDisplay();
+      timerId = setInterval(() => {
+        if(timerSec > 0){
+          timerSec--;
+          updateTimerDisplay();
+          if(timerSec === 0){ stopTimer(); playDing(true); }
+        }
+      }, 1000);
+    });
+  });
+  $("btnTimerStop").addEventListener("click", () => { stopTimer(); timerSec = 0; updateTimerDisplay(); });
+
+  /* Stage switching */
+  function goStage(n){
+    stage = n;
+    document.querySelectorAll(".stage-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.stage) === n));
+    document.querySelectorAll(".stage-panel").forEach((p, i) => p.classList.toggle("active", i + 1 === n));
+    $("finalSummaryPill").textContent = `拼圖進度：${solvedAll.size} / 12 題`;
+  }
+  window._goStage = goStage;
+  document.querySelectorAll(".stage-btn").forEach(b => b.addEventListener("click", () => goStage(Number(b.dataset.stage))));
+
+  $("btnWarmupReveal").addEventListener("click", () => {
+    $("warmupReveal").classList.toggle("show");
+    playDing(false);
+  });
+
+  /* Timeline SVG builder */
+  function timelineSvgMarkup(ruleKey, arrowAccent, arrowGood){
+    if(ruleKey === "pastSimple"){
+      return `
+        <circle cx="155" cy="115" r="17" fill="#FBECE6" stroke="#C85A32" stroke-width="4" class="pulse-dot"/>
+        <circle cx="155" cy="115" r="7" fill="#C85A32"/>
+        <rect x="82" y="32" width="146" height="40" rx="12" fill="#1B2A4A"/>
+        <text x="155" y="57" text-anchor="middle" font-size="14" font-weight="800" fill="#FFF">過去已完成動作</text>
+        <line x1="155" y1="72" x2="155" y2="96" stroke="#C85A32" stroke-width="3" stroke-dasharray="4 4"/>
+      `;
+    }
+    if(ruleKey === "presentPerfect"){
+      return `
+        <rect x="135" y="104" width="135" height="22" rx="11" fill="#E2F5EC" stroke="#1E8E5A" stroke-width="3"/>
+        <path d="M 142 82 Q 205 46 264 82" fill="none" stroke="#1E8E5A" stroke-width="4.5" marker-end="url(#${arrowGood})"/>
+        <circle cx="140" cy="115" r="9" fill="#1E8E5A"/>
+        <circle cx="270" cy="115" r="14" fill="#E2F5EC" stroke="#1E8E5A" stroke-width="4" class="pulse-dot"/>
+        <rect x="148" y="20" width="146" height="36" rx="11" fill="#1E8E5A"/>
+        <text x="221" y="43" text-anchor="middle" font-size="14" font-weight="800" fill="#FFF">過去延續／影響現在</text>
+      `;
+    }
+    if(ruleKey === "passive"){
+      return `
+        <rect x="68" y="30" width="140" height="44" rx="12" fill="#EEF2F7" stroke="#1B2A4A" stroke-width="3"/>
+        <text x="138" y="57" text-anchor="middle" font-size="14" font-weight="800" fill="#1B2A4A">動作承受者 (主語)</text>
+        <path d="M 330 52 L 214 52" stroke="#C85A32" stroke-width="4.5" marker-end="url(#${arrowAccent})"/>
+        <rect x="336" y="30" width="134" height="44" rx="12" fill="#FBECE6" stroke="#C85A32" stroke-width="3"/>
+        <text x="403" y="57" text-anchor="middle" font-size="14" font-weight="800" fill="#C85A32">be + V3 (被動)</text>
+        <circle cx="270" cy="115" r="13" fill="#FBECE6" stroke="#C85A32" stroke-width="4" class="pulse-dot"/>
+      `;
+    }
+    return `
+      <rect x="115" y="28" width="132" height="42" rx="12" fill="#FDF2DC" stroke="#D98A1F" stroke-width="3"/>
+      <text x="181" y="54" text-anchor="middle" font-size="14" font-weight="800" fill="#7E4D08">IF 假設條件</text>
+      <path d="M 252 49 L 318 49" stroke="#C85A32" stroke-width="4.5" marker-end="url(#${arrowAccent})"/>
+      <rect x="326" y="28" width="150" height="42" rx="12" fill="#EEF2F7" stroke="#1B2A4A" stroke-width="3"/>
+      <text x="401" y="54" text-anchor="middle" font-size="14" font-weight="800" fill="#1B2A4A">will / would 結果</text>
+      <circle cx="415" cy="115" r="14" fill="#EEF2F7" stroke="#1B2A4A" stroke-width="4" class="pulse-dot"/>
+    `;
+  }
+
+  /* Stage 2 Teaching Board */
+  function renderTeach(){
+    const r = RULES[teachRule];
+    $("teachBadge").textContent = r.badge;
+    $("teachRuleTitle").textContent = r.title;
+    $("teachRuleFormula").textContent = r.formula;
+    $("teachRuleDesc").textContent = r.desc;
+    $("teachRuleKw").innerHTML = "<strong>常見時間／句型標誌：</strong>" + r.keywords;
+    $("teachExEn").textContent = r.exEn;
+    $("teachExZh").textContent = r.exZh;
+    $("teachMistake").textContent = r.mistake;
+    $("teachOverlay").innerHTML = timelineSvgMarkup(teachRule, "tAccent", "tGood");
+  }
+  document.querySelectorAll("#teachTabs .tab").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#teachTabs .tab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      teachRule = b.dataset.rule;
+      renderTeach();
+    });
+  });
+  $("btnTeachSpeak").addEventListener("click", () => speak(RULES[teachRule].exEn));
+
+  /* Stage 3 Puzzle */
+  function shuffle(arr){
+    const copy = arr.map((text, origIdx) => ({ text, id: origIdx }));
+    for(let i = copy.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    if(copy.every((x, i) => x.id === i) && copy.length > 1) [copy[0], copy[1]] = [copy[1], copy[0]];
+    return copy;
+  }
+  function currentList(){ return DATA[mode]; }
+  function currentQ(){ return currentList()[idx]; }
+  function countModeSolved(){ return [...solvedAll].filter(k => k.startsWith(mode + "-")).length; }
+
+  function showFeedback(kind, html){
+    const fb = $("feedbackBox");
+    fb.className = "feedback show " + kind;
+    fb.innerHTML = html;
+  }
+  function clearFeedback(){
+    $("feedbackBox").className = "feedback";
+    $("feedbackBox").innerHTML = "";
+    $("answerTray").classList.remove("is-good", "is-hint");
+  }
+
+  function renderTrays(isGood){
+    const elA = $("answerTray"), elB = $("bankTray");
+    elA.innerHTML = "";
+    if(answer.length === 0){
+      const ph = document.createElement("span");
+      ph.className = "tray-placeholder";
+      ph.textContent = "點擊下方詞塊，按順序組成完整英文句子…";
+      elA.appendChild(ph);
+    }else{
+      answer.forEach((item, pos) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tile placed" + (isGood ? " correct" : "");
+        b.textContent = item.text;
+        b.addEventListener("click", () => {
+          if(elA.classList.contains("is-good")) return;
+          answer.splice(pos, 1); bank.push(item);
+          clearFeedback(); renderTrays(false);
+        });
+        elA.appendChild(b);
+      });
+    }
+    elB.innerHTML = "";
+    bank.forEach((item, pos) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tile"; b.textContent = item.text;
+      b.addEventListener("click", () => {
+        if(elA.classList.contains("is-good")) return;
+        bank.splice(pos, 1); answer.push(item);
+        clearFeedback(); renderTrays(false);
+      });
+      elB.appendChild(b);
+    });
+  }
+
+  function loadQuestion(){
+    const q = currentQ(), r = RULES[q.rule];
+    hintLevel = 0; answer = []; bank = shuffle(q.chunks);
+    $("zhText").textContent = q.zh;
+    $("progressPill").textContent = `第 ${idx + 1} / ${currentList().length} 題`;
+    $("scoreText").textContent = `本模式已完成：${countModeSolved()} / ${currentList().length} 題`;
+    $("tenseBadge").textContent = r.badge;
+    $("ruleTitle").textContent = r.title;
+    $("ruleFormula").textContent = r.formula;
+    $("ruleDesc").textContent = r.desc;
+    $("ruleKeywords").innerHTML = "<strong>常見標誌：</strong>" + r.keywords;
+    $("timelineOverlay").innerHTML = timelineSvgMarkup(q.rule, "pAccent", "pGood");
+    clearFeedback();
+    renderTrays(false);
+  }
+
+  $("btnCheck").addEventListener("click", () => {
+    const q = currentQ();
+    if(answer.length < q.chunks.length){
+      $("answerTray").classList.add("is-hint");
+      showFeedback("hint", `<strong>溫馨提示：</strong>還有 ${q.chunks.length - answer.length} 個詞塊未放進作答區。`);
+      return;
+    }
+    if(answer.map(x => x.text).join(" ") === q.chunks.join(" ")){
+      solvedAll.add(mode + "-" + idx);
+      $("scoreText").textContent = `本模式已完成：${countModeSolved()} / ${currentList().length} 題`;
+      $("answerTray").classList.remove("is-hint");
+      $("answerTray").classList.add("is-good");
+      renderTrays(true);
+      showFeedback("good", `<strong>答對了！</strong>${q.explain}`);
+      playDing(true);
+    }else{
+      $("answerTray").classList.add("is-hint");
+      let diff = 0;
+      while(diff < q.chunks.length && answer[diff].text === q.chunks[diff]) diff++;
+      showFeedback("hint", `<strong>差一點點！</strong>第 ${diff + 1} 個位置可再調整。${q.hint}`);
+    }
+  });
+
+  $("btnHint").addEventListener("click", () => {
+    const q = currentQ();
+    if(hintLevel === 0){
+      hintLevel = 1;
+      showFeedback("hint", `<strong>文法小提示：</strong>${q.hint}`);
+    }else{
+      let p = 0;
+      while(p < answer.length && answer[p].text === q.chunks[p]) p++;
+      if(p < answer.length) bank.push(...answer.splice(p));
+      if(p < q.chunks.length){
+        const bi = bank.findIndex(x => x.text === q.chunks[p]);
+        if(bi !== -1) answer.push(bank.splice(bi, 1)[0]);
+      }
+      renderTrays(false);
+      showFeedback("hint", `<strong>已放好第 ${answer.length} 個詞塊：</strong>「${answer[answer.length - 1].text}」，試著接上其餘詞塊！`);
+    }
+  });
+
+  $("btnSpeak").addEventListener("click", () => speak(currentQ().chunks.join(" ")));
+  $("btnNext").addEventListener("click", () => { idx = (idx + 1) % currentList().length; loadQuestion(); });
+
+  $("tabBasic").addEventListener("click", () => {
+    mode = "basic"; idx = 0;
+    $("tabBasic").classList.add("active"); $("tabAdv").classList.remove("active");
+    loadQuestion();
+  });
+  $("tabAdv").addEventListener("click", () => {
+    mode = "adv"; idx = 0;
+    $("tabAdv").classList.add("active"); $("tabBasic").classList.remove("active");
+    loadQuestion();
+  });
+
+  /* Stage 4 Exit Ticket */
+  function renderExit(){
+    const wrap = $("exitList");
+    wrap.innerHTML = "";
+    EXIT_QS.forEach(item => {
+      const box = document.createElement("div");
+      box.className = "exit-q";
+      const stem = document.createElement("div");
+      stem.style.fontWeight = "800";
+      stem.textContent = item.q;
+      const opts = document.createElement("div");
+      opts.className = "exit-opts";
+      const tip = document.createElement("div");
+      tip.className = "feedback";
+      item.opts.forEach((opt, oi) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "exit-opt"; b.textContent = opt;
+        b.addEventListener("click", () => {
+          opts.querySelectorAll(".exit-opt").forEach(x => x.classList.remove("ok", "try"));
+          if(oi === item.ans){
+            b.classList.add("ok");
+            tip.className = "feedback show good";
+            tip.innerHTML = "<strong>✓ 正確！</strong>" + item.tip;
+            playDing(true);
+          }else{
+            b.classList.add("try");
+            tip.className = "feedback show hint";
+            tip.innerHTML = "<strong>💡 再想想：</strong>" + item.tip;
+          }
+        });
+        opts.appendChild(b);
+      });
+      box.append(stem, opts, tip);
+      wrap.appendChild(box);
+    });
+  }
+
+  $("btnReset").addEventListener("click", () => {
+    stopTimer(); timerSec = 0; updateTimerDisplay();
+    solvedAll.clear(); idx = 0;
+    $("warmupReveal").classList.remove("show");
+    renderTeach(); loadQuestion(); renderExit(); goStage(1);
+  });
+
+  $("btnFullscreen").addEventListener("click", () => {
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }catch(e){}
+  });
+
+  renderTeach();
+  loadQuestion();
+  renderExit();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>互動電路實驗室（串並聯與歐姆定律）</title>
+<style>
+:root{
+  --bg:#F3F7F7; --card:#FFFFFF; --ink:#132A3E; --ink-2:#4B6478; --line:#D5E3E4;
+  --primary:#0D9488; --primary-soft:#D9F4F0; --good:#0F9D78; --good-soft:#DCF7EF;
+  --hint:#D97706; --hint-soft:#FEF3C7; --accent:#D97706; --accent-soft:#FEF3C7;
+  --radius:22px; --shadow:0 6px 0 rgba(19,42,62,.08), 0 14px 28px rgba(19,42,62,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);}
+body{min-height:100vh;display:flex;flex-direction:column;padding:14px 22px 12px;gap:12px;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.chip{background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:.7rem;padding:5px 13px;border-radius:999px;border:2px solid rgba(13,148,136,.25);}
+h1{font-size:1.12rem;font-weight:900;}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+.timer-box{
+  display:inline-flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);
+  border-radius:16px;padding:4px 8px;box-shadow:0 4px 0 rgba(19,42,62,.09);min-height:56px;
+}
+.timer-readout{font-size:.76rem;font-weight:900;color:var(--ink);min-width:68px;text-align:center;cursor:pointer;padding:4px 6px;border-radius:10px;font-variant-numeric:tabular-nums;}
+.timer-readout.running{background:var(--primary-soft);color:var(--primary);}
+.timer-readout.done{background:var(--accent-soft);color:var(--accent);animation:pop .4s ease infinite alternate;}
+.t-btn{min-width:40px;min-height:42px;border:none;border-radius:10px;background:#EBF2F2;color:var(--ink-2);font:inherit;font-size:.66rem;font-weight:800;cursor:pointer;touch-action:manipulation;padding:0 6px;}
+.t-btn.active{background:var(--primary);color:#fff;}
+
+.btn{
+  min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:.75rem;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 5px 0 rgba(19,42,62,.1);transition:transform .08s,box-shadow .08s;touch-action:manipulation;user-select:none;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(19,42,62,.1);}
+.btn-primary{background:var(--primary);color:#fff;border-color:#0F766E;box-shadow:0 5px 0 #115E59;}
+.btn-primary:active{box-shadow:0 1px 0 #115E59;}
+.btn-good{background:var(--good);color:#fff;border-color:#0B7A5D;box-shadow:0 5px 0 #09634B;}
+.btn-warn{background:var(--accent);color:#fff;border-color:#B45309;box-shadow:0 5px 0 #92400E;}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.stage-tab{
+  min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);
+  color:var(--ink-2);font:inherit;font-size:.75rem;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 rgba(19,42,62,.07);touch-action:manipulation;padding:6px 10px;
+}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:#0F766E;box-shadow:0 4px 0 #115E59;}
+.stage-tab.active[data-stage="3"]{background:var(--accent);border-color:#B45309;box-shadow:0 4px 0 #92400E;}
+.stage-tab.active[data-stage="4"]{background:#132A3E;border-color:#0B1A28;box-shadow:0 4px 0 #08131E;}
+
+.stage-panel{display:none;flex:1;gap:16px;align-items:stretch;}
+.stage-panel.show{display:grid;grid-template-columns:1.22fr 1fr;}
+.card{
+  background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+
+.sub-tabs{display:flex;gap:8px;}
+.sub-tab{
+  flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);background:#F3F7F7;
+  color:var(--ink-2);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;touch-action:manipulation;
+}
+.sub-tab.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary);}
+
+/* Circuit Stage */
+.circuit-stage{
+  flex:1;min-height:320px;background:#132A3E;border:3px solid #224460;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+.circuit-stage svg{width:100%;height:100%;max-height:54vh;display:block;}
+.stage-tip{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.68rem;font-weight:800;color:var(--ink-2);}
+
+/* Sliders */
+.controls{display:flex;flex-direction:column;gap:8px;}
+.slider-row{background:#F3F7F7;border:2px solid var(--line);border-radius:16px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.78rem;}
+.param-val{color:var(--primary);font-weight:900;font-size:.9rem;font-variant-numeric:tabular-nums;}
+.slider-track-row{display:flex;align-items:center;gap:10px;}
+.step-btn{
+  min-width:52px;min-height:48px;border-radius:13px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:1.05rem;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 rgba(19,42,62,.1);touch-action:manipulation;flex-shrink:0;
+}
+.step-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(19,42,62,.1);}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;cursor:pointer;touch-action:manipulation;}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:999px;background:var(--line);border:1px solid #BDD2D4;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--primary);border:4px solid #fff;box-shadow:0 3px 8px rgba(19,42,62,.28);margin-top:-12px;}
+input[type=range]::-moz-range-track{height:14px;border-radius:999px;background:var(--line);border:1px solid #BDD2D4;}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--primary);border:4px solid #fff;box-shadow:0 3px 8px rgba(19,42,62,.28);}
+
+.ohm-box{background:var(--primary-soft);border:2px solid rgba(13,148,136,.28);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;}
+.ohm-title{font-size:.66rem;font-weight:900;color:var(--primary);}
+.ohm-formula{font-size:.8rem;font-weight:900;color:var(--ink);line-height:1.45;font-variant-numeric:tabular-nums;}
+
+/* Fault Quiz */
+.fault-panel{display:none;flex-direction:column;gap:10px;flex:1;}
+.fault-panel.show{display:flex;}
+.fault-banner{background:var(--accent-soft);border:2px solid rgba(217,119,6,.35);border-radius:16px;padding:12px 14px;}
+.fault-num{font-size:.68rem;font-weight:900;color:#92400E;margin-bottom:4px;}
+.fault-desc{font-size:.8rem;font-weight:900;color:var(--ink);line-height:1.4;}
+
+.opt-list,.opt-grid{display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  min-height:58px;width:100%;text-align:left;padding:10px 16px;border-radius:16px;
+  border:3px solid var(--line);background:#F8FAFA;color:var(--ink);font:inherit;
+  font-size:.76rem;font-weight:800;cursor:pointer;box-shadow:0 4px 0 rgba(19,42,62,.07);touch-action:manipulation;
+}
+.opt-btn:active{transform:translateY(3px);}
+.opt-btn.good{background:var(--good-soft);border-color:var(--good);color:#095C46;animation:pop .25s ease;}
+.opt-btn.hint{background:var(--hint-soft);border-color:var(--hint);color:#8A4B00;animation:pop .25s ease;}
+
+/* Warmup & Summary */
+.hero-q{background:var(--primary-soft);border:2px solid rgba(13,148,136,.25);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+.hero-tag{font-size:.7rem;font-weight:900;color:var(--primary);}
+.hero-text{font-size:.9rem;font-weight:900;line-height:1.45;}
+.hero-sub{font-size:.74rem;font-weight:700;color:var(--ink-2);line-height:1.5;}
+.note-tile{background:#F3F7F7;border:2px solid var(--line);border-radius:16px;padding:12px 14px;}
+.note-k{font-size:.68rem;font-weight:900;color:var(--primary);margin-bottom:4px;}
+.note-v{font-size:.78rem;font-weight:800;color:var(--ink);line-height:1.45;}
+
+.feedback{border-radius:16px;padding:10px 14px;font-size:.76rem;font-weight:800;line-height:1.4;display:none;}
+.feedback.show{display:block;animation:pop .25s ease;}
+.feedback.good{background:var(--good-soft);border:2px solid var(--good);color:#095C46;}
+.feedback.hint{background:var(--hint-soft);border:2px solid var(--hint);color:#8A4B00;}
+
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.08vw,20px);}
+  body{padding:8px 14px;gap:8px;}
+  .btn,.stage-tab,.opt-btn{min-height:46px;}
+  .timer-box{min-height:46px;}
+  .step-btn{min-height:42px;min-width:46px;}
+  .card{padding:12px;gap:8px;}
+  .circuit-stage{min-height:250px;}
+}
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:1fr 1fr;}
+  .stage-panel.show{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">科學 · 物理電路</span>
+    <h1>互動電路實驗室（串並聯與歐姆定律）</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-box" title="白板課堂計時器">
+      <span class="timer-readout" id="timerReadout">⏱ 00:00</span>
+      <button class="t-btn" data-min="1">1'</button>
+      <button class="t-btn" data-min="3">3'</button>
+      <button class="t-btn" data-min="5">5'</button>
+    </div>
+    <button class="btn" id="btnReset">↺ 重新開始</button>
+    <button class="btn" id="btnFullscreen">⛶ 全螢幕</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40分鐘課堂四階段">
+  <button class="stage-tab" data-stage="1">① 導入暖身 (5')</button>
+  <button class="stage-tab active" data-stage="2">② 互動探索 (15')</button>
+  <button class="stage-tab" data-stage="3">③ 實作挑戰 (15')</button>
+  <button class="stage-tab" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<!-- Stage 1: Warm-up -->
+<section class="stage-panel" id="panelWarmup">
+  <div class="card">
+    <div class="hero-q">
+      <div class="hero-tag">① 課堂導入（5 分鐘）· 課室電燈生活觀察</div>
+      <div class="hero-text">我哋課室天花板上面有好多支光管，如果其中一支光管燒咗，其餘光管依然會繼續發光！咁代表課室嘅照明電路係用「串聯」定「並聯」駁埋一齊？</div>
+      <div class="hero-sub">👨‍🏫 老師引導：請同學比較聖誕燈飾（舊式壞一粒全條熄）與家居插座，再點選右邊預測！</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">🎯 本節 40 分鐘實驗目標</div>
+      <div class="note-v">1. 比較串聯與並聯電路中電流（I）、電壓（V）與燈泡亮度的差異。<br>2. 應用歐姆定律 I = V / R_總 預測改動電壓或電阻後的電流變化。<br>3. 透過電流錶、電壓錶讀數診斷斷路、開關未合與局部短路故障。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.82rem;font-weight:900;">🗳️ 全班快速預測：課室電燈採用哪種接法？</div>
+    <div class="opt-grid" id="warmupOpts">
+      <button class="opt-btn" data-ok="0">A. 串聯電路：所有光管共用同一條路徑，較慳電線</button>
+      <button class="opt-btn" data-ok="1">B. 並聯電路：每條支路獨立運作，壞一支唔會影響其他光管</button>
+      <button class="opt-btn" data-ok="0">C. 兩者無分別，只要開關合上就一定全部著</button>
+    </div>
+    <div class="feedback" id="warmupFb"></div>
+    <button class="btn btn-primary" id="btnGoExplore" style="margin-top:auto;">➔ 進入「② 互動探索」做電路實驗</button>
+  </div>
+</section>
+
+<!-- Stage 2 & 3: Circuit Lab & Fault Diagnosis -->
+<main class="stage-panel show" id="panelCircuit">
+  <section class="card">
+    <div class="circuit-stage">
+      <svg id="circuitSvg" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" aria-label="互動電路圖"></svg>
+    </div>
+    <div class="stage-tip">
+      <span>💡 提示：可直接點擊圖中「開關」切換通斷，觀察燈泡亮度與黃色電流流動速度！</span>
+      <button class="btn btn-good" id="btnSwitch" style="min-height:46px;padding:6px 14px;font-size:.72rem;">🔌 開關：已閉合</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div id="labPanel" style="display:flex;flex-direction:column;gap:10px;flex:1;">
+      <div class="sub-tabs" id="circuitTabs">
+        <button class="sub-tab active" data-circuit="series">串聯電路</button>
+        <button class="sub-tab" data-circuit="parallel">並聯電路</button>
+      </div>
+      <div class="controls" id="slidersBox"></div>
+      <div class="ohm-box">
+        <div class="ohm-title">歐姆定律即時計算（I = V / R_總）</div>
+        <div class="ohm-formula" id="ohmFormula"></div>
+      </div>
+    </div>
+
+    <div class="fault-panel" id="faultPanel">
+      <div class="fault-banner">
+        <div class="fault-num" id="faultNum">故障場景 1 / 4</div>
+        <div class="fault-desc" id="faultDesc"></div>
+      </div>
+      <div class="opt-list" id="faultOptions"></div>
+      <div class="feedback" id="faultFeedback"></div>
+      <button class="btn btn-primary" id="btnNextFault" style="margin-top:auto;">下一個故障場景 ➔</button>
+    </div>
+  </section>
+</main>
+
+<!-- Stage 4: Summary & Exit Ticket -->
+<section class="stage-panel" id="panelSummary">
+  <div class="card">
+    <div style="font-size:.88rem;font-weight:900;color:var(--primary);">📌 串聯 vs 並聯核心公式對照</div>
+    <div class="note-tile">
+      <div class="note-k">串聯電路（單一路徑）</div>
+      <div class="note-v">• R_總 = R1 + R2（越串總電阻越大）<br>• 電流處處相等：I = I1 = I2 = V / R_總<br>• 分壓規律：V = V1 + V2；一盞燒斷全條熄。</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">並聯電路（多條獨立支路）</div>
+      <div class="note-v">• 1/R_總 = 1/R1 + 1/R2（總電阻比任一支路更小）<br>• 各支路電壓相等：V1 = V2 = V；總電流 I_總 = I1 + I2。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.86rem;font-weight:900;">✅ 落堂前檢核（Exit Ticket）</div>
+    <div class="hero-q" style="padding:14px;">
+      <div class="hero-tag">歐姆定律應用快測</div>
+      <div class="hero-text" style="font-size:.84rem;">將兩個 6Ω 燈泡「串聯」接到 12V 電源，通過電路的總電流 I 是多少？</div>
+    </div>
+    <div class="opt-grid" id="exitOpts">
+      <button class="opt-btn" data-ok="1">A. 1.0 A（因為 R_總 = 6 + 6 = 12Ω，I = 12 / 12 = 1 A）</button>
+      <button class="opt-btn" data-ok="0">B. 2.0 A（因為 I = 12 / 6 = 2 A）</button>
+      <button class="opt-btn" data-ok="0">C. 4.0 A（因為兩盞燈各取 2 A）</button>
+    </div>
+    <div class="feedback" id="exitFb"></div>
+  </div>
+</section>
+
+<footer class="footer">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function playDing(ok = true) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime;
+      o.type = "sine";
+      if (ok) {
+        o.frequency.setValueAtTime(587.33, now); o.frequency.setValueAtTime(880, now + 0.11);
+        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.43);
+      } else {
+        o.frequency.setValueAtTime(300, now); o.frequency.linearRampToValueAtTime(240, now + 0.18);
+        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.25);
+      }
+    } catch (_) {}
+  }
+
+  // ---- Timer ----
+  let timerSec = 0, timerInt = null;
+  const timerReadout = document.getElementById("timerReadout");
+  function renderTimer() {
+    timerReadout.textContent = `⏱ ${String(Math.floor(timerSec / 60)).padStart(2, "0")}:${String(timerSec % 60).padStart(2, "0")}`;
+  }
+  function startTimer(min) {
+    clearInterval(timerInt); timerSec = min * 60;
+    timerReadout.classList.remove("done"); timerReadout.classList.add("running");
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.min) === min));
+    renderTimer();
+    timerInt = setInterval(() => {
+      if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
+    }, 1000);
+  }
+  document.querySelectorAll(".t-btn").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.min))));
+  timerReadout.addEventListener("click", () => {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); }
+    else if (timerSec > 0) {
+      timerReadout.classList.add("running");
+      timerInt = setInterval(() => {
+        if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
+      }, 1000);
+    }
+  });
+
+  const FAULTS = [
+    { circuit: "series", V: 9, R1: 4, R2: 4, switchClosed: true, fault: "burn1",
+      desc: "現象：開關已閉合，但串聯電路中 L1 同 L2 都完全唔著，電流錶讀數 0.00 A。請問最可能發生咗咩故障？",
+      options: ["L1 燈泡燈絲燒斷（造成整條串聯電路斷路）", "L2 燈泡發生局部短路", "電池電壓過高令電流錶歸零", "電線並聯接錯方向"],
+      answer: 0, explain: "串聯電路共用單一路徑，一旦 L1 燈絲燒斷，整條迴路斷開，總電流變 0 A，L2 亦無法發光！" },
+    { circuit: "parallel", V: 9, R1: 6, R2: 6, switchClosed: true, fault: "burn2",
+      desc: "現象：並聯電路中 L1 照常發光，但 L2 完全熄滅，總電流錶由原本 3.00 A 跌至 1.50 A。原因係咩？",
+      options: ["總開關未閉合", "L2 支路燈泡燒斷（L1 支路不受影響）", "L1 發生短路搶走晒電流", "電源完全沒電"],
+      answer: 1, explain: "並聯電路各支路獨立！L2 燒斷只令該支路變 0 A，L1 依然享有 9V 電壓照常發光，總電流減半。" },
+    { circuit: "series", V: 6, R1: 4, R2: 4, switchClosed: false, fault: "open",
+      desc: "現象：兩盞燈泡燈絲都完好無缺，但兩盞燈都唔著、總電流錶顯示 0.00 A。邊度出問題？",
+      options: ["L1 電阻過大導致完全無電流", "L2 發生短路", "電路開關未閉合（總電路處於斷開狀態）", "電流錶接反了正負極"],
+      answer: 2, explain: "左上角開關閘刀仲翹起緊！開關未閉合無法形成閉合迴路，因此沒有電流通過任何燈泡。" },
+    { circuit: "series", V: 9, R1: 4, R2: 4, switchClosed: true, fault: "short2",
+      desc: "現象：串聯電路中 L2 完全唔著，但 L1 突然變得異常耀眼，總電流由 1.13 A 急升至 2.25 A！發生咗咩事？",
+      options: ["L2 燈泡燒斷", "L2 兩端被導線直接短接（局部短路）", "總開關接觸不良", "電池電壓突然減半"],
+      answer: 1, explain: "L2 被旁路導線「短路」後電流繞過 L2，總電阻由 8Ω 急降至 4Ω，電流倍增，令 L1 異常光亮而 L2 熄滅！" }
+  ];
+
+  const state = { stage: 2, circuit: "series", V: 9, R1: 4, R2: 6, switchClosed: true, faultIdx: 0, faultSolved: new Set() };
+  let animPaths = [];
+
+  function getActiveConfig() {
+    if (state.stage === 3) {
+      const f = FAULTS[state.faultIdx];
+      return { circuit: f.circuit, V: f.V, R1: f.R1, R2: f.R2, switchClosed: f.switchClosed, fault: f.fault };
+    }
+    return { circuit: state.circuit, V: state.V, R1: state.R1, R2: state.R2, switchClosed: state.switchClosed, fault: "none" };
+  }
+
+  function computePhysics(cfg) {
+    if (!cfg.switchClosed) return { Rtot: Infinity, Itot: 0, I1: 0, I2: 0, V1: 0, V2: 0, P1: 0, P2: 0 };
+    if (cfg.circuit === "series") {
+      if (cfg.fault === "burn1" || cfg.fault === "burn2") return { Rtot: Infinity, Itot: 0, I1: 0, I2: 0, V1: cfg.fault === "burn1" ? cfg.V : 0, V2: cfg.fault === "burn2" ? cfg.V : 0, P1: 0, P2: 0 };
+      if (cfg.fault === "short2") { const I = cfg.V / cfg.R1; return { Rtot: cfg.R1, Itot: I, I1: I, I2: 0, V1: cfg.V, V2: 0, P1: I * I * cfg.R1, P2: 0 }; }
+      const Rtot = cfg.R1 + cfg.R2, I = cfg.V / Rtot;
+      return { Rtot, Itot: I, I1: I, I2: I, V1: I * cfg.R1, V2: I * cfg.R2, P1: I * I * cfg.R1, P2: I * I * cfg.R2 };
+    }
+    const I1 = cfg.fault === "burn1" ? 0 : cfg.V / cfg.R1;
+    const I2 = cfg.fault === "burn2" ? 0 : cfg.V / cfg.R2;
+    const Itot = I1 + I2;
+    return { Rtot: Itot > 0 ? cfg.V / Itot : Infinity, Itot, I1, I2, V1: cfg.V, V2: cfg.V, P1: I1 * cfg.V, P2: I2 * cfg.V };
+  }
+
+  function drawBulb(parent, cx, cy, label, R, power, blown, shorted) {
+    const bright = blown || shorted ? 0 : Math.min(1, Math.sqrt(power / 16));
+    if (bright > 0.02) el("circle", { cx, cy, r: 28 + bright * 28, fill: "#FBBF24", opacity: (0.14 + bright * 0.5).toFixed(2) }, parent);
+    el("circle", {
+      cx, cy, r: 25,
+      fill: blown ? "#33475B" : (bright > 0.02 ? `rgba(253, 224, 71, ${(0.28 + bright * 0.72).toFixed(2)})` : "#1D3B53"),
+      stroke: shorted ? "#F59E0B" : "#F3F7F7", "stroke-width": 2.6
+    }, parent);
+    if (blown) {
+      el("path", { d: `M${cx-12},${cy+6} L${cx-4},${cy-4} M${cx+4},${cy-4} L${cx+12},${cy+6}`, stroke: "#F87171", "stroke-width": 2.6, fill: "none" }, parent);
+      el("text", { x: cx, y: cy - 8, "text-anchor": "middle", fill: "#FCA5A5", "font-size": 12, "font-weight": 900 }, parent).textContent = "斷絲";
+    } else {
+      el("path", { d: `M${cx-14},${cy+8} L${cx-7},${cy-6} L${cx},${cy+4} L${cx+7},${cy-6} L${cx+14},${cy+8}`, fill: "none", stroke: bright > 0.05 ? "#FEF9C3" : "#7FA1B8", "stroke-width": 2.8, "stroke-linejoin": "round" }, parent);
+    }
+    el("text", { x: cx, y: cy + 44, "text-anchor": "middle", fill: "#F3F7F7", "font-size": 14, "font-weight": 900 }, parent).textContent = `${label} (${R}Ω)`;
+    el("text", { x: cx, y: cy + 61, "text-anchor": "middle", fill: "#5EEAD4", "font-size": 12.5, "font-weight": 800 }, parent).textContent = blown ? "已燒斷" : shorted ? "被短路" : `${power.toFixed(1)} W`;
+  }
+
+  function drawMeter(parent, cx, cy, symbol, value, color) {
+    el("circle", { cx, cy, r: 22, fill: "#0B1B29", stroke: color, "stroke-width": 3 }, parent);
+    el("text", { x: cx, y: cy - 3, "text-anchor": "middle", fill: color, "font-size": 13, "font-weight": 900 }, parent).textContent = symbol;
+    el("text", { x: cx, y: cy + 13, "text-anchor": "middle", fill: "#FFFFFF", "font-size": 11.5, "font-weight": 900 }, parent).textContent = value;
+  }
+
+  function addWire(parent, d, current, color = "#5C8599") {
+    el("path", { d, fill: "none", stroke: color, "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" }, parent);
+    if (current > 0.01) {
+      const flow = el("path", { d, fill: "none", stroke: "#FBBF24", "stroke-width": 4.2, "stroke-dasharray": "6 18", "stroke-linecap": "round" }, parent);
+      animPaths.push({ node: flow, speed: Math.min(3.8, 0.35 + current * 0.95), offset: 0 });
+    }
+  }
+
+  function renderCircuit() {
+    const svg = document.getElementById("circuitSvg");
+    svg.innerHTML = ""; animPaths = [];
+    const cfg = getActiveConfig(), phy = computePhysics(cfg);
+
+    if (cfg.circuit === "series") {
+      addWire(svg, "M80,220 L80,85 L190,85", phy.Itot);
+      addWire(svg, "M250,85 L520,85 L520,175", phy.Itot);
+      addWire(svg, "M520,175 L520,315 L430,315", phy.Itot);
+      addWire(svg, "M380,315 L235,315", phy.Itot);
+      addWire(svg, "M185,315 L80,315 L80,255", phy.Itot);
+      if (cfg.fault === "short2") {
+        addWire(svg, "M450,315 L450,262 L360,262 L360,315", phy.Itot, "#F59E0B");
+        el("text", { x: 405, y: 254, "text-anchor": "middle", fill: "#FDE68A", "font-size": 12.5, "font-weight": 900 }, svg).textContent = "⚡ 短路旁路";
+      }
+      drawBulb(svg, 210, 315, "L1", cfg.R1, phy.P1, cfg.fault === "burn1", false);
+      drawBulb(svg, 405, 315, "L2", cfg.R2, phy.P2, cfg.fault === "burn2", cfg.fault === "short2");
+      drawMeter(svg, 520, 195, "A", `${phy.Itot.toFixed(2)}A`, "#2DD4BF");
+      el("path", { d: "M170,315 L170,225 L250,225 L250,315", fill: "none", stroke: "#FBBF24", "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+      drawMeter(svg, 210, 225, "V1", `${phy.V1.toFixed(1)}V`, "#FBBF24");
+    } else {
+      addWire(svg, "M80,190 L80,75 L190,75", phy.Itot);
+      addWire(svg, "M250,75 L340,75 L340,170", phy.Itot);
+      addWire(svg, "M340,170 L395,170", phy.I1);
+      addWire(svg, "M445,170 L530,170 L530,310", phy.I1);
+      addWire(svg, "M340,170 L340,310 L395,310", phy.I2);
+      addWire(svg, "M445,310 L530,310", phy.I2);
+      addWire(svg, "M530,310 L530,360 L80,360 L80,245", phy.Itot);
+      drawBulb(svg, 420, 170, "L1", cfg.R1, phy.P1, cfg.fault === "burn1", false);
+      drawBulb(svg, 420, 310, "L2", cfg.R2, phy.P2, cfg.fault === "burn2", false);
+      drawMeter(svg, 305, 75, "A總", `${phy.Itot.toFixed(2)}A`, "#2DD4BF");
+      el("text", { x: 420, y: 122, "text-anchor": "middle", fill: "#FBBF24", "font-size": 13, "font-weight": 900 }, svg).textContent = `I1 = ${phy.I1.toFixed(2)} A`;
+      el("text", { x: 420, y: 266, "text-anchor": "middle", fill: "#FBBF24", "font-size": 13, "font-weight": 900 }, svg).textContent = `I2 = ${phy.I2.toFixed(2)} A`;
+      drawMeter(svg, 165, 220, "V", `${cfg.V.toFixed(1)}V`, "#FBBF24");
+    }
+
+    // Battery
+    const by = cfg.circuit === "series" ? 236 : 216;
+    el("rect", { x: 54, y: by - 26, width: 52, height: 52, rx: 10, fill: "#1B3A52", stroke: "#4B6478", "stroke-width": 2 }, svg);
+    el("line", { x1: 62, y1: by - 8, x2: 98, y2: by - 8, stroke: "#F59E0B", "stroke-width": 5, "stroke-linecap": "round" }, svg);
+    el("line", { x1: 70, y1: by + 10, x2: 90, y2: by + 10, stroke: "#2DD4BF", "stroke-width": 5, "stroke-linecap": "round" }, svg);
+    el("text", { x: 44, y: by - 6, "text-anchor": "end", fill: "#F59E0B", "font-size": 16, "font-weight": 900 }, svg).textContent = "+";
+    el("text", { x: 44, y: by + 16, "text-anchor": "end", fill: "#2DD4BF", "font-size": 18, "font-weight": 900 }, svg).textContent = "−";
+    el("text", { x: 80, y: by + 44, "text-anchor": "middle", fill: "#F3F7F7", "font-size": 15, "font-weight": 900 }, svg).textContent = `${cfg.V} V 電源`;
+
+    // Interactive Switch
+    const sy = cfg.circuit === "series" ? 85 : 75;
+    const swGroup = el("g", { style: "cursor:pointer" }, svg);
+    el("rect", { x: 180, y: sy - 34, width: 80, height: 58, rx: 12, fill: "transparent" }, swGroup);
+    el("circle", { cx: 190, cy: sy, r: 6, fill: "#F3F7F7" }, swGroup);
+    el("circle", { cx: 250, cy: sy, r: 6, fill: "#F3F7F7" }, swGroup);
+    el("line", { x1: 190, y1: sy, x2: cfg.switchClosed ? 250 : 244, y2: cfg.switchClosed ? sy : sy - 28, stroke: cfg.switchClosed ? "#2DD4BF" : "#F59E0B", "stroke-width": 5.5, "stroke-linecap": "round" }, swGroup);
+    el("text", { x: 220, y: sy - 30, "text-anchor": "middle", fill: cfg.switchClosed ? "#2DD4BF" : "#FDE68A", "font-size": 13, "font-weight": 900 }, swGroup).textContent = cfg.switchClosed ? "開關：合" : "開關：斷";
+    if (state.stage !== 3) swGroup.addEventListener("click", toggleSwitch);
+
+    const swBtn = document.getElementById("btnSwitch");
+    swBtn.style.display = state.stage === 3 ? "none" : "inline-flex";
+    swBtn.textContent = state.switchClosed ? "🔌 開關：已閉合" : "🔌 開關：已斷開";
+    swBtn.className = "btn " + (state.switchClosed ? "btn-good" : "btn-warn");
+
+    const ohmFormula = document.getElementById("ohmFormula");
+    if (!cfg.switchClosed) ohmFormula.innerHTML = `開關已斷開 → 迴路中斷<br>I = 0.00 A ｜ 兩盞燈泡皆無電流通過`;
+    else if (cfg.circuit === "series") ohmFormula.innerHTML = `R_總 = R1 + R2 = ${cfg.R1} + ${cfg.R2} = <b>${phy.Rtot.toFixed(1)} Ω</b><br>I = V / R_總 = ${cfg.V} / ${phy.Rtot.toFixed(1)} = <b>${phy.Itot.toFixed(2)} A</b><br>分壓：V1 = ${phy.V1.toFixed(2)} V ｜ V2 = ${phy.V2.toFixed(2)} V`;
+    else ohmFormula.innerHTML = `1/R_總 = 1/${cfg.R1} + 1/${cfg.R2} ⇒ R_總 = <b>${phy.Rtot.toFixed(2)} Ω</b><br>支路電流：I1 = ${phy.I1.toFixed(2)} A ｜ I2 = ${phy.I2.toFixed(2)} A<br>總電流：I_總 = I1 + I2 = <b>${phy.Itot.toFixed(2)} A</b>`;
+  }
+
+  function toggleSwitch() { state.switchClosed = !state.switchClosed; renderCircuit(); }
+
+  function buildSliders() {
+    const box = document.getElementById("slidersBox"); box.innerHTML = "";
+    [{ key: "V", label: "電源電壓 V", unit: "V", min: 3, max: 12 }, { key: "R1", label: "燈泡 L1 電阻 R1", unit: "Ω", min: 2, max: 10 }, { key: "R2", label: "燈泡 L2 電阻 R2", unit: "Ω", min: 2, max: 10 }].forEach(d => {
+      const row = document.createElement("div"); row.className = "slider-row";
+      row.innerHTML = `<div class="slider-head"><span>${d.label}</span><span class="param-val" id="val-${d.key}">${state[d.key]} ${d.unit}</span></div>
+        <div class="slider-track-row"><button class="step-btn" data-delta="-1">−</button><input type="range" min="${d.min}" max="${d.max}" step="1" value="${state[d.key]}"><button class="step-btn" data-delta="1">+</button></div>`;
+      box.appendChild(row);
+      const inp = row.querySelector("input");
+      const sync = val => { state[d.key] = Math.max(d.min, Math.min(d.max, val)); inp.value = state[d.key]; document.getElementById(`val-${d.key}`).textContent = `${state[d.key]} ${d.unit}`; renderCircuit(); };
+      inp.addEventListener("input", () => sync(parseInt(inp.value, 10)));
+      row.querySelectorAll(".step-btn").forEach(b => b.addEventListener("click", () => sync(state[d.key] + parseInt(b.dataset.delta, 10))));
+    });
+  }
+
+  function renderFaultQuiz() {
+    const f = FAULTS[state.faultIdx];
+    document.getElementById("faultNum").textContent = `故障場景 ${state.faultIdx + 1} / ${FAULTS.length}（已排解 ${state.faultSolved.size} / ${FAULTS.length}）`;
+    document.getElementById("faultDesc").textContent = f.desc;
+    const fb = document.getElementById("faultFeedback"); fb.className = "feedback";
+    const list = document.getElementById("faultOptions"); list.innerHTML = "";
+    f.options.forEach((opt, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt-btn";
+      b.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+      b.addEventListener("click", () => {
+        if (i === f.answer) {
+          b.classList.remove("hint"); b.classList.add("good"); state.faultSolved.add(state.faultIdx); playDing(true);
+          fb.className = "feedback show good"; fb.textContent = `🎉 診斷正確！${f.explain}`;
+          document.getElementById("faultNum").textContent = `故障場景 ${state.faultIdx + 1} / ${FAULTS.length}（已排解 ${state.faultSolved.size} / ${FAULTS.length}）`;
+        } else {
+          b.classList.add("hint"); playDing(false);
+          fb.className = "feedback show hint"; fb.textContent = "💡 仲差少少！再留意左邊電路圖嘅燈泡狀態、開關位置同電流錶讀數。";
+        }
+      });
+      list.appendChild(b);
+    });
+  }
+
+  function setStage(stageNum) {
+    state.stage = stageNum;
+    document.querySelectorAll(".stage-tab").forEach(t => t.classList.toggle("active", Number(t.dataset.stage) === stageNum));
+    document.getElementById("panelWarmup").classList.toggle("show", stageNum === 1);
+    document.getElementById("panelCircuit").classList.toggle("show", stageNum === 2 || stageNum === 3);
+    document.getElementById("panelSummary").classList.toggle("show", stageNum === 4);
+    const isFault = stageNum === 3;
+    document.getElementById("labPanel").style.display = isFault ? "none" : "flex";
+    document.getElementById("faultPanel").classList.toggle("show", isFault);
+    if (isFault) renderFaultQuiz();
+    if (stageNum === 2 || stageNum === 3) renderCircuit();
+  }
+  document.querySelectorAll(".stage-tab").forEach(t => t.addEventListener("click", () => setStage(Number(t.dataset.stage))));
+  document.getElementById("btnGoExplore").addEventListener("click", () => setStage(2));
+
+  document.querySelectorAll(".sub-tab").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll(".sub-tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active"); state.circuit = t.dataset.circuit; renderCircuit();
+  }));
+
+  function bindMcq(containerId, fbId, goodMsg, hintMsg) {
+    const fb = document.getElementById(fbId);
+    document.querySelectorAll(`#${containerId} .opt-btn`).forEach(btn => btn.addEventListener("click", () => {
+      const ok = btn.dataset.ok === "1";
+      btn.classList.toggle("good", ok); btn.classList.toggle("hint", !ok); playDing(ok);
+      fb.className = "feedback show " + (ok ? "good" : "hint"); fb.textContent = ok ? goodMsg : hintMsg;
+    }));
+  }
+  bindMcq("warmupOpts", "warmupFb", "✓ 完全正確！課室同家居照明都係並聯，每支光管獨立接上電源，壞咗一支唔會影響其他！", "💡 諗下如果係串聯，其中一支光管燒咗，電流仲過唔過到其餘光管？");
+  bindMcq("exitOpts", "exitFb", "🎉 計啱啦！串聯總電阻 R_總 = 6 + 6 = 12Ω，根據歐姆定律 I = V / R_總 = 12 / 12 = 1.0 A！", "💡 提示：兩個 6Ω 燈泡「串聯」時，總電阻 R_總 = R1 + R2，再代入 I = V / R_總。");
+
+  document.getElementById("btnSwitch").addEventListener("click", toggleSwitch);
+  document.getElementById("btnNextFault").addEventListener("click", () => { state.faultIdx = (state.faultIdx + 1) % FAULTS.length; renderFaultQuiz(); renderCircuit(); });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    clearInterval(timerInt); timerInt = null; timerSec = 0; renderTimer(); timerReadout.className = "timer-readout";
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.remove("active"));
+    state.V = 9; state.R1 = 4; state.R2 = 6; state.switchClosed = true; state.faultIdx = 0; state.faultSolved.clear();
+    document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("good", "hint"));
+    ["warmupFb", "exitFb"].forEach(id => { document.getElementById(id).className = "feedback"; });
+    buildSliders(); renderFaultQuiz(); renderCircuit();
+  });
+
+  document.getElementById("btnFullscreen").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
+
+  function tick() {
+    for (const p of animPaths) {
+      p.offset = (p.offset - p.speed) % 24;
+      p.node.setAttribute("stroke-dashoffset", p.offset.toFixed(1));
+    }
+    requestAnimationFrame(tick);
+  }
+
+  buildSliders();
+  renderCircuit();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

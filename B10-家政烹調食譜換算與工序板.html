@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>烹調食譜比例換算、火候工序與營養安全白板</title>
+<style>
+:root{
+  /* Warm Culinary Studio Style */
+  --bg:#FBF7F0;
+  --card:#FFFFFF;
+  --ink:#231F20;
+  --ink-2:#5C534E;
+  --line:#E5DAD0;
+  --primary:#C84B31;
+  --primary-dark:#9E3620;
+  --primary-soft:#FCEAE5;
+  --accent:#2F7D4E;
+  --accent-dark:#1E5C37;
+  --accent-soft:#E3F3E9;
+  --good:#1E7E5A;
+  --good-soft:#E2F3EC;
+  --hint:#C97D16;
+  --hint-soft:#FDF2DC;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(35,31,32,.07), 0 14px 28px rgba(35,31,32,.06);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.2vw,25px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:12px 20px 10px;gap:10px;overflow-x:hidden}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{background:var(--primary-soft);color:var(--primary-dark);border:1.5px solid rgba(200,75,49,.32);font-weight:900;font-size:.68rem;padding:5px 14px;border-radius:999px;white-space:nowrap}
+h1{font-size:1.06rem;font-weight:900;color:var(--ink);line-height:1.25}
+.top-actions{display:flex;gap:8px;align-items:center;position:relative;flex-wrap:wrap}
+
+/* Tactile Buttons */
+button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch-action:manipulation;user-select:none;transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease}
+.btn{min-height:58px;padding:8px 16px;border-radius:15px;font-size:.76rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 rgba(35,31,32,.12)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(35,31,32,.12)}
+.btn-sm{min-height:48px;padding:6px 14px;font-size:.7rem}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #7C2816}
+.btn-primary:active{box-shadow:0 1px 0 #7C2816}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent-dark);box-shadow:0 4px 0 #164428}
+.btn-accent:active{box-shadow:0 1px 0 #164428}
+.btn-toggle.active{background:var(--accent-soft);color:var(--accent-dark);border-color:var(--accent)}
+.btn-mask.active{background:var(--hint-soft);color:#8A520B;border-color:var(--hint)}
+
+/* Timer Popover */
+.timer-btn.running{background:var(--hint-soft);color:#8A520B;border-color:var(--hint)}
+.timer-pop{display:none;position:absolute;top:64px;right:0;z-index:60;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 14px 32px rgba(35,31,32,.18);padding:12px;width:280px;flex-direction:column;gap:10px}
+.timer-pop.open{display:flex}
+.timer-display{font-size:1.55rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px}
+.timer-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.timer-ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-tab{min-height:58px;padding:8px 10px;border-radius:16px;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(35,31,32,.08);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.75rem;font-weight:800}
+.stage-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(35,31,32,.08)}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #7C2816}
+.stage-time{font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(35,31,32,.08)}
+.stage-tab.active .stage-time{background:rgba(255,255,255,.24);color:#fff}
+
+/* Panels & Cards */
+.panel{display:none;flex:1;flex-direction:column;gap:12px;min-height:0}
+.panel.active{display:flex}
+.workspace{flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:14px;min-height:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-title{font-size:.86rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px}
+
+/* Stage 1: Warm-up & Banner */
+.lesson-banner{background:var(--primary-soft);border:2px solid var(--primary);border-radius:16px;padding:12px 16px;font-size:.76rem;font-weight:800;color:var(--ink);line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.warmup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1}
+.hook-card{background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.hook-num{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:900;color:var(--primary-dark);background:var(--primary-soft);padding:4px 10px;border-radius:999px;width:fit-content}
+.hook-q{font-size:.86rem;font-weight:900;color:var(--ink);line-height:1.5}
+.hook-ans{background:var(--good-soft);border:2px solid var(--good);border-radius:14px;padding:10px 12px;font-size:.74rem;font-weight:800;color:#14563D;line-height:1.5;display:none}
+.hook-ans.shown{display:block;animation:popIn .24s ease}
+
+/* Stage 2: Recipe Scaler + Nutrition + 5-Step Kitchen Process */
+.recipe-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.recipe-tab{min-height:58px;padding:8px 12px;border-radius:15px;font-size:.74rem;font-weight:800;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(35,31,32,.08);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.recipe-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(35,31,32,.08)}
+.recipe-tab.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #7C2816}
+
+.serve-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.serve-btn{min-height:52px;padding:6px 8px;border-radius:13px;font-size:.7rem;font-weight:900;background:#FBF7F0;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(35,31,32,.08);line-height:1.2}
+.serve-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(35,31,32,.08)}
+.serve-btn.active{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
+
+.ctrl-row{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl-row .btn{flex:1;min-width:190px;min-height:52px;font-size:.7rem}
+
+.ing-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ing-item{background:#FBF7F0;border:2px solid var(--line);border-radius:14px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;text-align:left;width:100%}
+.ing-item.masked{background:var(--hint-soft);border-color:var(--hint);cursor:pointer}
+.ing-item.masked:active{transform:translateY(2px)}
+.ing-item.healthy-mod{background:var(--accent-soft);border-color:var(--accent)}
+.ing-name{font-size:.74rem;font-weight:900;color:var(--ink)}
+.ing-sub{font-size:.6rem;font-weight:800;color:var(--accent-dark);display:block;margin-top:2px}
+.ing-amt{font-size:.82rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ing-item.masked .ing-amt{background:var(--hint);color:#fff;padding:3px 9px;border-radius:999px;font-size:.66rem}
+
+.nutri-box{background:#FBF7F0;border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.nutri-head{display:flex;align-items:center;justify-content:space-between;font-size:.72rem;font-weight:900;color:var(--ink)}
+.nutri-tag{font-size:.64rem;font-weight:900;padding:3px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark)}
+.nutri-tag.healthy{background:var(--accent-soft);color:var(--accent-dark)}
+
+/* 5-Step Kitchen Process */
+.step-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.step-pill{min-height:54px;padding:5px 4px;border-radius:13px;font-size:.62rem;font-weight:900;background:#FBF7F0;color:var(--ink-2);border:2px solid var(--line);box-shadow:0 3px 0 rgba(35,31,32,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;text-align:center}
+.step-pill:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(35,31,32,.08)}
+.step-pill.active{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
+
+.step-stage{background:#FBF7F0;border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;flex:1}
+.step-hero{display:flex;align-items:center;gap:14px}
+.step-svg-wrap{width:84px;height:84px;border-radius:18px;background:#FFFFFF;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-meta{display:flex;flex-direction:column;gap:6px;flex:1}
+.step-title{font-size:.9rem;font-weight:900;color:var(--ink)}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap}
+.heat-chip{font-size:.68rem;font-weight:900;padding:4px 11px;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);border:1.5px solid var(--primary)}
+.time-chip{font-size:.68rem;font-weight:900;padding:4px 11px;border-radius:999px;background:#FFFFFF;color:var(--ink);border:1.5px solid var(--line)}
+.step-action{font-size:.78rem;font-weight:800;color:var(--ink);line-height:1.5;background:#FFFFFF;border-radius:13px;padding:10px 12px;border:2px solid var(--line)}
+.science-box{background:var(--accent-soft);border:2px solid var(--accent);border-radius:14px;padding:10px 12px;font-size:.74rem;font-weight:800;color:#14563D;line-height:1.5}
+.step-nav{display:flex;gap:10px;margin-top:auto}
+.step-nav .btn{flex:1}
+
+/* Stage 3: Challenges */
+.q-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.q-pills{display:flex;gap:8px;flex-wrap:wrap}
+.q-pill{min-height:48px;min-width:56px;padding:6px 12px;border-radius:13px;font-size:.72rem;font-weight:900;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 3px 0 rgba(35,31,32,.08)}
+.q-pill.active{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
+.q-pill.solved{background:var(--good-soft);color:#14563D;border-color:var(--good)}
+.score-badge{background:var(--good-soft);color:#14563D;border:2px solid var(--good);padding:6px 14px;border-radius:999px;font-size:.74rem;font-weight:900}
+
+.cat-tag{font-size:.66rem;font-weight:900;padding:4px 11px;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark)}
+.cat-tag.safety{background:var(--hint-soft);color:#8A520B}
+.cat-tag.proc{background:var(--accent-soft);color:var(--accent-dark)}
+
+.scenario-box{background:#FBF7F0;border:2px solid var(--line);border-radius:16px;padding:14px;font-size:.82rem;font-weight:800;color:var(--ink);line-height:1.55}
+.scenario-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.72rem;background:#FFFFFF;border-radius:10px;overflow:hidden}
+.scenario-table th,.scenario-table td{padding:7px 10px;border:1px solid var(--line);text-align:center;font-weight:800}
+.scenario-table th{background:var(--primary-soft);color:var(--primary-dark)}
+
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{min-height:66px;padding:10px 14px;border-radius:15px;font-size:.76rem;font-weight:800;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(35,31,32,.1);display:flex;align-items:center;gap:10px;line-height:1.38}
+.opt-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(35,31,32,.1)}
+.opt-btn.correct{background:var(--good-soft);border-color:var(--good);color:#14563D;animation:popIn .26s ease}
+.opt-btn.wrong{background:var(--hint-soft);border-color:var(--hint);color:#8A520B}
+.opt-letter{width:28px;height:28px;border-radius:9px;background:var(--primary-soft);color:var(--primary-dark);display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;flex-shrink:0}
+
+.feedback-box{border-radius:14px;padding:11px 14px;font-size:.76rem;font-weight:800;line-height:1.5;display:none}
+.feedback-box.good{display:block;background:var(--good-soft);border:2px solid var(--good);color:#14563D;animation:popIn .25s ease}
+.feedback-box.hint{display:block;background:var(--hint-soft);border:2px solid var(--hint);color:#8A520B;animation:popIn .22s ease}
+
+/* Stage 4: Summary & Exit Ticket */
+.summary-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;flex:1}
+.core-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.core-card{background:#FBF7F0;border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.core-card h3{font-size:.82rem;font-weight:900;color:var(--primary-dark)}
+.core-card p{font-size:.72rem;font-weight:700;color:var(--ink);line-height:1.48}
+.exit-q{background:#FBF7F0;border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.exit-q-title{font-size:.8rem;font-weight:900;color:var(--ink);line-height:1.42}
+
+.footer{text-align:right;font-size:.62rem;font-weight:800;color:var(--ink-2);padding-top:2px}
+
+@keyframes popIn{0%{transform:scale(.97);opacity:.6}100%{transform:scale(1);opacity:1}}
+
+@media (max-height:800px){
+  body{padding:8px 14px 6px;gap:7px}
+  .btn,.stage-tab,.recipe-tab{min-height:50px}
+  .card{padding:10px 14px;gap:8px}
+  .step-svg-wrap{width:68px;height:68px}
+}
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .warmup-grid,.recipe-bar{grid-template-columns:1fr}
+  .workspace,.summary-grid{grid-template-columns:1fr}
+  .serve-row{grid-template-columns:repeat(2,1fr)}
+  .ing-grid,.opt-grid,.core-grid{grid-template-columns:1fr}
+  .step-pills{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-group">
+    <span class="chip">家政／烹調 · 食譜與實作</span>
+    <h1>烹調食譜比例換算、火候工序與營養安全白板</h1>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-sm timer-btn" id="timerToggleBtn" type="button">⏱ <span id="timerInline">05:00</span></button>
+    <div class="timer-pop" id="timerPop">
+      <div class="timer-display" id="timerDisplay">05:00</div>
+      <div class="timer-presets">
+        <button class="btn btn-sm" type="button" data-min="1">1 分鐘</button>
+        <button class="btn btn-sm" type="button" data-min="3">3 分鐘</button>
+        <button class="btn btn-sm" type="button" data-min="5">5 分鐘</button>
+      </div>
+      <div class="timer-ctrls">
+        <button class="btn btn-sm btn-primary" id="timerStartBtn" type="button">▶ 開始</button>
+        <button class="btn btn-sm" id="timerResetBtn" type="button">↺ 重設</button>
+      </div>
+    </div>
+    <button class="btn btn-sm" id="fsBtn" type="button">⛶ 全螢幕</button>
+    <button class="btn btn-sm" id="resetAllBtn" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂四階段">
+  <button class="stage-tab active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-tab" data-stage="2" type="button">② 互動探索 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<!-- STAGE 1 -->
+<section class="panel active" id="stage-1">
+  <div class="lesson-banner">
+    <div>📘 對應澳門《綜合應用技能教育課程指引》／職技餐飲廚藝與中學家政課程要求：綜合運用數學比例換算食譜份量、掌握烹調熱力工序與食品安全衛生（防交叉污染）、實踐少鹽少糖均衡營養飲食。</div>
+    <button class="btn btn-primary btn-sm" id="goStage2Btn" type="button">進入互動探索 →</button>
+  </div>
+
+  <div class="warmup-grid">
+    <div class="hook-card">
+      <span class="hook-num">情境暖身 ① · 食譜比例換算</span>
+      <div class="hook-q">2 人份食譜要用 <b>150g 薯仔</b>同 <b>1.5 茶匙生抽</b>，如果家政堂 <b>6 人小組實作</b>，份量要點換算？</div>
+      <div class="hook-ans" id="hookAns1">💡 先計倍數：6 ÷ 2 = <b>3 倍</b>！所以全部材料同比例乘以 3：薯仔 150 × 3 = <b>450g</b>，生抽 1.5 × 3 = <b>4.5 茶匙</b>（約 1.5 湯匙）。注意：大份量調味可先放 8 成試味，避免過鹹。</div>
+      <button class="btn btn-primary" type="button" data-reveal="hookAns1">👀 揭示答案與重點</button>
+    </div>
+
+    <div class="hook-card">
+      <span class="hook-num">情境暖身 ② · 食品安全衛生</span>
+      <div class="hook-q">點解切完生肉（生豬肉、生牛肉）嘅刀同砧板，<b>唔可以直接</b>用來切熟食或者沙律生果？</div>
+      <div class="hook-ans" id="hookAns2">💡 生肉表面可能帶有沙門氏菌、大腸桿菌等致病菌；如果共用刀砧會造成<b>「交叉污染」</b>，而熟食同生果唔會再經高溫徹底加熱，直接食落肚好易食物中毒！必須生熟分開刀砧，或徹底用清潔劑洗淨消毒。</div>
+      <button class="btn btn-primary" type="button" data-reveal="hookAns2">👀 揭示答案與重點</button>
+    </div>
+
+    <div class="hook-card">
+      <span class="hook-num">情境暖身 ③ · 火候與熱力科學</span>
+      <div class="hook-q">「大火快炒」同「中小火慢煮／烘焙」喺<b>熱力傳遞</b>同<b>食材變化</b>上有咩唔同？</div>
+      <div class="hook-ans" id="hookAns3">💡 <b>大火快炒</b>：鍋溫高、傳熱快，能迅速鎖住牛肉／蔬菜水分並產生香氣（梅納反應），但極易炒老或焦糊。<br><b>中小火慢煮／烘焙</b>：熱力溫和均勻滲透中心，令蛋白質嫩滑凝固（如滑蛋）或讓麵糊均勻膨脹熟透唔會「外焦內生」。</div>
+      <button class="btn btn-primary" type="button" data-reveal="hookAns3">👀 揭示答案與重點</button>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 2 -->
+<section class="panel" id="stage-2">
+  <div class="recipe-bar" id="recipeBar">
+    <button class="recipe-tab active" data-recipe="minchi" type="button">🥔 葡式免治薯仔粒<br>（澳門家常菜）</button>
+    <button class="recipe-tab" data-recipe="beefegg" type="button">🍅 番茄滑蛋炒牛肉<br>（火候與蛋白質凝固）</button>
+    <button class="recipe-tab" data-recipe="muffin" type="button">🧁 低糖燕麥香蕉鬆餅<br>（烘焙比例與膳食纖維）</button>
+  </div>
+
+  <div class="workspace">
+    <!-- Left: Scaler + Ingredients + Nutrition SVG -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">⚖️ 人數份量一鍵換算器</div>
+        <span class="nutri-tag" id="scaleBadge">基準 × 1（2 人份）</span>
+      </div>
+
+      <div class="serve-row" id="serveRow">
+        <button class="serve-btn active" data-serves="2" type="button">2 人份<br>（基準）</button>
+        <button class="serve-btn" data-serves="4" type="button">4 人份<br>（×2）</button>
+        <button class="serve-btn" data-serves="6" type="button">6 人份<br>（小組實作）</button>
+        <button class="serve-btn" data-serves="10" type="button">10 人份<br>（×5）</button>
+      </div>
+
+      <div class="ctrl-row">
+        <button class="btn btn-mask" id="maskBtn" type="button">🙈 遮蓋換算份量（考學生心算）</button>
+        <button class="btn btn-toggle" id="healthyBtn" type="button">🌿 少鹽少油／減糖健康版</button>
+      </div>
+
+      <div class="ing-grid" id="ingGrid"></div>
+
+      <div class="nutri-box">
+        <div class="nutri-head">
+          <span>📊 每 1 人份營養素分析</span>
+          <span class="nutri-tag" id="nutriModeTag">標準食譜版</span>
+        </div>
+        <svg id="nutriSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 132" width="100%" height="132" role="img" aria-label="每份營養素分析條"></svg>
+      </div>
+    </div>
+
+    <!-- Right: 5-Step Kitchen Process & Heat Safety Card -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🔥 5 步標準烹調工序與火候安全卡</div>
+      </div>
+
+      <div class="step-pills" id="stepPills"></div>
+
+      <div class="step-stage">
+        <div class="step-hero">
+          <div class="step-svg-wrap" id="stepSvgWrap"></div>
+          <div class="step-meta">
+            <div class="step-title" id="stepTitle"></div>
+            <div class="meta-chips">
+              <span class="heat-chip" id="stepHeat"></span>
+              <span class="time-chip" id="stepTime"></span>
+            </div>
+          </div>
+        </div>
+        <div class="step-action" id="stepAction"></div>
+        <div class="science-box" id="stepScience"></div>
+        <div class="step-nav">
+          <button class="btn" id="prevStepBtn" type="button">← 上一步</button>
+          <button class="btn btn-primary" id="nextStepBtn" type="button">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 3 -->
+<section class="panel" id="stage-3">
+  <div class="q-nav">
+    <div class="q-pills" id="qPills"></div>
+    <div class="score-badge" id="scoreBadge">已完成 0 / 6 題</div>
+  </div>
+
+  <div class="workspace">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="chTitle">實作挑戰</div>
+        <span class="cat-tag" id="chCatTag">比例換算</span>
+      </div>
+      <div class="scenario-box" id="chScenario"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 選出最正確的處理或計算結果</div>
+      <div class="opt-grid" id="chOptGrid"></div>
+      <div class="feedback-box" id="chFeedback"></div>
+      <div style="margin-top:auto;display:flex;justify-content:flex-end">
+        <button class="btn btn-primary" id="nextQBtn" type="button">下一題 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 4 -->
+<section class="panel" id="stage-4">
+  <div class="summary-grid">
+    <div class="card">
+      <div class="card-title">📌 家政入廚四大核心總結</div>
+      <div class="core-grid">
+        <div class="core-card">
+          <h3>① 比例精準</h3>
+          <p>先求換算倍數（目標人數 ÷ 基準人數），所有主料與調味料按比例縮放；大鍋調味先放 8 成試味再微調。</p>
+        </div>
+        <div class="core-card">
+          <h3>② 生熟分開</h3>
+          <p>生肉、海鮮與熟食、蔬果分開刀砧與器皿；處理生料後以皂液洗手 20 秒，嚴防交叉污染。</p>
+        </div>
+        <div class="core-card">
+          <h3>③ 火候到位</h3>
+          <p>大火鎖汁提香、中小火嫩滑熟透；焗爐必先預熱；確保肉類中心徹底煮熟，並牢記油鍋起火「關火蓋蓋、嚴禁潑水」。</p>
+        </div>
+        <div class="core-card">
+          <h3>④ 少鹽少糖均衡營養</h3>
+          <p>善用天然食材鮮甜（番茄、洋蔥、熟香蕉）與香草提味，減少油、鹽、精製糖，兼顧蛋白質與膳食纖維。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ 課堂檢核（Exit Ticket）</div>
+      <div class="exit-q">
+        <div class="exit-q-title">檢核 1：食譜基準（2 人份）需用燕麥片 60g，現為 10 人製作點心，共需燕麥片多少？</div>
+        <div class="opt-grid">
+          <button class="opt-btn" data-eq="1" data-ok="0" type="button"><span class="opt-letter">A</span>240 g</button>
+          <button class="opt-btn" data-eq="1" data-ok="1" type="button"><span class="opt-letter">B</span>300 g</button>
+        </div>
+        <div class="feedback-box" id="exitFb1"></div>
+      </div>
+
+      <div class="exit-q">
+        <div class="exit-q-title">檢核 2：熱鍋落油炒菜時不慎引發油鍋起火，第一步最安全的做法是？</div>
+        <div class="opt-grid">
+          <button class="opt-btn" data-eq="2" data-ok="1" type="button"><span class="opt-letter">A</span>立即關火並由側邊蓋上鍋蓋</button>
+          <button class="opt-btn" data-eq="2" data-ok="0" type="button"><span class="opt-letter">B</span>立即倒一大盆冷水撲滅</button>
+        </div>
+        <div class="feedback-box" id="exitFb2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  /* Gentle Web Audio Ding */
+  let audioCtx = null;
+  function playDing(good){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(good ? 620 : 330, now);
+      if(good) osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+    }catch(e){}
+  }
+
+  /* Countdown Timer */
+  let timerTotal = 300, timerLeft = 300, timerId = null;
+  const timerInline = document.getElementById('timerInline');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerPop = document.getElementById('timerPop');
+  const timerToggleBtn = document.getElementById('timerToggleBtn');
+  const timerStartBtn = document.getElementById('timerStartBtn');
+
+  function fmtTime(s){
+    return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }
+  function renderTimer(){
+    const txt = fmtTime(timerLeft);
+    timerInline.textContent = txt;
+    timerDisplay.textContent = txt;
+    timerToggleBtn.classList.toggle('running', !!timerId);
+    timerStartBtn.textContent = timerId ? '⏸ 暫停' : '▶ 開始';
+  }
+  function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } renderTimer(); }
+  timerToggleBtn.addEventListener('click', () => timerPop.classList.toggle('open'));
+  document.addEventListener('click', e => {
+    if(!timerPop.contains(e.target) && !timerToggleBtn.contains(e.target)) timerPop.classList.remove('open');
+  });
+  timerPop.querySelectorAll('[data-min]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopTimer(); timerTotal = Number(btn.dataset.min) * 60; timerLeft = timerTotal; renderTimer();
+    });
+  });
+  timerStartBtn.addEventListener('click', () => {
+    if(timerId){ stopTimer(); return; }
+    if(timerLeft <= 0) timerLeft = timerTotal;
+    timerId = setInterval(() => {
+      timerLeft--;
+      if(timerLeft <= 0){ timerLeft = 0; stopTimer(); playDing(true); }
+      else renderTimer();
+    }, 1000);
+    renderTimer();
+  });
+  document.getElementById('timerResetBtn').addEventListener('click', () => { stopTimer(); timerLeft = timerTotal; renderTimer(); });
+
+  /* Fullscreen */
+  document.getElementById('fsBtn').addEventListener('click', () => {
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  /* Stage Tabs */
+  function setStage(n){
+    document.querySelectorAll('.stage-tab').forEach(b => b.classList.toggle('active', b.dataset.stage === String(n)));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'stage-' + n));
+  }
+  document.querySelectorAll('.stage-tab').forEach(b => b.addEventListener('click', () => setStage(b.dataset.stage)));
+  document.getElementById('goStage2Btn').addEventListener('click', () => setStage(2));
+
+  /* Stage 1 Reveal */
+  document.querySelectorAll('[data-reveal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = document.getElementById(btn.dataset.reveal);
+      const shown = box.classList.toggle('shown');
+      btn.textContent = shown ? '🙈 收起解釋' : '👀 揭示答案與重點';
+      if(shown) playDing(true);
+    });
+  });
+
+  /* Inline Kitchen SVGs for 5 steps */
+  const STEP_SVGS = [
+    // 1: Cutting board (separated)
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+      <rect x="6" y="14" width="24" height="36" rx="5" fill="#E3F3E9" stroke="#2F7D4E" stroke-width="3"/>
+      <rect x="34" y="14" width="24" height="36" rx="5" fill="#FCEAE5" stroke="#C84B31" stroke-width="3"/>
+      <circle cx="18" cy="28" r="5" fill="#2F7D4E"/>
+      <path d="M40 30 h12 M46 24 v12" stroke="#C84B31" stroke-width="3" stroke-linecap="round"/>
+      <text x="18" y="45" text-anchor="middle" font-size="9" font-weight="900" fill="#1E5C37">蔬果</text>
+      <text x="46" y="45" text-anchor="middle" font-size="9" font-weight="900" fill="#9E3620">生肉</text>
+    </svg>`,
+    // 2: Bowl / Oven preheat
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+      <path d="M10 30 h44 a22 20 0 0 1 -44 0 z" fill="#FDF2DC" stroke="#C97D16" stroke-width="3"/>
+      <path d="M22 14 q4 6 0 11 M32 12 q4 6 0 12 M42 14 q4 6 0 11" fill="none" stroke="#C84B31" stroke-width="3" stroke-linecap="round"/>
+      <line x1="16" y1="54" x2="48" y2="54" stroke="#5C534E" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    // 3: Flame & Pan
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+      <path d="M10 34 h34 a4 4 0 0 1 0 8 h-34 a4 4 0 0 1 0 -8 z" fill="#5C534E"/>
+      <line x1="44" y1="38" x2="58" y2="34" stroke="#231F20" stroke-width="4" stroke-linecap="round"/>
+      <path d="M27 56 c-7 0 -10 -6 -7 -12 c2 3 4 2 5 -2 c3 3 6 6 6 10 c2 -2 2 -5 2 -5 c4 4 1 9 -6 9 z" fill="#C84B31"/>
+      <path d="M20 24 q3 -5 6 0 t6 0 t6 0" fill="none" stroke="#C97D16" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    // 4: Thermometer / Seasoning check
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+      <rect x="26" y="10" width="12" height="32" rx="6" fill="#FCEAE5" stroke="#C84B31" stroke-width="3"/>
+      <circle cx="32" cy="46" r="10" fill="#C84B31"/>
+      <line x1="32" y1="22" x2="32" y2="44" stroke="#9E3620" stroke-width="4" stroke-linecap="round"/>
+      <path d="M44 18 l5 5 l8 -9" fill="none" stroke="#1E7E5A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    // 5: Plate & Clean sparkle
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+      <circle cx="30" cy="36" r="20" fill="#E3F3E9" stroke="#2F7D4E" stroke-width="3"/>
+      <circle cx="30" cy="36" r="12" fill="#FFFFFF" stroke="#2F7D4E" stroke-width="2"/>
+      <path d="M50 10 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" fill="#C97D16"/>
+    </svg>`
+  ];
+
+  /* Stage 2: 3 Home-Ec Recipes (Base = 2 servings) */
+  const RECIPES = {
+    minchi: {
+      name: '葡式免治薯仔粒',
+      ingredients: [
+        { name: '瘦豬肉碎（免治）', base: 180, unit: 'g' },
+        { name: '薯仔（切 1cm 粒）', base: 150, unit: 'g' },
+        { name: '洋蔥（切碎）', base: 80, unit: 'g' },
+        { name: '生抽（醬油）', base: 1.5, unit: '茶匙', healthyBase: 1, modNote: '減鈉 33%' },
+        { name: '老抽＋喼汁', base: 1, unit: '茶匙', healthyBase: 0.5, modNote: '改以月桂葉／黑椒提香' },
+        { name: '植物油', base: 2, unit: '湯匙', healthyBase: 1, modNote: '改氣炸或少油煎薯仔粒' }
+      ],
+      nutrition: {
+        std: { kcal: 420, protein: 24, carb: 28, fat: 22, limitLabel: '鈉含量', limitVal: 780, limitUnit: 'mg', limitMax: 900 },
+        hlt: { kcal: 330, protein: 24, carb: 28, fat: 12, limitLabel: '鈉含量', limitVal: 480, limitUnit: 'mg', limitMax: 900 }
+      },
+      steps: [
+        { short:'① 備料分開', title:'① 備料與生熟分開', heat:'無火（備料）', time:'約 6 分鐘',
+          action:'先用綠色蔬果砧板將薯仔去皮切 1cm 均勻小粒、浸水去澱粉再印乾，洋蔥切碎；另用生肉砧板處理豬肉碎。',
+          science:'🧪 科學與衛生：生熟砧板分開避免交叉污染；薯仔印乾水分才下鍋，可防滾油濺傷並更易煎至金黃。' },
+        { short:'② 醃肉預備', title:'② 醃製肉碎與備汁', heat:'常溫靜置', time:'約 5 分鐘',
+          action:'豬肉碎加入少許生抽、胡椒粉及生粉拌勻醃 5 分鐘；先將調味料在碗中預調好，免炒菜時手忙腳亂。',
+          science:'🧪 科學重點：適量生粉可在肉碎表面形成保護層，鎖住肉汁，炒後口感嫩滑不柴。' },
+        { short:'③ 主烹調火候', title:'③ 中火煎薯粒 ＋ 大火快炒肉碎', heat:'中火 → 大火', time:'約 8 分鐘',
+          action:'中火將薯仔粒煎至表面金黃盛起（健康版可用 180°C 氣炸 10 分鐘）；原鍋留少許油大火爆香洋蔥，下肉碎快速撥散炒至轉白。',
+          science:'🧪 熱力控制：薯仔用中火令內部軟熟、外表微脆；肉碎用大火迅速定型並產生梅納反應香氣。' },
+        { short:'④ 調味熟度', title:'④ 混合調味與中心熟度檢查', heat:'中大火', time:'約 3 分鐘',
+          action:'倒入預調醬汁翻炒均勻，加入薯仔粒拌勻收汁；確認豬肉碎完全變灰白色、無粉紅生肉，即可試味微調。',
+          science:'🧪 食品安全：豬肉中心溫度須達 75°C 以上徹底煮熟，並避免過早放薯仔粒以免吸汁變軟糊。' },
+        { short:'⑤ 出鍋清潔', title:'⑤ 裝盤出鍋與廚具消毒', heat:'關火', time:'約 3 分鐘',
+          action:'關火上碟，可配少油荷包蛋與白飯；生肉砧板與刀具以洗潔精加溫水徹底清洗並歸位擦乾爐頭。',
+          science:'🧪 衛生習慣：烹調結束「關火→關氣閥→清理油漬」，確保下組同學安全使用工作台。' }
+      ]
+    },
+    beefegg: {
+      name: '番茄滑蛋炒牛肉',
+      ingredients: [
+        { name: '瘦牛肉片', base: 140, unit: 'g' },
+        { name: '雞蛋（打散）', base: 3, unit: '隻' },
+        { name: '新鮮大番茄（切塊）', base: 200, unit: 'g' },
+        { name: '生抽＋醃肉料', base: 1.5, unit: '茶匙', healthyBase: 1, modNote: '減鈉 33%' },
+        { name: '砂糖（中和酸味）', base: 1.5, unit: '茶匙', healthyBase: 0.5, modNote: '善用熟番茄天然甜味' },
+        { name: '植物油', base: 2, unit: '湯匙', healthyBase: 1, modNote: '用易潔鑊減油一半' }
+      ],
+      nutrition: {
+        std: { kcal: 380, protein: 28, carb: 16, fat: 21, limitLabel: '鈉含量', limitVal: 720, limitUnit: 'mg', limitMax: 900 },
+        hlt: { kcal: 295, protein: 28, carb: 13, fat: 13, limitLabel: '鈉含量', limitVal: 460, limitUnit: 'mg', limitMax: 900 }
+      },
+      steps: [
+        { short:'① 備料分開', title:'① 備料、切番茄與打蛋', heat:'無火（備料）', time:'約 5 分鐘',
+          action:'先切熟番茄成塊；雞蛋敲入碗中加 1 湯匙水打散（令炒蛋更滑）；另用生肉砧板逆紋切牛肉薄片。',
+          science:'🧪 刀工與衛生：牛肉「逆紋切」可切斷粗肌肉纖維，入口更嫩滑；觸碰生蛋殼後也要洗手防沙門氏菌。' },
+        { short:'② 醃製預備', title:'② 醃牛肉與分開處理', heat:'常溫靜置', time:'約 5 分鐘',
+          action:'牛肉片加生抽、少許生粉及半茶匙油拌勻醃 5 分鐘；把鍋具燒至微熱備用。',
+          science:'🧪 科學重點：蛋液先加少許水稀釋蛋白質濃度，受熱時凝固較慢，能炒出軟嫩滑蛋。' },
+        { short:'③ 分段火候', title:'③ 小火滑蛋 ＋ 大火快炒牛肉', heat:'中小火 → 大火', time:'約 5 分鐘',
+          action:'先用中小火把蛋液推炒至 7 成熟立刻盛起；再轉大火快速將牛肉片炒至剛轉色盛起。',
+          science:'🧪 蛋白質凝固：雞蛋約 70°C 即凝固，牛肉久炒會收縮變韌，必須「分段快炒、分開盛起」才嫩滑！' },
+        { short:'④ 燴番茄合炒', title:'④ 炒出茄紅素與回鍋快拌', heat:'中火', time:'約 3 分鐘',
+          action:'中火炒軟番茄出汁並調味，再將牛肉與滑蛋回鍋快速兜勻 20 秒，確認蛋液全熟無生液、牛肉無血水。',
+          science:'🧪 營養科學：番茄中的茄紅素屬脂溶性抗氧化物，經適量油脂加熱更易被人體吸收！' },
+        { short:'⑤ 出鍋清潔', title:'⑤ 立即出鍋與清潔整理', heat:'關火', time:'約 2 分鐘',
+          action:'馬上關火裝盤避免餘溫把滑蛋焗老；趁易潔鑊降溫後以海綿軟面清洗，勿用鋼絲刷刮花塗層。',
+          science:'🧪 廚具保養：保護易潔鑊塗層既延長壽命，也讓日常烹調更容易實踐「少油健康煮法」。' }
+      ]
+    },
+    muffin: {
+      name: '低糖燕麥香蕉鬆餅',
+      ingredients: [
+        { name: '熟香蕉（壓泥）', base: 120, unit: 'g' },
+        { name: '即食燕麥片', base: 60, unit: 'g' },
+        { name: '低筋麵粉＋泡打粉', base: 80, unit: 'g' },
+        { name: '低脂牛奶', base: 80, unit: 'ml' },
+        { name: '雞蛋', base: 1, unit: '隻' },
+        { name: '黃糖／砂糖', base: 25, unit: 'g', healthyBase: 10, modNote: '減糖 60%，靠熟香蕉提甜' }
+      ],
+      nutrition: {
+        std: { kcal: 340, protein: 10, carb: 56, fat: 8, limitLabel: '游離糖', limitVal: 16, limitUnit: 'g', limitMax: 25 },
+        hlt: { kcal: 295, protein: 10, carb: 46, fat: 7, limitLabel: '游離糖', limitVal: 7, limitUnit: 'g', limitMax: 25 }
+      },
+      steps: [
+        { short:'① 秤量備料', title:'① 精準電子秤備料', heat:'無火（秤量）', time:'約 5 分鐘',
+          action:'烘焙講求精準比例！用電子秤逐一秤好麵粉、燕麥片、糖與牛奶，並將熟香蕉壓成幼滑香蕉泥。',
+          science:'🧪 烘焙比例：乾料（麵粉＋燕麥）與濕料（香蕉泥＋蛋＋奶）比例決定鬆餅是否濕潤蓬鬆，不可隨意目測。' },
+        { short:'② 預熱焗爐', title:'② 預熱焗爐至 180°C', heat:'180°C 上下火', time:'預熱 10 分鐘',
+          action:'開始拌麵糊前，先將焗爐設定 180°C 預熱，並在烤盤放入紙杯備用。',
+          science:'🧪 熱力科學：預熱到位才入爐，泡打粉遇高溫即時釋放二氧化碳，鬆餅才會漂亮鼓起不塌陷。' },
+        { short:'③ 乾濕拌合', title:'③ 乾濕料切拌入模', heat:'常溫拌合', time:'約 4 分鐘',
+          action:'先拌勻濕料（香蕉泥、蛋、奶、糖），再篩入粉類與燕麥，用刮刀輕手「切拌」至無乾粉即可，倒入紙杯 7 分滿。',
+          science:'🧪 麵筋控制：切忌過度用力攪拌，否則麵粉產生過多麵筋會令鬆餅變硬實如饅頭。' },
+        { short:'④ 烘焙檢熟', title:'④ 180°C 烘焙與竹籤測試', heat:'180°C 烘焙', time:'18–20 分鐘',
+          action:'戴隔熱手套送入中層烤 18–20 分鐘至金黃；取出以乾淨竹籤插入中心，拔出無沾黏濕麵糊即完全熟透。',
+          science:'🧪 安全操作：打開焗爐門時臉部應稍側開避開熱蒸氣，必須雙手戴乾爽隔熱手套防燙傷。' },
+        { short:'⑤ 放涼清潔', title:'⑤ 網架放涼與關閉電源', heat:'關爐散熱', time:'約 5 分鐘',
+          action:'關掉焗爐電源，將鬆餅移至涼架散去底層水氣；洗淨打蛋盆與刮刀並保持桌面乾爽。',
+          science:'🧪 營養價值：以燕麥與熟香蕉取代部分精製麵粉與砂糖，大幅提升膳食纖維並降低升糖負擔。' }
+      ]
+    }
+  };
+
+  let curRecipeKey = 'minchi', curServes = 2, maskMode = false, healthyMode = false, curStepIdx = 0;
+  const revealedIng = new Set();
+
+  function fmtNum(n){
+    const r = Math.round(n * 100) / 100;
+    return Number.isInteger(r) ? String(r) : String(r);
+  }
+
+  function renderStage2(){
+    const rec = RECIPES[curRecipeKey];
+    const mult = curServes / 2;
+
+    document.querySelectorAll('.recipe-tab').forEach(b => b.classList.toggle('active', b.dataset.recipe === curRecipeKey));
+    document.querySelectorAll('.serve-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.serves) === curServes));
+    document.getElementById('scaleBadge').textContent = `換算倍數 × ${fmtNum(mult)}（${curServes} 人份）`;
+
+    const maskBtn = document.getElementById('maskBtn');
+    maskBtn.classList.toggle('active', maskMode);
+    maskBtn.textContent = maskMode ? '👁 取消遮蓋（顯示全部份量）' : '🙈 遮蓋換算份量（考學生心算）';
+
+    const healthyBtn = document.getElementById('healthyBtn');
+    healthyBtn.classList.toggle('active', healthyMode);
+    healthyBtn.textContent = healthyMode ? '🌿 已啟用：少鹽少油／減糖健康版' : '🌿 少鹽少油／減糖健康版';
+
+    // Ingredients Grid
+    const ingGrid = document.getElementById('ingGrid');
+    ingGrid.innerHTML = '';
+    rec.ingredients.forEach((ing, idx) => {
+      const baseVal = (healthyMode && ing.healthyBase !== undefined) ? ing.healthyBase : ing.base;
+      const scaled = baseVal * mult;
+      const isMasked = maskMode && !revealedIng.has(idx);
+      const isMod = healthyMode && ing.healthyBase !== undefined;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ing-item' + (isMasked ? ' masked' : '') + (isMod && !isMasked ? ' healthy-mod' : '');
+      const subHtml = isMod ? `<span class="ing-sub">🌿 ${ing.modNote}</span>` : '';
+      const amtText = isMasked ? '點我揭曉 ?' : `${fmtNum(scaled)} ${ing.unit}`;
+      btn.innerHTML = `<div><div class="ing-name">${ing.name}</div>${subHtml}</div><div class="ing-amt">${amtText}</div>`;
+      if(maskMode){
+        btn.addEventListener('click', () => {
+          if(revealedIng.has(idx)) revealedIng.delete(idx);
+          else { revealedIng.add(idx); playDing(true); }
+          renderStage2();
+        });
+      }
+      ingGrid.appendChild(btn);
+    });
+
+    // Nutrition SVG
+    const nu = healthyMode ? rec.nutrition.hlt : rec.nutrition.std;
+    const tag = document.getElementById('nutriModeTag');
+    tag.className = 'nutri-tag' + (healthyMode ? ' healthy' : '');
+    tag.textContent = healthyMode ? '🌿 少鹽少油／減糖健康版' : '標準食譜版';
+
+    const bars = [
+      { label: '熱量', val: nu.kcal, unit: 'kcal', max: 500, color: '#C84B31' },
+      { label: '蛋白質', val: nu.protein, unit: 'g', max: 35, color: '#2F7D4E' },
+      { label: '碳水化合物', val: nu.carb, unit: 'g', max: 65, color: '#C97D16' },
+      { label: '脂肪', val: nu.fat, unit: 'g', max: 28, color: '#8A520B' },
+      { label: nu.limitLabel, val: nu.limitVal, unit: nu.limitUnit, max: nu.limitMax, color: healthyMode ? '#1E7E5A' : '#B91C1C' }
+    ];
+    let svgHtml = '';
+    bars.forEach((b, i) => {
+      const y = 8 + i * 25;
+      const pct = Math.min(1, b.val / b.max);
+      const w = Math.round(pct * 310);
+      svgHtml += `
+        <text x="4" y="${y + 14}" font-size="13" font-weight="800" fill="#231F20">${b.label}</text>
+        <rect x="112" y="${y + 2}" width="310" height="15" rx="7" fill="#E5DAD0"/>
+        <rect x="112" y="${y + 2}" width="${w}" height="15" rx="7" fill="${b.color}"/>
+        <text x="432" y="${y + 14}" font-size="13" font-weight="900" fill="${b.color}">${b.val} ${b.unit}</text>
+      `;
+    });
+    document.getElementById('nutriSvg').innerHTML = svgHtml;
+
+    // 5-Step Pills & Active Card
+    const pills = document.getElementById('stepPills');
+    pills.innerHTML = '';
+    rec.steps.forEach((st, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-pill' + (idx === curStepIdx ? ' active' : '');
+      b.textContent = st.short;
+      b.addEventListener('click', () => { curStepIdx = idx; renderStage2(); });
+      pills.appendChild(b);
+    });
+
+    const st = rec.steps[curStepIdx];
+    document.getElementById('stepSvgWrap').innerHTML = STEP_SVGS[curStepIdx];
+    document.getElementById('stepTitle').textContent = st.title;
+    document.getElementById('stepHeat').textContent = '🔥 火候：' + st.heat;
+    document.getElementById('stepTime').textContent = '⏱ 時間：' + st.time;
+    document.getElementById('stepAction').textContent = st.action;
+    document.getElementById('stepScience').textContent = st.science;
+    document.getElementById('prevStepBtn').disabled = curStepIdx === 0;
+    document.getElementById('nextStepBtn').disabled = curStepIdx === rec.steps.length - 1;
+  }
+
+  document.querySelectorAll('.recipe-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      curRecipeKey = b.dataset.recipe;
+      curStepIdx = 0;
+      revealedIng.clear();
+      renderStage2();
+    });
+  });
+  document.querySelectorAll('.serve-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      curServes = Number(b.dataset.serves);
+      revealedIng.clear();
+      renderStage2();
+    });
+  });
+  document.getElementById('maskBtn').addEventListener('click', () => {
+    maskMode = !maskMode;
+    revealedIng.clear();
+    renderStage2();
+  });
+  document.getElementById('healthyBtn').addEventListener('click', () => {
+    healthyMode = !healthyMode;
+    playDing(true);
+    renderStage2();
+  });
+  document.getElementById('prevStepBtn').addEventListener('click', () => { if(curStepIdx > 0){ curStepIdx--; renderStage2(); } });
+  document.getElementById('nextStepBtn').addEventListener('click', () => { if(curStepIdx < 4){ curStepIdx++; renderStage2(); } });
+
+  /* Stage 3: 6 Classroom Challenges */
+  const CHALLENGES = [
+    {
+      id: 1, cat: '比例換算實戰', catCls: '',
+      title: 'Q1 · 小組食譜份量換算（2 人 → 6 人）',
+      scenarioHtml: `製作「葡式免治薯仔粒」時，下表是 <b>2 人份</b>基準食譜。若全組 <b>6 位同學</b>一起實作，需要準備多少豬肉碎與生抽？
+        <table class="scenario-table"><tr><th>材料</th><th>2 人份基準</th><th>6 人份（小組實作）</th></tr>
+        <tr><td>瘦豬肉碎</td><td>180 g</td><td>? g</td></tr>
+        <tr><td>生抽</td><td>1.5 茶匙</td><td>? 茶匙</td></tr></table>`,
+      options: [
+        { text: '豬肉碎 360 g、生抽 3 茶匙', ok: false, hint: '再計倍數：6 人份 ÷ 2 人份 = 3 倍（不是 2 倍）喔！' },
+        { text: '豬肉碎 540 g、生抽 4.5 茶匙', ok: true, hint: '完全正確！倍數 = 6 ÷ 2 = 3，180×3 = 540g，1.5×3 = 4.5 茶匙。' },
+        { text: '豬肉碎 540 g、生抽 3.5 茶匙', ok: false, hint: '豬肉碎算對了，但 1.5 × 3 = 4.5 茶匙，不是 3.5。' },
+        { text: '豬肉碎 720 g、生抽 6 茶匙', ok: false, hint: '這是乘以 4 倍（8 人份）的份量。' }
+      ]
+    },
+    {
+      id: 2, cat: '比例換算實戰', catCls: '',
+      title: 'Q2 · 烘焙比例換算（4 人 → 10 人）',
+      scenarioHtml: `班級分享會要製作「低糖燕麥香蕉鬆餅」。已知 <b>4 人份</b>食譜需要 <b>低筋麵粉 160 g</b> 和 <b>牛奶 160 ml</b>，現在要做 <b>10 人份</b>，應秤量多少麵粉？
+        <table class="scenario-table"><tr><th>人數</th><th>4 人份</th><th>10 人份</th></tr>
+        <tr><td>低筋麵粉</td><td>160 g</td><td>? g</td></tr></table>`,
+      options: [
+        { text: '320 g', ok: false, hint: '320 g 是 8 人份（×2）；10 ÷ 4 = 2.5 倍，可以先把 4 人份除以 4 得出 1 人份（40g），再乘 10！' },
+        { text: '360 g', ok: false, hint: '先算 1 人份：160 ÷ 4 = 40 g，10 人份應該是 40 × 10。' },
+        { text: '400 g', ok: true, hint: '算得超準！1 人份 = 160 ÷ 4 = 40 g，10 人份 = 40 × 10 = 400 g（或 160 × 2.5 = 400 g）。' },
+        { text: '480 g', ok: false, hint: '480 g 是 12 人份（×3）的份量。' }
+      ]
+    },
+    {
+      id: 3, cat: '工序與火候判斷', catCls: 'proc',
+      title: 'Q3 · 番茄滑蛋炒牛肉的工序先後',
+      scenarioHtml: `製作「番茄滑蛋炒牛肉」時，為什麼正確工序是<b>「先中小火炒 7 成熟滑蛋盛起 → 再大火快炒牛肉盛起 → 最後炒番茄回鍋兜勻」</b>，而不是把三種材料一次全部倒進鍋裡大火猛炒？`,
+      options: [
+        { text: '只是為了讓洗碗步驟多幾個碟子', ok: false, hint: '分段烹調並不是為了多用碟子，而是為了配合不同食材的熟度與蛋白質特性！' },
+        { text: '因為蛋、牛肉與番茄所需火候與熟透時間不同，分段炒才不會蛋老肉柴', ok: true, hint: '完全正確！雞蛋遇高溫極易炒老、牛肉久煮會變韌，而番茄需時間炒軟出汁，分段掌控火候才能嫩滑多汁。' },
+        { text: '因為生番茄不能碰到熱鍋', ok: false, hint: '番茄正需要入鍋加熱軟化，才能釋放更多茄紅素與天然酸甜汁。' },
+        { text: '因為雞蛋必須大火炒 10 分鐘才會熟', ok: false, hint: '雞蛋蛋白質約 70°C 就迅速凝固，大火炒 10 分鐘會焦黑變硬！' }
+      ]
+    },
+    {
+      id: 4, cat: '工序與火候判斷', catCls: 'proc',
+      title: 'Q4 · 烘焙鬆餅的預熱關鍵',
+      scenarioHtml: `同學把拌好的「燕麥香蕉鬆餅」麵糊直接放進<b>尚未預熱的冷焗爐</b>，再開 180°C 焗 18 分鐘，結果鬆餅扁塌、中心仍黏濕。最主要原因是什麼？`,
+      options: [
+        { text: '冷爐升溫太慢，實際高溫烘焙時間不足，泡打粉無法即時發酵膨脹', ok: true, hint: '正確！焗爐未預熱就入爐，前段低溫會令泡打粉失效且受熱不足，必須先預熱至 180°C 再入爐。' },
+        { text: '因為香蕉泥放進焗爐會結冰', ok: false, hint: '問題在於爐溫未達 180°C 導致膨脹失敗與受熱時間不足。' },
+        { text: '應該改用 250°C 烤 5 分鐘就好', ok: false, hint: '過高溫會造成「外面燒焦、裡面未熟」，鬆餅標準烤溫約 175–180°C。' },
+        { text: '因為沒有加入大量鹽巴', ok: false, hint: '鬆餅膨脹靠的是泡打粉與正確預熱爐溫，與鹽巴無關。' }
+      ]
+    },
+    {
+      id: 5, cat: '食品安全捉錯', catCls: 'safety',
+      title: 'Q5 · 備料衛生的交叉污染捉錯',
+      scenarioHtml: `家政實作課上，小明剛在砧板上切完<b>生豬肉</b>，接著只用清水隨便沖了一下刀刃，就打算在同一塊砧板上切<b>即食沙律青瓜</b>。哪一項糾正最正確？`,
+      options: [
+        { text: '只要把青瓜切厚一點就沒問題', ok: false, hint: '厚薄不會消滅細菌！只要接觸沾有生肉汁的砧板與刀，青瓜表面就會被污染。' },
+        { text: '用廚房紙擦一下砧板就可以繼續切', ok: false, hint: '乾紙巾無法清除生肉殘留的致病菌（如沙門氏菌、大腸桿菌）。' },
+        { text: '必須改用專用的熟食／蔬果砧板與乾淨刀具，並以皂液徹底洗手', ok: true, hint: '完全正確！生熟分開刀砧與器皿、徹底洗手，是預防食源性疾病（食物中毒）的黃金法則。' },
+        { text: '把青瓜撒上鹽就可以殺死全部細菌', ok: false, hint: '少量食鹽不能殺滅生肉帶來的致病菌，絕不可替代生熟分開原則。' }
+      ]
+    },
+    {
+      id: 6, cat: '廚房安全應變', catCls: 'safety',
+      title: 'Q6 · 油鍋起火緊急應變捉錯',
+      scenarioHtml: `煎薯仔粒時油溫過高，油鍋突然起火冒煙！旁邊同學驚慌大叫「快啲攞水潑熄佢！」。作為小組安全員，你應該立即怎麼做？`,
+      options: [
+        { text: '立刻潑一盆冷水降溫撲滅火苗', ok: false, hint: '⚠️ 絕對禁止！油比水輕且沸點高，水遇到滾油會瞬間氣化爆濺，令火勢猛烈擴大造成嚴重燒傷！' },
+        { text: '保持冷靜，立即關掉爐火並由側邊穩妥蓋上鍋蓋隔絕氧氣', ok: true, hint: '完全正確！切斷熱源（關火）＋隔絕氧氣（蓋上鍋蓋／滅火毯），切勿潑水，亦切勿端起燃燒中的油鍋亂跑。' },
+        { text: '立刻端起著火的油鍋跑去洗手盆', ok: false, hint: '端起燃燒中的油鍋走動極易濺出滾油引致燒傷或點燃周圍物品！' },
+        { text: '大力用嘴巴吹熄油鍋上的火', ok: false, hint: '吹氣反而提供更多氧氣，還會令臉部過度靠近火焰發生危險。' }
+      ]
+    }
+  ];
+
+  let curQIdx = 0;
+  const solvedSet = new Set();
+
+  function renderChallenge(){
+    const q = CHALLENGES[curQIdx];
+    const pills = document.getElementById('qPills');
+    pills.innerHTML = '';
+    CHALLENGES.forEach((item, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-pill' + (idx === curQIdx ? ' active' : '') + (solvedSet.has(item.id) ? ' solved' : '');
+      b.textContent = (solvedSet.has(item.id) ? '✓ ' : '') + 'Q' + item.id;
+      b.addEventListener('click', () => { curQIdx = idx; renderChallenge(); });
+      pills.appendChild(b);
+    });
+    document.getElementById('scoreBadge').textContent = `已完成 ${solvedSet.size} / ${CHALLENGES.length} 題`;
+
+    document.getElementById('chTitle').textContent = q.title;
+    const tag = document.getElementById('chCatTag');
+    tag.className = 'cat-tag ' + q.catCls;
+    tag.textContent = q.cat;
+    document.getElementById('chScenario').innerHTML = q.scenarioHtml;
+
+    const fb = document.getElementById('chFeedback');
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+
+    const optGrid = document.getElementById('chOptGrid');
+    optGrid.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn';
+      b.innerHTML = `<span class="opt-letter">${String.fromCharCode(65+i)}</span><span>${opt.text}</span>`;
+      b.addEventListener('click', () => {
+        optGrid.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('wrong','correct'));
+        if(opt.ok){
+          b.classList.add('correct');
+          solvedSet.add(q.id);
+          fb.className = 'feedback-box good';
+          fb.textContent = '🎉 ' + opt.hint;
+          playDing(true);
+          document.getElementById('scoreBadge').textContent = `已完成 ${solvedSet.size} / ${CHALLENGES.length} 題`;
+          pills.children[curQIdx].classList.add('solved');
+          pills.children[curQIdx].textContent = '✓ Q' + q.id;
+        }else{
+          b.classList.add('wrong');
+          fb.className = 'feedback-box hint';
+          fb.textContent = '💡 ' + opt.hint;
+          playDing(false);
+        }
+      });
+      optGrid.appendChild(b);
+    });
+
+    document.getElementById('nextQBtn').textContent = curQIdx < CHALLENGES.length - 1 ? '下一題 →' : '前往總結檢核 →';
+  }
+
+  document.getElementById('nextQBtn').addEventListener('click', () => {
+    if(curQIdx < CHALLENGES.length - 1){ curQIdx++; renderChallenge(); }
+    else setStage(4);
+  });
+
+  /* Stage 4: Exit Ticket */
+  document.querySelectorAll('[data-eq]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.eq;
+      const ok = btn.dataset.ok === '1';
+      const parent = btn.closest('.exit-q');
+      parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct','wrong'));
+      const fb = document.getElementById('exitFb' + id);
+      if(ok){
+        btn.classList.add('correct');
+        fb.className = 'feedback-box good';
+        fb.textContent = id === '1'
+          ? '🎉 答對了！10 ÷ 2 = 5 倍，60 g × 5 = 300 g。'
+          : '🎉 答對了！油鍋起火一定要立即關火並蓋上鍋蓋隔絕氧氣，絕對不可潑水。';
+        playDing(true);
+      }else{
+        btn.classList.add('wrong');
+        fb.className = 'feedback-box hint';
+        fb.textContent = id === '1'
+          ? '💡 再算一次倍數：10 人份 ÷ 2 人份 = 5 倍，60 × 5 = 300 g（240 g 是 4 倍）。'
+          : '💡 危險！滾油遇水會瞬間氣化爆濺令火勢擴大，正確做法是「關火＋蓋鍋蓋」。';
+        playDing(false);
+      }
+    });
+  });
+
+  /* Reset All */
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    stopTimer(); timerTotal = 300; timerLeft = 300; renderTimer();
+    document.querySelectorAll('.hook-ans').forEach(a => a.classList.remove('shown'));
+    document.querySelectorAll('[data-reveal]').forEach(b => b.textContent = '👀 揭示答案與重點');
+    curRecipeKey = 'minchi'; curServes = 2; maskMode = false; healthyMode = false; curStepIdx = 0;
+    revealedIng.clear();
+    solvedSet.clear(); curQIdx = 0;
+    document.querySelectorAll('#stage-4 .opt-btn').forEach(b => b.classList.remove('correct','wrong'));
+    document.querySelectorAll('#stage-4 .feedback-box').forEach(f => { f.className = 'feedback-box'; f.textContent = ''; });
+    renderStage2();
+    renderChallenge();
+    setStage(1);
+  });
+
+  /* Init */
+  renderTimer();
+  renderStage2();
+  renderChallenge();
+})();
+</script>
+</body>
+</html>

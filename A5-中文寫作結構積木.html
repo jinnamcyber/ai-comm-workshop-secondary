@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>議論文／實用文「結構積木」寫作板</title>
+<style>
+:root{
+  --bg:#FBF8F1;
+  --card:#FFFFFF;
+  --ink:#1E2B3A;
+  --ink-2:#566370;
+  --line:#E2D9C8;
+  --primary:#1E2B3A;
+  --primary-soft:#E8F0EC;
+  --good:#2E7D5B;
+  --good-soft:#E3F2EA;
+  --hint:#C9822B;
+  --hint-soft:#FDF2DC;
+  --accent:#B83B3B;
+  --accent-soft:#FBEAE9;
+  --celadon:#E8F0EC;
+  --radius:20px;
+  --shadow:0 5px 0 rgba(30,43,58,.08), 0 12px 26px rgba(30,43,58,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  line-height:1.48;
+  touch-action:manipulation;
+}
+button{
+  font-family:var(--font);
+  font-size:.88rem;
+  font-weight:700;
+  color:var(--ink);
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:16px;
+  min-height:60px;
+  padding:10px 16px;
+  cursor:pointer;
+  touch-action:manipulation;
+  box-shadow:0 4px 0 rgba(30,43,58,.12);
+  transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,43,58,.12);}
+button.primary{background:var(--primary);color:#fff;border-color:#111B26;box-shadow:0 4px 0 #0D151F;}
+button.primary:active{box-shadow:0 1px 0 #0D151F;}
+button.seal-btn{background:var(--accent);color:#fff;border-color:#912828;box-shadow:0 4px 0 #751E1E;}
+button.seal-btn:active{box-shadow:0 1px 0 #751E1E;}
+button.soft-btn{background:var(--celadon);color:var(--ink);border-color:#C3D6CD;}
+button.tts-btn{
+  min-height:48px;
+  min-width:48px;
+  padding:6px 12px;
+  border-radius:13px;
+  font-size:.8rem;
+  background:var(--celadon);
+  border-color:#C3D6CD;
+  color:var(--ink);
+  box-shadow:0 3px 0 rgba(30,43,58,.1);
+  flex-shrink:0;
+}
+button.tts-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,43,58,.1);}
+
+/* Header */
+header.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 22px;
+  background:var(--card);
+  border-bottom:2px solid var(--line);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.chip{
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:2px solid #E5B4B4;
+  padding:4px 14px;
+  border-radius:999px;
+  font-size:.74rem;
+  font-weight:900;
+  letter-spacing:.04em;
+}
+h1.title{margin:0;font-size:1.14rem;font-weight:900;letter-spacing:.02em;}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.top-actions > button{min-height:54px;padding:8px 14px;font-size:.8rem;}
+
+/* Compact Whiteboard Timer */
+.timer-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#F4EFE4;
+  border:2px solid var(--line);
+  border-radius:15px;
+  padding:4px 8px;
+}
+.timer-display{
+  font-variant-numeric:tabular-nums;
+  font-weight:900;
+  font-size:.86rem;
+  color:var(--accent);
+  min-width:66px;
+  text-align:center;
+}
+.timer-pill button{
+  min-height:42px;
+  min-width:42px;
+  padding:4px 8px;
+  font-size:.74rem;
+  border-radius:10px;
+  box-shadow:0 3px 0 rgba(30,43,58,.1);
+}
+.timer-pill button.t-active{background:var(--accent);color:#fff;border-color:#912828;}
+
+/* 4-Stage 40-min Lesson Pacing Bar */
+.pacing-bar{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  padding:12px 22px 0;
+}
+.stage-btn{
+  min-height:60px;
+  font-size:.84rem;
+  background:var(--card);
+  color:var(--ink-2);
+  border-radius:16px;
+}
+.stage-btn.active{
+  background:var(--primary);
+  color:#fff;
+  border-color:#111B26;
+  box-shadow:0 4px 0 #0D151F;
+}
+
+main.workspace{
+  flex:1;
+  padding:14px 22px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.hidden{display:none !important;}
+.card{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:18px;
+}
+.card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.card-title{margin:0;font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+.sub-note{font-size:.76rem;color:var(--ink-2);font-weight:600;}
+
+/* Feedback */
+.feedback{
+  margin-top:12px;
+  padding:14px 16px;
+  border-radius:16px;
+  border:2px solid transparent;
+  font-size:.86rem;
+  font-weight:700;
+  display:none;
+  align-items:flex-start;
+  gap:10px;
+}
+.feedback.show{display:flex;}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#154C35;animation:pop .36s ease;}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#78480A;}
+
+/* Stage 1: Warm-up Poll */
+.poll-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:14px;
+  margin:14px 0;
+}
+.poll-btn{
+  flex-direction:column;
+  min-height:140px;
+  padding:16px;
+  gap:8px;
+  border-width:2px;
+  background:#FCFBF7;
+}
+.poll-count{
+  background:var(--celadon);
+  color:var(--ink);
+  padding:4px 16px;
+  border-radius:999px;
+  font-size:.86rem;
+  font-weight:900;
+}
+.warmup-prompt-box{
+  background:var(--celadon);
+  border:2px solid #C5D8CF;
+  border-radius:16px;
+  padding:14px 16px;
+  font-size:.88rem;
+  font-weight:700;
+}
+
+/* Stage 2: Builder */
+.builder-grid{
+  display:grid;
+  grid-template-columns:1fr 1.12fr;
+  gap:16px;
+  align-items:start;
+}
+.block-pool{display:flex;flex-direction:column;gap:10px;}
+.block-item{
+  width:100%;
+  text-align:left;
+  justify-content:flex-start;
+  align-items:flex-start;
+  padding:12px 14px;
+  min-height:66px;
+  border-radius:16px;
+  border-left-width:10px;
+  background:#fff;
+  font-weight:600;
+  gap:10px;
+}
+.block-item.used{opacity:.36;border-style:dashed;box-shadow:none;pointer-events:none;}
+.block-body{flex:1;display:flex;flex-direction:column;gap:4px;}
+.block-tag{
+  display:inline-flex;
+  font-size:.72rem;
+  font-weight:900;
+  padding:2px 10px;
+  border-radius:999px;
+  width:fit-content;
+}
+.block-text{font-size:.83rem;line-height:1.45;color:var(--ink);font-weight:600;}
+
+/* Literary structural tones */
+.role-intro{border-left-color:#1E2B3A;border-color:#C6CFD9;}
+.role-intro .block-tag{background:#E8EEF4;color:#1E2B3A;}
+.role-p1{border-left-color:#2E7D5B;border-color:#BFDCD0;}
+.role-p1 .block-tag{background:#E3F2EA;color:#1C5B40;}
+.role-p2{border-left-color:#3D6B8E;border-color:#C2D5E4;}
+.role-p2 .block-tag{background:#E7F0F7;color:#234B69;}
+.role-rebut{border-left-color:#B83B3B;border-color:#E7BFBF;}
+.role-rebut .block-tag{background:#FBEAE9;color:#912828;}
+.role-concl{border-left-color:#C9822B;border-color:#EBCEAB;}
+.role-concl .block-tag{background:#FDF2DC;color:#824E0E;}
+
+.slots-list{display:flex;flex-direction:column;gap:10px;}
+.slot-row{display:flex;align-items:stretch;gap:10px;}
+.slot-num{
+  width:52px;
+  min-height:64px;
+  border-radius:14px;
+  background:var(--celadon);
+  color:var(--ink);
+  font-weight:900;
+  font-size:1rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  border:2px solid #C3D6CD;
+}
+.slot-num small{font-size:.54rem;font-weight:800;line-height:1;}
+.slot-box{
+  flex:1;
+  min-height:64px;
+  border-radius:14px;
+  border:2px dashed #CFC3AE;
+  background:#FCFBF7;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  text-align:left;
+  font-weight:600;
+  color:var(--ink-2);
+  box-shadow:none;
+}
+.slot-box.filled{border-style:solid;border-left-width:10px;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(30,43,58,.08);}
+.slot-box.state-good{background:var(--good-soft) !important;border-color:var(--good) !important;animation:pop .35s ease;}
+.slot-box.state-hint{background:var(--hint-soft) !important;border-color:var(--hint) !important;}
+.slot-remove{font-size:.7rem;font-weight:800;color:var(--ink-2);background:#F2ECE1;padding:4px 10px;border-radius:8px;flex-shrink:0;}
+.action-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+
+/* 3-level Scaffold */
+.scaffold-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.scaffold-tab{min-height:52px;font-size:.8rem;padding:8px 14px;border-radius:14px;background:#FAF6EE;}
+.scaffold-tab.active{background:var(--accent);color:#fff;border-color:#912828;box-shadow:0 4px 0 #751E1E;}
+.scaffold-grid{display:grid;grid-template-columns:repeat(5, 1fr);gap:10px;}
+.scaffold-item{background:#FCFBF7;border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;}
+.scaffold-item .s-head{font-size:.74rem;font-weight:900;color:var(--accent);}
+.scaffold-item .s-body{font-size:.76rem;color:var(--ink);font-weight:600;line-height:1.4;}
+
+/* Stage 3: Clinic */
+.clinic-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.clinic-tab{flex:1 1 200px;min-height:60px;font-size:.86rem;}
+.clinic-tab.active{background:var(--accent);color:#fff;border-color:#912828;box-shadow:0 4px 0 #751E1E;}
+.clinic-topic{
+  background:var(--celadon);
+  border:2px solid #C3D6CD;
+  border-radius:15px;
+  padding:12px 16px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.88rem;
+  font-weight:800;
+}
+.sentence-list{display:flex;flex-direction:column;gap:10px;}
+.sent-btn{
+  width:100%;
+  text-align:left;
+  justify-content:flex-start;
+  padding:14px 16px;
+  min-height:64px;
+  border-radius:16px;
+  font-size:.88rem;
+  font-weight:600;
+  line-height:1.5;
+  gap:12px;
+}
+.sent-badge{
+  width:36px;height:36px;border-radius:10px;background:#F2ECE1;color:var(--ink);
+  font-weight:900;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.sent-btn.is-hint{background:var(--hint-soft);border-color:var(--hint);}
+.sent-btn.is-good{background:var(--good-soft);border-color:var(--good);animation:pop .36s ease;}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;}
+.compare-box{border-radius:16px;padding:14px 16px;border:2px solid var(--line);}
+.compare-box.before{background:var(--accent-soft);border-color:#E5B4B4;}
+.compare-box.after{background:var(--good-soft);border-color:var(--good);}
+.compare-label{font-size:.78rem;font-weight:900;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.compare-text{font-size:.86rem;font-weight:700;line-height:1.5;}
+
+/* Stage 4: Wrap-up */
+.wrap-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.formula-card{
+  background:var(--celadon);
+  border:2px solid #C3D6CD;
+  border-radius:16px;
+  padding:14px 16px;
+  margin-bottom:10px;
+  font-weight:800;
+  font-size:.88rem;
+}
+.check-btn{width:100%;justify-content:flex-start;text-align:left;min-height:62px;margin-bottom:10px;font-size:.86rem;}
+.check-btn.checked{background:var(--good-soft);border-color:var(--good);color:#154C35;animation:pop .32s ease;}
+
+footer.foot{padding:10px 22px 14px;text-align:right;font-size:.72rem;color:var(--ink-2);font-weight:700;}
+
+@keyframes pop{
+  0%{transform:scale(.97);}
+  50%{transform:scale(1.02);}
+  100%{transform:scale(1);}
+}
+
+@media (max-height:800px){
+  html{font-size:clamp(17px,1.1vw,21px);}
+  header.topbar{padding:8px 18px;}
+  .pacing-bar{padding:8px 18px 0;}
+  main.workspace{padding:10px 18px 6px;}
+  .card{padding:14px;}
+  button{min-height:52px;}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,20px);}
+  .pacing-bar{grid-template-columns:1fr 1fr;}
+  .builder-grid, .compare-grid, .wrap-grid, .poll-grid{grid-template-columns:1fr;}
+  .scaffold-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">中文 · 寫作教學</span>
+    <h1 class="title">議論文／實用文「結構積木」寫作板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-pill" aria-label="白板計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button type="button" data-min="1">1'</button>
+      <button type="button" data-min="3">3'</button>
+      <button type="button" data-min="5">5'</button>
+      <button type="button" id="btnTimerStop" aria-label="停止計時">■</button>
+    </div>
+    <button type="button" id="btnFullscreen">⛶ 全螢幕</button>
+    <button type="button" id="btnReset">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂四階段">
+  <button type="button" class="stage-btn active" data-stage="1">① 導入暖身 (5')</button>
+  <button type="button" class="stage-btn" data-stage="2">② 互動講解 (15')</button>
+  <button type="button" class="stage-btn" data-stage="3">③ 實作挑戰 (15')</button>
+  <button type="button" class="stage-btn" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<main class="workspace">
+  <!-- STAGE 1: Warm-up Poll -->
+  <section id="stage1" class="card">
+    <div class="card-head">
+      <h2 class="card-title">🗳️ 課前立場快投：中學生應否帶手機回校？</h2>
+      <button type="button" class="tts-btn" id="btnReadWarmup">🔊 朗讀題目</button>
+    </div>
+    <div class="warmup-prompt-box">
+      📌 課堂引導：請同學舉手或上台點選立場，並試用一句話講出「一個支持你立場的理由」。老師可按上方 ⏱ 3' 計時進行小組快談。
+    </div>
+    <div id="pollGrid" class="poll-grid"></div>
+    <div id="warmupFeedback" class="feedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- STAGE 2: Interactive Teaching (Essay Builder + 3-Level Scaffold) -->
+  <section id="stage2" class="hidden">
+    <div class="builder-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">🧱 議論文重組：結構積木池</h2>
+          <span class="sub-note">點選積木放入右方段落次序</span>
+        </div>
+        <div id="blockPool" class="block-pool"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">📋 白板段落排序（中學生應否帶手機回校）</h2>
+          <span class="sub-note" id="slotProgress">已放 0 / 5 段</span>
+        </div>
+        <div id="slotsList" class="slots-list"></div>
+
+        <div class="action-bar">
+          <button type="button" class="primary" id="btnCheckOrder">✓ 檢查結構順序</button>
+          <button type="button" id="btnShuffle">🔀 重新洗牌</button>
+          <button type="button" class="soft-btn" id="btnReadEssay">🔊 朗讀整篇</button>
+        </div>
+        <div id="builderFeedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head">
+        <h2 class="card-title">🪜 寫作鷹架（三層難度切換）</h2>
+        <button type="button" class="tts-btn" id="btnReadScaffold">🔊 朗讀本層提示</button>
+      </div>
+      <div class="scaffold-tabs" role="tablist">
+        <button type="button" class="scaffold-tab active" data-level="high">高提示：句式開頭</button>
+        <button type="button" class="scaffold-tab" data-level="mid">中提示：關鍵詞</button>
+        <button type="button" class="scaffold-tab" data-level="low">低提示：自行構思</button>
+      </div>
+      <div id="scaffoldGrid" class="scaffold-grid"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: Practice Challenge (Clinic) -->
+  <section id="stage3" class="card hidden">
+    <div class="card-head">
+      <h2 class="card-title">🩺 病段診所：找出離題／缺論據／格式語氣錯</h2>
+      <span class="sub-note" id="clinicProgress">已診斷：0 / 3 病例</span>
+    </div>
+    <div id="clinicTabs" class="clinic-tabs"></div>
+    <div id="clinicTopic" class="clinic-topic"></div>
+    <div id="sentenceList" class="sentence-list"></div>
+    <div id="clinicFeedback" class="feedback" role="status" aria-live="polite"></div>
+    <div id="compareArea" class="compare-grid hidden"></div>
+  </section>
+
+  <!-- STAGE 4: Wrap-up & Checklist -->
+  <section id="stage4" class="wrap-grid hidden">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📜 議論文「五段積木」結構口訣</h2>
+        <button type="button" class="tts-btn" id="btnReadFormula">🔊 朗讀口訣</button>
+      </div>
+      <div class="formula-card">1. 引論立論：先交代背景，一針見血亮明中心立場。</div>
+      <div class="formula-card">2. 分論點一＋論據：提出最有力理由，配生活實例證明。</div>
+      <div class="formula-card">3. 分論點二＋論據：換個角度深化觀點，避免論點重複。</div>
+      <div class="formula-card">4. 反駁／讓步：先承認反方憂慮，再提出具體解決方法。</div>
+      <div class="formula-card">5. 結論收尾：總結全文、重申立場，提出正向建議。</div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">✅ 本節寫作自檢表</h2>
+      </div>
+      <div id="wrapChecklist"></div>
+      <div id="wrapFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  function playDing(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      var ctx = new Ctx();
+      var now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+    }catch(e){}
+  }
+
+  function speak(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-HK";
+      u.rate = 0.94;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  var POLL_OPTS = [
+    {label:"✅ 有限度容許", desc:"上課收機、放學聯絡使用", votes:0},
+    {label:"🚫 全面禁止", desc:"專心求學、避免分心沉迷", votes:0},
+    {label:"📱 自由攜帶", desc:"培養自律、方便隨時查資料", votes:0}
+  ];
+
+  var BLOCKS = [
+    {
+      id: 0, roleClass: "role-intro", tag: "引論／中心論點",
+      text: "現今科技普及，不少中學生每天都會攜帶智能手機回校。然而，校園是專心求學的地方，我認為學校應「有限度容許」學生帶手機回校，而非一刀切禁止或完全放任。"
+    },
+    {
+      id: 1, roleClass: "role-p1", tag: "分論點一＋論據",
+      text: "首先，容許帶手機有助保障學生安全及方便家校聯絡。澳門不少中學生放學後需乘搭巴士跨區補習或參加活動，若遇上掛風球或交通延誤，學生可即時聯絡家長報平安。"
+    },
+    {
+      id: 2, roleClass: "role-p2", tag: "分論點二＋論據",
+      text: "其次，在老師指導下，手機亦能成為有效的輔助學習工具。例如在中文科搜集時事資料，或於英文科查閱生字讀音，善用科技能提升課堂互動與自學效率。"
+    },
+    {
+      id: 3, roleClass: "role-rebut", tag: "反駁／讓步",
+      text: "誠然，反對者擔心學生上課時偷玩遊戲或沉迷社交媒體，影響專注力。不過，這可透過校規解決——例如規定上課前統一關機並存入儲物櫃，違規才作跟進，無須因噎廢食。"
+    },
+    {
+      id: 4, roleClass: "role-concl", tag: "結論",
+      text: "總括而言，手機本身並無對錯，關鍵在於如何規管與善用。只要校方訂立清晰的「課堂收機、放學使用」守則，既能照顧聯絡需要，又能培養中學生的自律精神。"
+    }
+  ];
+
+  var SCAFFOLDS = {
+    high: [
+      {head:"1. 引論", body:"現今……十分普遍。就此現象，我認為學校應該……"},
+      {head:"2. 分論點一", body:"首先，……有助於……。例如在澳門校園生活中……"},
+      {head:"3. 分論點二", body:"其次，……亦能帶來……。可見……對學生大有裨益。"},
+      {head:"4. 反駁／讓步", body:"誠然，有人擔心……。不過，只要透過……便能解決問題。"},
+      {head:"5. 結論", body:"總括而言，……關鍵在於……。期望校方與同學攜手……"}
+    ],
+    mid: [
+      {head:"1. 引論", body:"背景引入、明確立場、中心論點"},
+      {head:"2. 分論點一", body:"首個理由、安全／聯絡、生活實例"},
+      {head:"3. 分論點二", body:"進階理由、學習效能、課堂應用"},
+      {head:"4. 反駁／讓步", body:"承認反方憂慮、提出可行規管方案"},
+      {head:"5. 結論", body:"重申立場、總結全文、正向建議"}
+    ],
+    low: [
+      {head:"1. 引論", body:"你對「帶手機回校」的核心立場是什麼？"},
+      {head:"2. 分論點一", body:"最有說服力的第一個理由與例子是什麼？"},
+      {head:"3. 分論點二", body:"還能從哪個角度補充支持你的看法？"},
+      {head:"4. 反駁／讓步", body:"反對的人會怎樣質疑？你如何有理有據地回應？"},
+      {head:"5. 結論", body:"怎樣用兩三句有力地總結並呼應開頭？"}
+    ]
+  };
+
+  var CLINIC_CASES = [
+    {
+      tab: "病例 1：離題句",
+      topic: "題目：談中學生多做運動的好處",
+      issueType: "離題（偏離「運動的好處」）",
+      sentences: [
+        "中學生學業繁重，每天抽出半小時做運動，對身心發展十分重要。",
+        "首先，跑步、打籃球等帶氧運動能增強心肺功能，減少患病機會，讓同學更有精神應付測驗。",
+        "另外，我上星期在議事亭前地見到一對限量版波鞋非常靚，售價要千二元澳門元，很多同學都想買。",
+        "因此，學校和家長都應鼓勵中學生養成每週運動的習慣。"
+      ],
+      flawIdx: 2,
+      wrongHint: "這一句緊扣「中學生做運動的好處」，沒有離題。請再找找哪一句突然說到與題目無關的事情！",
+      diagnosis: "第 3 句突然轉去討論波鞋款式和價錢，完全偏離了「做運動的好處」這個中心論點，屬於典型離題句。",
+      improved: "其次，與同學一起參與團體運動（如籃球、排球），能有效減輕讀書壓力，並培養團隊合作精神。"
+    },
+    {
+      tab: "病例 2：有例無證",
+      topic: "題目：養成課外閱讀習慣的重要性",
+      issueType: "只有例子，缺乏論證與扣題",
+      sentences: [
+        "養成課外閱讀的習慣，能大大拓寬中學生的視野。",
+        "當我們閱讀不同類型的書籍時，可以吸收課本以外的歷史、科學和文化知識。",
+        "例如我表哥上年買了十本漫畫書，整齊地放滿了房間的書架，週末還叫我去他家看。",
+        "由此可見，多讀好書能豐富我們的內涵，提升寫作與思考能力。"
+      ],
+      flawIdx: 2,
+      wrongHint: "這一句屬於正常的觀點或總結句。請找找哪一句「只舉了生活小事」，卻沒有說明它如何證明閱讀的重要性！",
+      diagnosis: "第 3 句只記述表哥買漫畫放滿書架，既沒有說明閱讀內容的價值，也沒有分析這件事如何證明「拓寬視野」，屬於「有例無證」。",
+      improved: "例如透過閱讀科普雜誌及人物傳記，同學不但能了解最新科技發展，還能從名人經歷中學會面對逆境，這正是拓寬視野的最佳證明。"
+    },
+    {
+      tab: "病例 3：實用文語氣錯",
+      topic: "題目：致校長的建議書——增設午間閱讀角",
+      issueType: "實用文對象與語氣不當（過於口語／無禮）",
+      sentences: [
+        "敬啟者：本人是中二乙班學生代表，特此致函就校園閱讀環境提出建議。",
+        "本校同學午膳後常有空餘時間，若能在圖書館外走廊增設「午間閱讀角」，將有助營造良好閱讀風氣。",
+        "喂校長，你快啲撥錢買多啲新書同梳化啦，唔好咁孤寒，我哋全班都等緊用！",
+        "以上建議謹供校方參考，盼能獲正面回應。祝 教安！"
+      ],
+      flawIdx: 2,
+      wrongHint: "這一句符合正式書信／建議書的禮貌用語與格式。請找找哪一句的語氣太隨便，不適合寫給校長！",
+      diagnosis: "實用文（建議書）須因應受文對象（校長）使用恭敬、客觀的書面語；第 3 句使用「喂」「唔好咁孤寒」等粗疏口語，嚴重不符文體要求。",
+      improved: "謹建議校方考慮添置少量舒適座椅及最新青少年讀物，讓同學於午休時段善用餘暇閱讀。"
+    }
+  ];
+
+  var WRAP_CHECKS = [
+    "我能清楚分辨議論文的五個結構部分（引論、分論點一、分論點二、讓步反駁、結論）。",
+    "我懂得在「讓步反駁」段先回應反方意見，再提出具體解決方案。",
+    "我能辨識文章中的離題句、有例無證句，以及實用文不當語氣。",
+    "我已準備好運用「寫作鷹架」起草自己的議論文段落。"
+  ];
+
+  var state = {
+    stage: 1,
+    poolOrder: [],
+    slots: [null, null, null, null, null],
+    slotStatus: [null, null, null, null, null],
+    scaffoldLevel: "high",
+    clinicIdx: 0,
+    clinicSolvedMap: {},
+    clinicHintIdx: -1,
+    wrapChecked: {},
+    timerSec: 0,
+    timerId: null
+  };
+
+  function shuffleArray(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    if(a.every(function(v, idx){ return v === idx; })){
+      var tmp = a[0]; a[0] = a[2]; a[2] = tmp;
+    }
+    return a;
+  }
+
+  /* --- Timer --- */
+  function updateTimerUI(){
+    var m = Math.floor(state.timerSec / 60);
+    var s = state.timerSec % 60;
+    document.getElementById("timerDisplay").textContent = "⏱ " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function stopTimer(){
+    if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+    document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){ b.classList.remove("t-active"); });
+  }
+  function startTimer(mins, btnEl){
+    stopTimer();
+    state.timerSec = mins * 60;
+    if(btnEl) btnEl.classList.add("t-active");
+    updateTimerUI();
+    state.timerId = setInterval(function(){
+      state.timerSec--;
+      updateTimerUI();
+      if(state.timerSec <= 0){
+        stopTimer();
+        playDing();
+        speak("討論時間到，請同學望返白板。");
+      }
+    }, 1000);
+  }
+
+  function showFeedback(elId, type, msg){
+    var el = document.getElementById(elId);
+    el.className = "feedback show " + type;
+    el.textContent = msg;
+  }
+  function hideFeedback(elId){
+    var el = document.getElementById(elId);
+    el.className = "feedback";
+    el.textContent = "";
+  }
+
+  /* --- Stage 1: Poll --- */
+  function renderPoll(){
+    var grid = document.getElementById("pollGrid");
+    grid.innerHTML = "";
+    POLL_OPTS.forEach(function(opt, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "poll-btn";
+      b.innerHTML =
+        '<div style="font-size:1.02rem;font-weight:900;">' + opt.label + '</div>' +
+        '<div class="sub-note">' + opt.desc + '</div>' +
+        '<span class="poll-count">' + opt.votes + ' 票</span>';
+      b.addEventListener("click", function(){
+        opt.votes++;
+        playDing();
+        showFeedback("warmupFeedback", "good", "✅ 已記錄一票「" + opt.label + "」！請支持此立場的同學用一句話說出理由，然後進入「② 互動講解」看看完整結構如何鋪排。");
+        renderPoll();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  /* --- Stage 2: Builder --- */
+  function renderBuilder(){
+    var poolEl = document.getElementById("blockPool");
+    poolEl.innerHTML = "";
+    state.poolOrder.forEach(function(blockId){
+      var b = BLOCKS[blockId];
+      var isUsed = state.slots.indexOf(blockId) !== -1;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "block-item " + b.roleClass + (isUsed ? " used" : "");
+      btn.innerHTML =
+        '<div class="block-body">' +
+          '<span class="block-tag">' + b.tag + '</span>' +
+          '<span class="block-text">' + b.text + '</span>' +
+        '</div>';
+      var tts = document.createElement("button");
+      tts.type = "button";
+      tts.className = "tts-btn";
+      tts.textContent = "🔊";
+      tts.setAttribute("aria-label", "朗讀積木");
+      tts.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        speak(b.tag + "。" + b.text);
+      });
+      btn.appendChild(tts);
+
+      btn.addEventListener("click", function(){
+        if(isUsed) return;
+        var emptyIdx = state.slots.indexOf(null);
+        if(emptyIdx === -1) return;
+        state.slots[emptyIdx] = blockId;
+        state.slotStatus = [null, null, null, null, null];
+        hideFeedback("builderFeedback");
+        renderBuilder();
+      });
+      poolEl.appendChild(btn);
+    });
+
+    var slotsEl = document.getElementById("slotsList");
+    slotsEl.innerHTML = "";
+    var filledCount = 0;
+    state.slots.forEach(function(blockId, idx){
+      if(blockId !== null) filledCount++;
+      var row = document.createElement("div");
+      row.className = "slot-row";
+
+      var num = document.createElement("div");
+      num.className = "slot-num";
+      num.innerHTML = "<small>第</small>" + (idx + 1) + "<small>段</small>";
+
+      var box = document.createElement("button");
+      box.type = "button";
+      box.className = "slot-box";
+      if(blockId !== null){
+        var b = BLOCKS[blockId];
+        box.classList.add("filled", b.roleClass);
+        if(state.slotStatus[idx] === "good") box.classList.add("state-good");
+        if(state.slotStatus[idx] === "hint") box.classList.add("state-hint");
+        box.innerHTML =
+          '<div class="block-body">' +
+            '<span class="block-tag">' + b.tag + '</span>' +
+            '<span class="block-text">' + b.text + '</span>' +
+          '</div>' +
+          '<span class="slot-remove">✕ 移走</span>';
+        box.addEventListener("click", function(){
+          state.slots[idx] = null;
+          state.slotStatus = [null, null, null, null, null];
+          hideFeedback("builderFeedback");
+          renderBuilder();
+        });
+      } else {
+        box.textContent = "請從左方點選一塊積木放入第 " + (idx + 1) + " 段";
+      }
+
+      row.appendChild(num);
+      row.appendChild(box);
+      slotsEl.appendChild(row);
+    });
+    document.getElementById("slotProgress").textContent = "已放 " + filledCount + " / 5 段";
+  }
+
+  function renderScaffold(){
+    var grid = document.getElementById("scaffoldGrid");
+    grid.innerHTML = "";
+    SCAFFOLDS[state.scaffoldLevel].forEach(function(item){
+      var div = document.createElement("div");
+      div.className = "scaffold-item";
+      div.innerHTML = '<div class="s-head">' + item.head + '</div><div class="s-body">' + item.body + '</div>';
+      grid.appendChild(div);
+    });
+    document.querySelectorAll(".scaffold-tab").forEach(function(t){
+      t.classList.toggle("active", t.dataset.level === state.scaffoldLevel);
+    });
+  }
+
+  function checkOrder(){
+    if(state.slots.indexOf(null) !== -1){
+      showFeedback("builderFeedback", "hint", "💡 提示：仲有空位未放積木，請放齊 5 段先再檢查啦！");
+      return;
+    }
+    var allRight = true;
+    var wrongSlots = [];
+    for(var i = 0; i < 5; i++){
+      if(state.slots[i] === i){
+        state.slotStatus[i] = "good";
+      } else {
+        state.slotStatus[i] = "hint";
+        allRight = false;
+        wrongSlots.push("第 " + (i + 1) + " 段");
+      }
+    }
+    renderBuilder();
+    if(allRight){
+      playDing();
+      showFeedback("builderFeedback", "good", "🎉 完全正確！標準議論文結構：引論立論 → 分論點一 → 分論點二 → 讓步反駁 → 結論收尾。可以點「朗讀整篇」聆聽流暢度！");
+      speak("完全正確！你已經成功組裝出一篇結構完整的議論文。");
+    } else {
+      showFeedback("builderFeedback", "hint", "💡 溫馨提示：" + wrongSlots.join("、") + "嘅位置可以再調整一下！議論文多數由「中心論點 → 分論點一、二 → 讓步反駁 → 結論」推進。點一下黃色段落可移走重排。");
+    }
+  }
+
+  /* --- Stage 3: Clinic --- */
+  function renderClinic(){
+    var solvedCount = Object.keys(state.clinicSolvedMap).length;
+    document.getElementById("clinicProgress").textContent = "已診斷：" + solvedCount + " / " + CLINIC_CASES.length + " 病例";
+
+    var tabsEl = document.getElementById("clinicTabs");
+    tabsEl.innerHTML = "";
+    CLINIC_CASES.forEach(function(c, idx){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "clinic-tab" + (idx === state.clinicIdx ? " active" : "");
+      btn.textContent = (state.clinicSolvedMap[idx] ? "✅ " : "") + c.tab;
+      btn.addEventListener("click", function(){
+        state.clinicIdx = idx;
+        state.clinicHintIdx = -1;
+        hideFeedback("clinicFeedback");
+        renderClinic();
+      });
+      tabsEl.appendChild(btn);
+    });
+
+    var cur = CLINIC_CASES[state.clinicIdx];
+    var isSolved = !!state.clinicSolvedMap[state.clinicIdx];
+    var topicEl = document.getElementById("clinicTopic");
+    topicEl.innerHTML = '<span>📌 ' + cur.topic + '</span>';
+    var readAll = document.createElement("button");
+    readAll.type = "button";
+    readAll.className = "tts-btn";
+    readAll.textContent = "🔊 朗讀全段";
+    readAll.addEventListener("click", function(){ speak(cur.topic + "。" + cur.sentences.join("")); });
+    topicEl.appendChild(readAll);
+
+    var listEl = document.getElementById("sentenceList");
+    listEl.innerHTML = "";
+    cur.sentences.forEach(function(s, idx){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sent-btn";
+      if(isSolved && idx === cur.flawIdx) btn.classList.add("is-good");
+      if(state.clinicHintIdx === idx) btn.classList.add("is-hint");
+      btn.innerHTML = '<span class="sent-badge">' + (idx + 1) + '</span><span style="flex:1;">' + s + '</span>';
+      btn.addEventListener("click", function(){
+        if(idx === cur.flawIdx){
+          state.clinicSolvedMap[state.clinicIdx] = true;
+          state.clinicHintIdx = -1;
+          playDing();
+          showFeedback("clinicFeedback", "good", "✅ 診斷成功！【" + cur.issueType + "】" + cur.diagnosis);
+          speak("搵啱喇！" + cur.diagnosis);
+          renderClinic();
+        } else {
+          state.clinicHintIdx = idx;
+          showFeedback("clinicFeedback", "hint", "💡 提示：" + cur.wrongHint);
+          renderClinic();
+        }
+      });
+      listEl.appendChild(btn);
+    });
+
+    var compEl = document.getElementById("compareArea");
+    if(isSolved){
+      compEl.classList.remove("hidden");
+      compEl.innerHTML =
+        '<div class="compare-box before">' +
+          '<div class="compare-label"><span>❌ 原來病句（第 ' + (cur.flawIdx + 1) + ' 句）</span></div>' +
+          '<div class="compare-text">' + cur.sentences[cur.flawIdx] + '</div>' +
+        '</div>' +
+        '<div class="compare-box after">' +
+          '<div class="compare-label"><span>✨ 建議修改版</span><button type="button" class="tts-btn" id="btnReadImproved">🔊 朗讀修改句</button></div>' +
+          '<div class="compare-text">' + cur.improved + '</div>' +
+        '</div>';
+      document.getElementById("btnReadImproved").addEventListener("click", function(){
+        speak("建議修改為：" + cur.improved);
+      });
+    } else {
+      compEl.classList.add("hidden");
+      compEl.innerHTML = "";
+    }
+  }
+
+  /* --- Stage 4: Wrap-up --- */
+  function renderWrap(){
+    var cl = document.getElementById("wrapChecklist");
+    cl.innerHTML = "";
+    WRAP_CHECKS.forEach(function(txt, idx){
+      var done = !!state.wrapChecked[idx];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "check-btn" + (done ? " checked" : "");
+      b.textContent = (done ? "✅ " : "⬜ ") + txt;
+      b.addEventListener("click", function(){
+        state.wrapChecked[idx] = !done;
+        if(!done) playDing();
+        var count = Object.keys(state.wrapChecked).filter(function(k){ return state.wrapChecked[k]; }).length;
+        if(count === WRAP_CHECKS.length){
+          showFeedback("wrapFeedback", "good", "🎉 本節寫作目標全部達成！同學可依所選鷹架開始寫作練習。");
+        }
+        renderWrap();
+      });
+      cl.appendChild(b);
+    });
+  }
+
+  /* --- Stage Switch --- */
+  function setStage(n){
+    state.stage = n;
+    document.querySelectorAll(".stage-btn").forEach(function(b){
+      b.classList.toggle("active", Number(b.dataset.stage) === n);
+    });
+    for(var i = 1; i <= 4; i++){
+      document.getElementById("stage" + i).classList.toggle("hidden", i !== n);
+    }
+  }
+
+  document.querySelectorAll(".stage-btn").forEach(function(b){
+    b.addEventListener("click", function(){ setStage(Number(b.dataset.stage)); });
+  });
+  document.querySelectorAll(".scaffold-tab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      state.scaffoldLevel = tab.dataset.level;
+      renderScaffold();
+    });
+  });
+  document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){
+    b.addEventListener("click", function(){ startTimer(Number(b.dataset.min), b); });
+  });
+  document.getElementById("btnTimerStop").addEventListener("click", function(){
+    stopTimer();
+    state.timerSec = 0;
+    updateTimerUI();
+  });
+  document.getElementById("btnReadWarmup").addEventListener("click", function(){
+    speak("課前立場快投：中學生應否帶手機回校？請同學選擇有限度容許、全面禁止，或者自由攜帶，並講出一個理由。");
+  });
+  document.getElementById("btnCheckOrder").addEventListener("click", checkOrder);
+  document.getElementById("btnShuffle").addEventListener("click", function(){
+    state.poolOrder = shuffleArray([0, 1, 2, 3, 4]);
+    state.slots = [null, null, null, null, null];
+    state.slotStatus = [null, null, null, null, null];
+    hideFeedback("builderFeedback");
+    renderBuilder();
+  });
+  document.getElementById("btnReadEssay").addEventListener("click", function(){
+    var placed = state.slots.filter(function(id){ return id !== null; });
+    if(placed.length === 0){
+      showFeedback("builderFeedback", "hint", "💡 請先放至少一段積木到右方白板，再點擊朗讀。");
+      return;
+    }
+    speak(placed.map(function(id){ return BLOCKS[id].text; }).join(" "));
+  });
+  document.getElementById("btnReadScaffold").addEventListener("click", function(){
+    speak(SCAFFOLDS[state.scaffoldLevel].map(function(s){ return s.head + "：" + s.body; }).join("。"));
+  });
+  document.getElementById("btnReadFormula").addEventListener("click", function(){
+    speak("議論文五段積木結構口訣：引論立論、分論點一配論據、分論點二深化觀點、讓步反駁回應反方、最後結論總結重申。");
+  });
+  document.getElementById("btnFullscreen").addEventListener("click", function(){
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  function resetAll(){
+    try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+    stopTimer();
+    state.timerSec = 0;
+    POLL_OPTS.forEach(function(o){ o.votes = 0; });
+    state.poolOrder = shuffleArray([0, 1, 2, 3, 4]);
+    state.slots = [null, null, null, null, null];
+    state.slotStatus = [null, null, null, null, null];
+    state.clinicSolvedMap = {};
+    state.clinicHintIdx = -1;
+    state.wrapChecked = {};
+    hideFeedback("warmupFeedback");
+    hideFeedback("builderFeedback");
+    hideFeedback("clinicFeedback");
+    hideFeedback("wrapFeedback");
+    updateTimerUI();
+    renderPoll();
+    renderBuilder();
+    renderScaffold();
+    renderClinic();
+    renderWrap();
+  }
+  document.getElementById("btnReset").addEventListener("click", resetAll);
+  resetAll();
+})();
+</script>
+</body>
+</html>

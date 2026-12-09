@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>函數圖像「拉桿即變」實驗室</title>
+<style>
+:root{
+  --bg:#F8F9FC; --card:#FFFFFF; --ink:#1E293B; --ink-2:#52607A; --line:#DCE3F0;
+  --primary:#2563EB; --primary-soft:#E0ECFF; --good:#0F9D78; --good-soft:#DCF7EF;
+  --hint:#D97706; --hint-soft:#FEF3C7; --accent:#E05A47; --accent-soft:#FDE8E5;
+  --radius:22px; --shadow:0 6px 0 rgba(30,41,59,.07), 0 14px 28px rgba(30,41,59,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);}
+body{min-height:100vh;display:flex;flex-direction:column;padding:14px 22px 12px;gap:12px;}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.chip{background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:.7rem;padding:5px 13px;border-radius:999px;border:2px solid rgba(37,99,235,.22);}
+h1{font-size:1.12rem;font-weight:900;letter-spacing:.01em;}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+/* Compact Whiteboard Timer */
+.timer-box{
+  display:inline-flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);
+  border-radius:16px;padding:4px 8px;box-shadow:0 4px 0 rgba(30,41,59,.09);min-height:56px;
+}
+.timer-readout{
+  font-size:.76rem;font-weight:900;color:var(--ink);min-width:68px;text-align:center;
+  cursor:pointer;padding:4px 6px;border-radius:10px;font-variant-numeric:tabular-nums;
+}
+.timer-readout.running{background:var(--primary-soft);color:var(--primary);}
+.timer-readout.done{background:var(--accent-soft);color:var(--accent);animation:pop .4s ease infinite alternate;}
+.t-btn{
+  min-width:40px;min-height:42px;border:none;border-radius:10px;background:#F1F5F9;color:var(--ink-2);
+  font:inherit;font-size:.66rem;font-weight:800;cursor:pointer;touch-action:manipulation;padding:0 6px;
+}
+.t-btn:active{transform:scale(.94);}
+.t-btn.active{background:var(--primary);color:#fff;}
+
+/* Buttons */
+.btn{
+  min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:.75rem;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 5px 0 rgba(30,41,59,.1);transition:transform .08s,box-shadow .08s;
+  touch-action:manipulation;user-select:none;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(30,41,59,.1);}
+.btn-primary{background:var(--primary);color:#fff;border-color:#1D4ED8;box-shadow:0 5px 0 #1E40AF;}
+.btn-primary:active{box-shadow:0 1px 0 #1E40AF;}
+.btn-good{background:var(--good);color:#fff;border-color:#0B7A5D;box-shadow:0 5px 0 #09634B;}
+.btn-good:active{box-shadow:0 1px 0 #09634B;}
+
+/* 4-Stage Lesson Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.stage-tab{
+  min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);
+  color:var(--ink-2);font:inherit;font-size:.75rem;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;padding:6px 10px;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:all .12s;
+}
+.stage-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,41,59,.07);}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:#1D4ED8;box-shadow:0 4px 0 #1E40AF;}
+.stage-tab.active[data-stage="3"]{background:var(--accent);border-color:#C24130;box-shadow:0 4px 0 #9E3325;}
+.stage-tab.active[data-stage="4"]{background:var(--good);border-color:#0B7A5D;box-shadow:0 4px 0 #09634B;}
+
+/* Sub-tabs inside Explore */
+.sub-tabs{display:flex;gap:8px;}
+.sub-tab{
+  flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);background:#F1F5F9;
+  color:var(--ink-2);font:inherit;font-size:.76rem;font-weight:800;cursor:pointer;touch-action:manipulation;
+}
+.sub-tab.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary);}
+
+/* Main Layout */
+.stage-panel{display:none;flex:1;gap:16px;align-items:stretch;}
+.stage-panel.show{display:grid;grid-template-columns:1.15fr 1fr;}
+.card{
+  background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+
+/* Warm-up & Summary Cards */
+.hero-q{
+  background:var(--primary-soft);border:2px solid rgba(37,99,235,.22);border-radius:18px;
+  padding:18px;display:flex;flex-direction:column;gap:10px;
+}
+.hero-tag{font-size:.7rem;font-weight:900;color:var(--primary);}
+.hero-text{font-size:.94rem;font-weight:900;line-height:1.45;color:var(--ink);}
+.hero-sub{font-size:.76rem;font-weight:700;color:var(--ink-2);line-height:1.5;}
+.opt-grid{display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  min-height:60px;text-align:left;padding:12px 16px;border-radius:16px;border:3px solid var(--line);
+  background:#FAFBFE;color:var(--ink);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;
+}
+.opt-btn:active{transform:translateY(3px);}
+.opt-btn.good{background:var(--good-soft);border-color:var(--good);color:#095C46;animation:pop .25s ease;}
+.opt-btn.hint{background:var(--hint-soft);border-color:var(--hint);color:#8A4B00;animation:pop .25s ease;}
+
+.note-tile{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:12px 14px;}
+.note-k{font-size:.68rem;font-weight:900;color:var(--primary);margin-bottom:4px;}
+.note-v{font-size:.8rem;font-weight:800;color:var(--ink);line-height:1.45;}
+
+/* Graph Stage */
+.graph-wrap{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:340px;}
+.graph-wrap svg{width:100%;height:100%;max-height:58vh;aspect-ratio:1/1;display:block;border-radius:16px;background:#FFFFFF;border:2px solid var(--line);}
+.legend-bar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:.68rem;font-weight:700;color:var(--ink-2);}
+.legend-item{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;}
+.dash-sample{width:20px;height:0;border-top:3px dashed var(--accent);display:inline-block;}
+
+.eq-box{background:var(--primary-soft);border:2px solid rgba(37,99,235,.22);border-radius:18px;padding:10px 14px;text-align:center;}
+.eq-label{font-size:.64rem;color:var(--ink-2);font-weight:800;margin-bottom:2px;}
+.eq-formula{font-size:1.2rem;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums;}
+
+/* Sliders */
+.controls{display:flex;flex-direction:column;gap:8px;}
+.slider-row{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.78rem;}
+.param-badge{display:inline-flex;align-items:center;gap:6px;}
+.param-name{background:var(--primary);color:#fff;width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;}
+.param-val{font-size:.9rem;color:var(--primary);font-variant-numeric:tabular-nums;min-width:50px;text-align:right;}
+.slider-track-row{display:flex;align-items:center;gap:10px;}
+.step-btn{
+  min-width:52px;min-height:48px;border-radius:13px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:1.05rem;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 rgba(30,41,59,.1);touch-action:manipulation;flex-shrink:0;
+}
+.step-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,41,59,.1);}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;cursor:pointer;touch-action:manipulation;}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:999px;background:var(--line);border:1px solid #C8D3E6;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--primary);border:4px solid #fff;box-shadow:0 3px 8px rgba(30,41,59,.28);margin-top:-12px;}
+input[type=range]::-moz-range-track{height:14px;border-radius:999px;background:var(--line);border:1px solid #C8D3E6;}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--primary);border:4px solid #fff;box-shadow:0 3px 8px rgba(30,41,59,.28);}
+
+.props-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.prop-tile{background:#F8FAFC;border:2px solid var(--line);border-radius:14px;padding:8px 12px;}
+.prop-k{font-size:.62rem;color:var(--ink-2);font-weight:800;margin-bottom:2px;}
+.prop-v{font-size:.76rem;font-weight:900;color:var(--ink);line-height:1.25;}
+
+.challenge-bar{
+  background:var(--accent-soft);border:2px solid rgba(224,90,71,.3);border-radius:16px;
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.challenge-title{font-size:.78rem;font-weight:900;color:#A83324;}
+.challenge-actions{display:flex;gap:10px;}
+
+.feedback{border-radius:16px;padding:10px 14px;font-size:.76rem;font-weight:800;line-height:1.4;display:none;}
+.feedback.show{display:block;animation:pop .26s ease;}
+.feedback.good{background:var(--good-soft);border:2px solid var(--good);color:#095C46;}
+.feedback.hint{background:var(--hint-soft);border:2px solid var(--hint);color:#8A4B00;}
+
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.08vw,20px);}
+  body{padding:8px 14px;gap:8px;}
+  .btn,.stage-tab{min-height:46px;}
+  .timer-box{min-height:46px;}
+  .step-btn{min-height:42px;min-width:46px;}
+  .card{padding:12px;gap:8px;}
+  .graph-wrap{min-height:280px;}
+}
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:1fr 1fr;}
+  .stage-panel.show{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">數學 · 初中/高中</span>
+    <h1>函數圖像「拉桿即變」實驗室</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-box" title="白板課堂計時器">
+      <span class="timer-readout" id="timerReadout">⏱ 00:00</span>
+      <button class="t-btn" data-min="1">1'</button>
+      <button class="t-btn" data-min="3">3'</button>
+      <button class="t-btn" data-min="5">5'</button>
+    </div>
+    <button class="btn" id="btnReset">↺ 重新開始</button>
+    <button class="btn" id="btnFullscreen">⛶ 全螢幕</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40分鐘課堂四階段">
+  <button class="stage-tab" data-stage="1">① 導入暖身 (5')</button>
+  <button class="stage-tab active" data-stage="2">② 互動探索 (15')</button>
+  <button class="stage-tab" data-stage="3">③ 實作挑戰 (15')</button>
+  <button class="stage-tab" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<!-- Stage 1: Warm-up (5') -->
+<section class="stage-panel" id="panelWarmup">
+  <div class="card">
+    <div class="hero-q">
+      <div class="hero-tag">① 課堂導入（5 分鐘）· 生活情境思考</div>
+      <div class="hero-text">澳門的士起錶價 $21（首 1.6 公里），之後每跳一錶加 $2。如果將「行車距離 x」與「車資 y」畫成直線圖像，邊個數值決定條線「幾斜」？邊個數值決定條線喺 y 軸嘅「起點高度」？</div>
+      <div class="hero-sub">👨‍🏫 老師引導：先讓學生同桌討論 1 分鐘（可用右上角 ⏱ 1' 計時），再點選右邊預測選項！</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">🎯 本節 40 分鐘學習目標</div>
+      <div class="note-v">1. 觀察參數 m、b 如何即時改變一次函數直線的斜率與截距。<br>2. 掌握二次函數 y = ax² + bx + c 的開口方向、頂點、對稱軸與判別式 Δ。<br>3. 能夠「看圖反推」一次與二次函數的方程式。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.82rem;font-weight:900;">🗳️ 全班快速預測：以下邊句描述最準確？</div>
+    <div class="opt-grid" id="warmupOpts">
+      <button class="opt-btn" data-ok="0">A. 起錶價 $21 決定條線幾斜，每錶 $2 決定起點高度。</button>
+      <button class="opt-btn" data-ok="1">B. 每錶 $2 決定斜率 m（線條傾斜度），起錶價決定 y 截距 b（起點高度）。</button>
+      <button class="opt-btn" data-ok="0">C. 兩個數值都只會令條線上下平移，唔會改變斜度。</button>
+    </div>
+    <div class="feedback" id="warmupFb"></div>
+    <button class="btn btn-primary" id="btnGoExplore" style="margin-top:auto;">➔ 進入「② 互動探索」拉桿驗證</button>
+  </div>
+</section>
+
+<!-- Stage 2 & 3: Interactive Lab & Challenge -->
+<main class="stage-panel show" id="panelLab">
+  <section class="card">
+    <div class="graph-wrap">
+      <svg id="graphSvg" viewBox="0 0 560 560" xmlns="http://www.w3.org/2000/svg" aria-label="函數座標平面">
+        <g id="layerGrid"></g>
+        <g id="layerAxes"></g>
+        <g id="layerTarget"></g>
+        <g id="layerSymmetry"></g>
+        <g id="layerCurve"></g>
+        <g id="layerPoints"></g>
+      </svg>
+    </div>
+    <div class="legend-bar">
+      <span class="legend-item"><span class="dot" style="background:var(--primary)"></span> 函數圖像</span>
+      <span class="legend-item"><span class="dot" style="background:var(--good)"></span> 截距 / 交點</span>
+      <span class="legend-item" id="legendVertex" style="display:none"><span class="dot" style="background:var(--accent)"></span> 頂點與對稱軸</span>
+      <span class="legend-item" id="legendTarget" style="display:none"><span class="dash-sample"></span> 目標曲線（請配對）</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sub-tabs" id="exploreTabs">
+      <button class="sub-tab active" data-kind="linear">一次函數 y = mx + b</button>
+      <button class="sub-tab" data-kind="quadratic">二次函數 y = ax² + bx + c</button>
+    </div>
+
+    <div class="challenge-bar" id="challengeBar" style="display:none">
+      <div class="challenge-title" id="challengePrompt">第 1 / 6 題：調校拉桿令藍線與紅線重合！</div>
+      <span class="chip" id="challengeScore" style="background:#fff;color:#A83324;border-color:rgba(224,90,71,.35)">已完成 0 / 6</span>
+    </div>
+
+    <div class="eq-box">
+      <div class="eq-label" id="eqLabel">即時函數方程</div>
+      <div class="eq-formula" id="eqFormula">y = x + 1</div>
+    </div>
+
+    <div class="controls" id="controlsContainer"></div>
+    <div class="props-grid" id="propsGrid"></div>
+
+    <div class="challenge-actions" id="challengeActions" style="display:none">
+      <button class="btn btn-good" id="btnCheck" style="flex:1">✓ 核對答案</button>
+      <button class="btn btn-primary" id="btnNext" style="flex:1">下一題 ➔</button>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+  </section>
+</main>
+
+<!-- Stage 4: Summary & Exit Ticket (5') -->
+<section class="stage-panel" id="panelSummary">
+  <div class="card">
+    <div style="font-size:.88rem;font-weight:900;color:var(--good);">📌 本課核心公式整理（板書總結）</div>
+    <div class="note-tile">
+      <div class="note-k">一次函數 y = mx + b</div>
+      <div class="note-v">• m 為斜率：m &gt; 0 向右上升；m &lt; 0 向右下降；m = 0 水平線。<br>• b 為 y 軸截距：圖像必經過 (0, b)。</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">二次函數 y = ax² + bx + c（a ≠ 0）</div>
+      <div class="note-v">• a 決定開口方向與闊窄：a &gt; 0 開口向上；|a| 越大越窄。<br>• 對稱軸：x = −b / (2a)；y 截距：(0, c)。<br>• 判別式 Δ = b² − 4ac：Δ &gt; 0 有 2 個 x 交點；Δ = 0 相切；Δ &lt; 0 無交點。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.86rem;font-weight:900;">✅ 落堂前檢核（Exit Ticket）</div>
+    <div class="hero-q" style="padding:14px;">
+      <div class="hero-tag">快問快答（全班舉手 / 點選）</div>
+      <div class="hero-text" style="font-size:.84rem;">若拋物線 y = −2x² + 4x + 1，以下哪項描述完全正確？</div>
+    </div>
+    <div class="opt-grid" id="exitOpts">
+      <button class="opt-btn" data-ok="0">A. 開口向上，對稱軸為 x = −1，y 截距為 (0, 1)</button>
+      <button class="opt-btn" data-ok="1">B. 開口向下，對稱軸為 x = 1，與 x 軸有 2 個交點（Δ = 24 &gt; 0）</button>
+      <button class="opt-btn" data-ok="0">C. 開口向下，對稱軸為 x = 2，與 x 軸沒有交點</button>
+    </div>
+    <div class="feedback" id="exitFb"></div>
+  </div>
+</section>
+
+<footer class="footer">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const SIZE = 560, PAD = 42, MIN = -6, MAX = 6, SPAN = SIZE - 2 * PAD;
+  const toSvgX = x => PAD + ((x - MIN) / (MAX - MIN)) * SPAN;
+  const toSvgY = y => SIZE - PAD - ((y - MIN) / (MAX - MIN)) * SPAN;
+
+  function el(tag, attrs, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function playDing(ok = true) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      const now = ctx.currentTime;
+      o.type = "sine";
+      if (ok) {
+        o.frequency.setValueAtTime(587.33, now);
+        o.frequency.setValueAtTime(880, now + 0.11);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.45);
+      } else {
+        o.frequency.setValueAtTime(320, now);
+        o.frequency.linearRampToValueAtTime(260, now + 0.18);
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.26);
+      }
+    } catch (_) {}
+  }
+
+  // ---- Whiteboard Timer (1'/3'/5') ----
+  let timerSec = 0, timerInt = null;
+  const timerReadout = document.getElementById("timerReadout");
+  function renderTimer() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    timerReadout.textContent = `⏱ ${m}:${s}`;
+  }
+  function startTimer(min) {
+    clearInterval(timerInt);
+    timerSec = min * 60;
+    timerReadout.classList.remove("done");
+    timerReadout.classList.add("running");
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.min) === min));
+    renderTimer();
+    timerInt = setInterval(() => {
+      if (timerSec > 0) {
+        timerSec--;
+        renderTimer();
+        if (timerSec === 0) {
+          clearInterval(timerInt); timerInt = null;
+          timerReadout.classList.remove("running");
+          timerReadout.classList.add("done");
+          playDing(true);
+        }
+      }
+    }, 1000);
+  }
+  document.querySelectorAll(".t-btn").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.min))));
+  timerReadout.addEventListener("click", () => {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); }
+    else if (timerSec > 0) {
+      timerReadout.classList.add("running");
+      timerInt = setInterval(() => {
+        if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
+      }, 1000);
+    }
+  });
+
+  // ---- Main Graph & Lesson State ----
+  const CHALLENGES = [
+    { kind: "linear", m: 2, b: -2, tip: "留意紅線向右移 1 格時向上升 2 格，且在 y 軸截於 −2。" },
+    { kind: "linear", m: -1, b: 3, tip: "紅線由左上向右下傾斜（斜率為負），y 截距是 +3。" },
+    { kind: "linear", m: 0.5, b: 1, tip: "紅線較平緩，每向右 2 格上升 1 格，即 m = 0.5。" },
+    { kind: "quadratic", a: 1, b: 0, c: -3, tip: "拋物線開口向上、左右對稱於 y 軸（b = 0），頂點在 (0, −3)。" },
+    { kind: "quadratic", a: -1, b: 2, c: 3, tip: "開口向下（a < 0），y 截距是 3，對稱軸在 x = 1。" },
+    { kind: "quadratic", a: 0.5, b: -2, c: 0, tip: "開口較寬（a = 0.5），經過原點 (0, 0) 與 (4, 0)。" }
+  ];
+
+  const state = {
+    stage: 2, // 1=warmup, 2=explore, 3=challenge, 4=summary
+    exploreKind: "linear",
+    linear: { m: 1, b: 1 },
+    quadratic: { a: 1, b: -2, c: -3 },
+    challengeIdx: 0,
+    solved: new Set(),
+    chParams: { m: 1, b: 0, a: 1, qb: 0, c: 0 }
+  };
+
+  const layerGrid = document.getElementById("layerGrid");
+  const layerAxes = document.getElementById("layerAxes");
+  const layerTarget = document.getElementById("layerTarget");
+  const layerSymmetry = document.getElementById("layerSymmetry");
+  const layerCurve = document.getElementById("layerCurve");
+  const layerPoints = document.getElementById("layerPoints");
+
+  function drawStaticGrid() {
+    layerGrid.innerHTML = ""; layerAxes.innerHTML = "";
+    for (let i = MIN; i <= MAX; i++) {
+      const gx = toSvgX(i), gy = toSvgY(i), major = i === 0;
+      el("line", { x1: gx, y1: PAD, x2: gx, y2: SIZE - PAD, stroke: major ? "#1E293B" : "#DCE3F0", "stroke-width": major ? 2.6 : 1.2 }, major ? layerAxes : layerGrid);
+      el("line", { x1: PAD, y1: gy, x2: SIZE - PAD, y2: gy, stroke: major ? "#1E293B" : "#DCE3F0", "stroke-width": major ? 2.6 : 1.2 }, major ? layerAxes : layerGrid);
+      if (i !== 0) {
+        const tx = el("text", { x: gx, y: toSvgY(0) + 20, "text-anchor": "middle", fill: "#52607A", "font-size": 14, "font-weight": 700 }, layerAxes);
+        tx.textContent = i;
+        const ty = el("text", { x: toSvgX(0) - 12, y: gy + 5, "text-anchor": "end", fill: "#52607A", "font-size": 14, "font-weight": 700 }, layerAxes);
+        ty.textContent = i;
+      }
+    }
+    el("polygon", { points: `${SIZE-PAD+12},${toSvgY(0)} ${SIZE-PAD},${toSvgY(0)-6} ${SIZE-PAD},${toSvgY(0)+6}`, fill: "#1E293B" }, layerAxes);
+    el("polygon", { points: `${toSvgX(0)},${PAD-12} ${toSvgX(0)-6},${PAD} ${toSvgX(0)+6},${PAD}`, fill: "#1E293B" }, layerAxes);
+    el("text", { x: SIZE - PAD + 14, y: toSvgY(0) + 22, fill: "#1E293B", "font-size": 16, "font-weight": 900 }, layerAxes).textContent = "x";
+    el("text", { x: toSvgX(0) + 14, y: PAD - 2, fill: "#1E293B", "font-size": 16, "font-weight": 900 }, layerAxes).textContent = "y";
+    el("text", { x: toSvgX(0) - 10, y: toSvgY(0) + 18, "text-anchor": "end", fill: "#52607A", "font-size": 14, "font-weight": 700 }, layerAxes).textContent = "O";
+  }
+
+  function fmtNum(n) { const r = Math.round(n * 100) / 100; return Object.is(r, -0) ? "0" : String(r); }
+
+  function formatLinearEq(m, b) {
+    let parts = [];
+    if (m !== 0) parts.push(m === 1 ? "x" : m === -1 ? "−x" : `${m < 0 ? "−" + fmtNum(-m) : fmtNum(m)}x`);
+    if (b !== 0 || !parts.length) parts.push(!parts.length ? (b < 0 ? "−" + fmtNum(-b) : fmtNum(b)) : (b > 0 ? `+ ${fmtNum(b)}` : `− ${fmtNum(-b)}`));
+    return "y = " + parts.join(" ");
+  }
+
+  function formatQuadEq(a, b, c) {
+    let parts = [];
+    if (a !== 0) parts.push(a === 1 ? "x²" : a === -1 ? "−x²" : `${a < 0 ? "−" + fmtNum(-a) : fmtNum(a)}x²`);
+    if (b !== 0) {
+      const term = Math.abs(b) === 1 ? "x" : `${fmtNum(Math.abs(b))}x`;
+      parts.push(!parts.length ? (b < 0 ? "−" + term : term) : (b > 0 ? `+ ${term}` : `− ${term}`));
+    }
+    if (c !== 0 || !parts.length) parts.push(!parts.length ? (c < 0 ? "−" + fmtNum(-c) : fmtNum(c)) : (c > 0 ? `+ ${fmtNum(c)}` : `− ${fmtNum(-c)}`));
+    return "y = " + parts.join(" ");
+  }
+
+  function samplePath(fn) {
+    let d = "", penDown = false;
+    for (let i = 0; i <= 240; i++) {
+      const x = MIN + (i / 240) * (MAX - MIN), y = fn(x);
+      if (y >= MIN - 0.3 && y <= MAX + 0.3) {
+        d += (penDown ? "L" : "M") + toSvgX(x).toFixed(1) + "," + toSvgY(Math.max(MIN, Math.min(MAX, y))).toFixed(1) + " ";
+        penDown = true;
+      } else penDown = false;
+    }
+    return d;
+  }
+
+  function addLabeledPoint(x, y, color, text, dy = -14, dx = 0) {
+    if (x < MIN - 0.05 || x > MAX + 0.05 || y < MIN - 0.05 || y > MAX + 0.05) return;
+    const sx = toSvgX(x), sy = toSvgY(y);
+    el("circle", { cx: sx, cy: sy, r: 7.5, fill: color, stroke: "#fff", "stroke-width": 2.8 }, layerPoints);
+    const lx = Math.max(PAD + 48, Math.min(SIZE - PAD - 48, sx + dx));
+    const ly = Math.max(PAD + 18, Math.min(SIZE - PAD - 10, sy + dy));
+    const w = Math.max(58, text.length * 9.5 + 14);
+    el("rect", { x: lx - w / 2, y: ly - 14, width: w, height: 22, rx: 8, fill: "#FFFFFF", "fill-opacity": 0.94, stroke: color, "stroke-width": 1.8 }, layerPoints);
+    el("text", { x: lx, y: ly + 2, "text-anchor": "middle", fill: "#1E293B", "font-size": 12.5, "font-weight": 800 }, layerPoints).textContent = text;
+  }
+
+  function getParam(key) {
+    if (state.stage === 3) {
+      const ch = CHALLENGES[state.challengeIdx];
+      return ch.kind === "linear" ? state.chParams[key] : (key === "b" ? state.chParams.qb : state.chParams[key]);
+    }
+    return state.exploreKind === "linear" ? state.linear[key] : state.quadratic[key];
+  }
+  function setParam(key, val) {
+    if (state.stage === 3) {
+      const ch = CHALLENGES[state.challengeIdx];
+      if (ch.kind === "linear") state.chParams[key] = val;
+      else if (key === "b") state.chParams.qb = val;
+      else state.chParams[key] = val;
+    } else if (state.exploreKind === "linear") state.linear[key] = val;
+    else state.quadratic[key] = val;
+  }
+
+  function buildSliders() {
+    const container = document.getElementById("controlsContainer");
+    container.innerHTML = "";
+    const activeKind = state.stage === 3 ? CHALLENGES[state.challengeIdx].kind : state.exploreKind;
+    const defs = activeKind === "linear"
+      ? [{ key: "m", label: "斜率 m", min: -4, max: 4, step: 0.5 }, { key: "b", label: "y 截距 b", min: -5, max: 5, step: 0.5 }]
+      : [{ key: "a", label: "二次項係數 a", min: -2, max: 2, step: 0.5 }, { key: "b", label: "一次項係數 b", min: -6, max: 6, step: 1 }, { key: "c", label: "常數項 c", min: -5, max: 5, step: 1 }];
+
+    defs.forEach(def => {
+      const val = getParam(def.key);
+      const row = document.createElement("div");
+      row.className = "slider-row";
+      row.innerHTML = `
+        <div class="slider-head">
+          <span class="param-badge"><span class="param-name">${def.key}</span>${def.label}</span>
+          <span class="param-val" id="val-${def.key}">${fmtNum(val)}</span>
+        </div>
+        <div class="slider-track-row">
+          <button class="step-btn" data-delta="${-def.step}">−</button>
+          <input type="range" id="range-${def.key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${val}">
+          <button class="step-btn" data-delta="${def.step}">+</button>
+        </div>
+      `;
+      container.appendChild(row);
+      const range = row.querySelector("input");
+      range.addEventListener("input", () => { setParam(def.key, parseFloat(range.value)); updateGraph(); });
+      row.querySelectorAll(".step-btn").forEach(btn => btn.addEventListener("click", () => {
+        const next = Math.max(def.min, Math.min(def.max, Math.round((getParam(def.key) + parseFloat(btn.dataset.delta)) * 100) / 100));
+        setParam(def.key, next); range.value = next; updateGraph();
+      }));
+    });
+  }
+
+  function renderProps(kind, p) {
+    const grid = document.getElementById("propsGrid");
+    if (state.stage === 3) { grid.style.display = "none"; return; }
+    grid.style.display = "grid";
+    if (kind === "linear") {
+      const dir = p.m > 0 ? "向右上升 ↗" : p.m < 0 ? "向右下降 ↘" : "水平直線 →";
+      const xInt = p.m === 0 ? (p.b === 0 ? "整條 x 軸" : "沒有交點") : `(${fmtNum(-p.b / p.m)}, 0)`;
+      grid.innerHTML = `
+        <div class="prop-tile"><div class="prop-k">斜率與走向</div><div class="prop-v">m = ${fmtNum(p.m)}（${dir}）</div></div>
+        <div class="prop-tile"><div class="prop-k">y 軸截距</div><div class="prop-v">(0, ${fmtNum(p.b)})</div></div>
+        <div class="prop-tile"><div class="prop-k">x 軸截距</div><div class="prop-v">${xInt}</div></div>
+        <div class="prop-tile"><div class="prop-k">斜率意義</div><div class="prop-v">x 每增 1，y 變 ${p.m >= 0 ? "+" : ""}${fmtNum(p.m)}</div></div>`;
+    } else if (p.a === 0) {
+      grid.innerHTML = `
+        <div class="prop-tile"><div class="prop-k">圖像形態</div><div class="prop-v">a = 0（退化為直線）</div></div>
+        <div class="prop-tile"><div class="prop-k">y 軸截距</div><div class="prop-v">(0, ${fmtNum(p.c)})</div></div>
+        <div class="prop-tile"><div class="prop-k">頂點 / 對稱軸</div><div class="prop-v">無（非拋物線）</div></div>
+        <div class="prop-tile"><div class="prop-k">提示</div><div class="prop-v">拉動 a ≠ 0 即見拋物線</div></div>`;
+    } else {
+      const h = -p.b / (2 * p.a), k = p.a * h * h + p.b * h + p.c, delta = p.b * p.b - 4 * p.a * p.c;
+      const rootsText = delta > 0 ? "2 個相異實根" : delta === 0 ? "1 個二重實根" : "0 個實根";
+      grid.innerHTML = `
+        <div class="prop-tile"><div class="prop-k">開口方向</div><div class="prop-v">${p.a > 0 ? "向上開口 ∪（最小值）" : "向下開口 ∩（最大值）"}</div></div>
+        <div class="prop-tile"><div class="prop-k">頂點座標</div><div class="prop-v">(${fmtNum(h)}, ${fmtNum(k)})</div></div>
+        <div class="prop-tile"><div class="prop-k">對稱軸</div><div class="prop-v">x = ${fmtNum(h)}</div></div>
+        <div class="prop-tile"><div class="prop-k">判別式 Δ = b²−4ac</div><div class="prop-v">Δ = ${fmtNum(delta)}（${rootsText}）</div></div>`;
+    }
+  }
+
+  function updateGraph() {
+    layerTarget.innerHTML = ""; layerSymmetry.innerHTML = ""; layerCurve.innerHTML = ""; layerPoints.innerHTML = "";
+    const isChallenge = state.stage === 3;
+    const ch = CHALLENGES[state.challengeIdx];
+    const kind = isChallenge ? ch.kind : state.exploreKind;
+
+    document.getElementById("exploreTabs").style.display = isChallenge ? "none" : "flex";
+    document.getElementById("challengeBar").style.display = isChallenge ? "flex" : "none";
+    document.getElementById("challengeActions").style.display = isChallenge ? "flex" : "none";
+    document.getElementById("legendTarget").style.display = isChallenge ? "inline-flex" : "none";
+    document.getElementById("legendVertex").style.display = (!isChallenge && kind === "quadratic") ? "inline-flex" : "none";
+    document.getElementById("eqLabel").textContent = isChallenge ? "你目前的方程（配對珊瑚紅虛線）" : "即時函數方程";
+
+    if (isChallenge) {
+      document.getElementById("challengePrompt").textContent = `第 ${state.challengeIdx + 1} / ${CHALLENGES.length} 題（${ch.kind === "linear" ? "一次函數" : "二次函數"}）：令藍線與目標線重合！`;
+      document.getElementById("challengeScore").textContent = `已完成 ${state.solved.size} / ${CHALLENGES.length}`;
+      const targetFn = ch.kind === "linear" ? x => ch.m * x + ch.b : x => ch.a * x * x + ch.b * x + ch.c;
+      el("path", { d: samplePath(targetFn), fill: "none", stroke: "#E05A47", "stroke-width": 6, "stroke-dasharray": "12 8", "stroke-linecap": "round" }, layerTarget);
+      const ty0 = targetFn(0);
+      if (ty0 >= MIN && ty0 <= MAX) el("circle", { cx: toSvgX(0), cy: toSvgY(ty0), r: 5.5, fill: "#E05A47" }, layerTarget);
+    }
+
+    if (kind === "linear") {
+      const m = getParam("m"), b = getParam("b");
+      if (document.getElementById("val-m")) document.getElementById("val-m").textContent = fmtNum(m);
+      if (document.getElementById("val-b")) document.getElementById("val-b").textContent = fmtNum(b);
+      document.getElementById("eqFormula").textContent = formatLinearEq(m, b);
+      el("path", { d: samplePath(x => m * x + b), fill: "none", stroke: "#2563EB", "stroke-width": 5, "stroke-linecap": "round" }, layerCurve);
+      if (!isChallenge) {
+        addLabeledPoint(0, b, "#0F9D78", `(0, ${fmtNum(b)})`, -18, 36);
+        if (m !== 0 && Math.abs(-b / m) > 0.15) addLabeledPoint(-b / m, 0, "#0F9D78", `(${fmtNum(-b / m)}, 0)`, 26, 0);
+      }
+      renderProps("linear", { m, b });
+    } else {
+      const a = getParam("a"), b = getParam("b"), c = getParam("c");
+      if (document.getElementById("val-a")) document.getElementById("val-a").textContent = fmtNum(a);
+      if (document.getElementById("val-b")) document.getElementById("val-b").textContent = fmtNum(b);
+      if (document.getElementById("val-c")) document.getElementById("val-c").textContent = fmtNum(c);
+      document.getElementById("eqFormula").textContent = formatQuadEq(a, b, c);
+      el("path", { d: samplePath(x => a * x * x + b * x + c), fill: "none", stroke: "#2563EB", "stroke-width": 5, "stroke-linecap": "round" }, layerCurve);
+      if (!isChallenge && a !== 0) {
+        const h = -b / (2 * a), k = a * h * h + b * h + c;
+        if (h >= MIN && h <= MAX) el("line", { x1: toSvgX(h), y1: PAD, x2: toSvgX(h), y2: SIZE - PAD, stroke: "#E05A47", "stroke-width": 2.4, "stroke-dasharray": "8 6" }, layerSymmetry);
+        addLabeledPoint(0, c, "#0F9D78", `(0, ${fmtNum(c)})`, -16, 42);
+        const delta = b * b - 4 * a * c;
+        if (delta > 0) {
+          const r1 = (-b - Math.sqrt(delta)) / (2 * a), r2 = (-b + Math.sqrt(delta)) / (2 * a);
+          if (Math.abs(r1) > 0.2) addLabeledPoint(r1, 0, "#0F9D78", `(${fmtNum(r1)}, 0)`, 26, -16);
+          if (Math.abs(r2) > 0.2) addLabeledPoint(r2, 0, "#0F9D78", `(${fmtNum(r2)}, 0)`, 26, 16);
+        }
+        addLabeledPoint(h, k, "#E05A47", `頂點 (${fmtNum(h)}, ${fmtNum(k)})`, a > 0 ? 28 : -22, 0);
+      } else if (!isChallenge) addLabeledPoint(0, c, "#0F9D78", `(0, ${fmtNum(c)})`, -16, 42);
+      renderProps("quadratic", { a, b, c });
+    }
+  }
+
+  function setStage(stageNum) {
+    state.stage = stageNum;
+    document.querySelectorAll(".stage-tab").forEach(t => t.classList.toggle("active", Number(t.dataset.stage) === stageNum));
+    document.getElementById("panelWarmup").classList.toggle("show", stageNum === 1);
+    document.getElementById("panelLab").classList.toggle("show", stageNum === 2 || stageNum === 3);
+    document.getElementById("panelSummary").classList.toggle("show", stageNum === 4);
+    if (stageNum === 2 || stageNum === 3) {
+      document.getElementById("feedbackBox").className = "feedback";
+      buildSliders();
+      updateGraph();
+    }
+  }
+
+  document.querySelectorAll(".stage-tab").forEach(t => t.addEventListener("click", () => setStage(Number(t.dataset.stage))));
+  document.getElementById("btnGoExplore").addEventListener("click", () => setStage(2));
+
+  document.querySelectorAll(".sub-tab").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll(".sub-tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    state.exploreKind = t.dataset.kind;
+    buildSliders(); updateGraph();
+  }));
+
+  // Warmup & Exit Ticket handlers
+  function bindMcq(containerId, fbId, goodMsg, hintMsg) {
+    const fb = document.getElementById(fbId);
+    document.querySelectorAll(`#${containerId} .opt-btn`).forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ok = btn.dataset.ok === "1";
+        btn.classList.toggle("good", ok);
+        btn.classList.toggle("hint", !ok);
+        playDing(ok);
+        fb.className = "feedback show " + (ok ? "good" : "hint");
+        fb.textContent = ok ? goodMsg : hintMsg;
+      });
+    });
+  }
+  bindMcq("warmupOpts", "warmupFb", "✓ 正確！每跳一錶增加嘅速率就係「斜率 m」，起錶價就決定 y 截距 b。即刻入去拉動拉桿睇下效果！", "💡 再諗下：當行車距離係 0 時已經有起錶價，而每加 1 公里車資就上升，邊個代表斜率？");
+  bindMcq("exitOpts", "exitFb", "🎉 完全答啱！a = −2 < 0 所以開口向下；對稱軸 x = −4 / (2×−2) = 1；Δ = 4² − 4(−2)(1) = 24 > 0，有 2 個 x 交點！", "💡 提示：先睇 a = −2 嘅正負號（決定開口），再用公式 x = −b/(2a) 計對稱軸。");
+
+  document.getElementById("btnCheck").addEventListener("click", () => {
+    const ch = CHALLENGES[state.challengeIdx];
+    const ok = ch.kind === "linear"
+      ? (Math.abs(state.chParams.m - ch.m) < 0.01 && Math.abs(state.chParams.b - ch.b) < 0.01)
+      : (Math.abs(state.chParams.a - ch.a) < 0.01 && Math.abs(state.chParams.qb - ch.b) < 0.01 && Math.abs(state.chParams.c - ch.c) < 0.01);
+    const fb = document.getElementById("feedbackBox");
+    if (ok) {
+      state.solved.add(state.challengeIdx);
+      playDing(true);
+      const ans = ch.kind === "linear" ? formatLinearEq(ch.m, ch.b) : formatQuadEq(ch.a, ch.b, ch.c);
+      fb.className = "feedback show good";
+      fb.textContent = `🎉 完全吻合！正確方程是 ${ans}。按「下一題」繼續！`;
+      updateGraph();
+    } else {
+      playDing(false);
+      fb.className = "feedback show hint";
+      fb.textContent = `💡 仲差少少！提示：${ch.tip}`;
+    }
+  });
+
+  document.getElementById("btnNext").addEventListener("click", () => {
+    state.challengeIdx = (state.challengeIdx + 1) % CHALLENGES.length;
+    state.chParams = { m: 1, b: 0, a: 1, qb: 0, c: 0 };
+    document.getElementById("feedbackBox").className = "feedback";
+    buildSliders(); updateGraph();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    clearInterval(timerInt); timerInt = null; timerSec = 0; renderTimer();
+    timerReadout.className = "timer-readout";
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.remove("active"));
+    state.linear = { m: 1, b: 1 }; state.quadratic = { a: 1, b: -2, c: -3 };
+    state.challengeIdx = 0; state.solved.clear(); state.chParams = { m: 1, b: 0, a: 1, qb: 0, c: 0 };
+    document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("good", "hint"));
+    ["warmupFb", "exitFb", "feedbackBox"].forEach(id => { const el = document.getElementById(id); el.className = "feedback"; });
+    buildSliders(); updateGraph();
+  });
+
+  document.getElementById("btnFullscreen").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
+
+  drawStaticGrid();
+  buildSliders();
+  updateGraph();
+})();
+</script>
+</body>
+</html>

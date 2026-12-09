@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>立體幾何展開圖與三視圖透視板</title>
+<style>
+:root{
+  --bg:#F8F9FC; --card:#FFFFFF; --ink:#1E293B; --ink-2:#52607A; --line:#DCE3F0;
+  --primary:#2563EB; --primary-soft:#E0ECFF; --good:#0F9D78; --good-soft:#DCF7EF;
+  --hint:#D97706; --hint-soft:#FEF3C7; --accent:#E05A47; --accent-soft:#FDE8E5;
+  --radius:22px; --shadow:0 6px 0 rgba(30,41,59,.07), 0 14px 28px rgba(30,41,59,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);}
+body{min-height:100vh;display:flex;flex-direction:column;padding:14px 22px 12px;gap:12px;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.chip{background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:.7rem;padding:5px 13px;border-radius:999px;border:2px solid rgba(37,99,235,.22);}
+h1{font-size:1.12rem;font-weight:900;}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+.timer-box{
+  display:inline-flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);
+  border-radius:16px;padding:4px 8px;box-shadow:0 4px 0 rgba(30,41,59,.09);min-height:56px;
+}
+.timer-readout{font-size:.76rem;font-weight:900;color:var(--ink);min-width:68px;text-align:center;cursor:pointer;padding:4px 6px;border-radius:10px;font-variant-numeric:tabular-nums;}
+.timer-readout.running{background:var(--primary-soft);color:var(--primary);}
+.timer-readout.done{background:var(--accent-soft);color:var(--accent);animation:pop .4s ease infinite alternate;}
+.t-btn{min-width:40px;min-height:42px;border:none;border-radius:10px;background:#F1F5F9;color:var(--ink-2);font:inherit;font-size:.66rem;font-weight:800;cursor:pointer;touch-action:manipulation;padding:0 6px;}
+.t-btn.active{background:var(--primary);color:#fff;}
+
+.btn{
+  min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:.75rem;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 5px 0 rgba(30,41,59,.1);transition:transform .08s,box-shadow .08s;touch-action:manipulation;user-select:none;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(30,41,59,.1);}
+.btn-primary{background:var(--primary);color:#fff;border-color:#1D4ED8;box-shadow:0 5px 0 #1E40AF;}
+.btn-primary:active{box-shadow:0 1px 0 #1E40AF;}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.stage-tab{
+  min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);
+  color:var(--ink-2);font:inherit;font-size:.75rem;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;padding:6px 10px;
+}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:#1D4ED8;box-shadow:0 4px 0 #1E40AF;}
+.stage-tab.active[data-stage="3"]{background:var(--accent);border-color:#C24130;box-shadow:0 4px 0 #9E3325;}
+.stage-tab.active[data-stage="4"]{background:var(--good);border-color:#0B7A5D;box-shadow:0 4px 0 #09634B;}
+
+.stage-panel{display:none;flex:1;gap:16px;align-items:stretch;}
+.stage-panel.show{display:grid;grid-template-columns:1.15fr 1fr;}
+.stage-panel.single.show{display:flex;flex-direction:column;}
+.card{
+  background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+
+/* Solid Selector */
+.solid-bar{display:flex;gap:8px;flex-wrap:wrap;}
+.solid-btn{
+  flex:1;min-width:110px;min-height:50px;border-radius:14px;border:2px solid var(--line);
+  background:#F8FAFC;color:var(--ink-2);font:inherit;font-size:.78rem;font-weight:800;
+  cursor:pointer;box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;
+}
+.solid-btn.active{background:var(--primary);color:#fff;border-color:#1D4ED8;}
+
+/* Unfold Stage */
+.stage-box{
+  flex:1;min-height:290px;background:#FAFBFE;border:2px solid var(--line);border-radius:18px;
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+.stage-box svg{width:100%;height:100%;max-height:42vh;display:block;}
+.pct-pill{position:absolute;top:10px;right:10px;background:var(--primary-soft);color:var(--primary);font-size:.7rem;font-weight:900;padding:4px 12px;border-radius:999px;}
+
+.unfold-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.slider-wrap{flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px;}
+.slider-label{display:flex;justify-content:space-between;font-size:.7rem;font-weight:800;color:var(--ink-2);}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;touch-action:manipulation;}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:999px;background:var(--line);border:1px solid #C8D3E6;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--primary);border:4px solid #fff;box-shadow:0 3px 8px rgba(30,41,59,.28);margin-top:-12px;}
+input[type=range]::-moz-range-track{height:14px;border-radius:999px;background:var(--line);border:1px solid #C8D3E6;}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--primary);border:4px solid #fff;box-shadow:0 3px 8px rgba(30,41,59,.28);}
+
+.formula-box{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;}
+.formula-title{font-size:.64rem;font-weight:800;color:var(--ink-2);}
+.formula-main{font-size:.8rem;font-weight:900;color:var(--ink);line-height:1.35;}
+
+.legend-row{display:flex;gap:10px;flex-wrap:wrap;font-size:.66rem;font-weight:800;color:var(--ink-2);}
+.leg{display:inline-flex;align-items:center;gap:5px;}
+.swatch{width:14px;height:14px;border-radius:4px;border:1.5px solid rgba(30,41,59,.25);}
+
+/* Three Views */
+.views-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;}
+.view-card{background:#FAFBFE;border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.view-card.span2{grid-column:1 / -1;}
+.view-name{font-size:.72rem;font-weight:900;color:var(--primary);background:var(--primary-soft);padding:3px 12px;border-radius:999px;}
+.view-card svg{width:100%;max-width:200px;height:115px;}
+.view-note{font-size:.66rem;font-weight:700;color:var(--ink-2);text-align:center;}
+
+/* Net Quiz (Stage 3) */
+.net-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.net-card{
+  background:#FAFBFE;border:3px solid var(--line);border-radius:18px;padding:12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  box-shadow:0 5px 0 rgba(30,41,59,.08);touch-action:manipulation;min-height:140px;justify-content:center;
+}
+.net-card:active{transform:translateY(3px);}
+.net-card svg{width:100%;max-width:140px;height:96px;}
+.net-tag{font-size:.72rem;font-weight:900;color:var(--ink-2);}
+.net-card.good{background:var(--good-soft);border-color:var(--good);animation:pop .26s ease;}
+.net-card.hint{background:var(--hint-soft);border-color:var(--hint);animation:pop .26s ease;}
+
+/* Warmup & Summary */
+.hero-q{background:var(--primary-soft);border:2px solid rgba(37,99,235,.22);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+.hero-tag{font-size:.7rem;font-weight:900;color:var(--primary);}
+.hero-text{font-size:.9rem;font-weight:900;line-height:1.45;}
+.hero-sub{font-size:.74rem;font-weight:700;color:var(--ink-2);line-height:1.5;}
+.opt-grid{display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  min-height:60px;text-align:left;padding:12px 16px;border-radius:16px;border:3px solid var(--line);
+  background:#FAFBFE;color:var(--ink);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 0 rgba(30,41,59,.07);touch-action:manipulation;
+}
+.opt-btn.good{background:var(--good-soft);border-color:var(--good);color:#095C46;animation:pop .25s ease;}
+.opt-btn.hint{background:var(--hint-soft);border-color:var(--hint);color:#8A4B00;animation:pop .25s ease;}
+.note-tile{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:12px 14px;}
+.note-k{font-size:.68rem;font-weight:900;color:var(--primary);margin-bottom:4px;}
+.note-v{font-size:.78rem;font-weight:800;color:var(--ink);line-height:1.45;}
+
+.feedback{border-radius:16px;padding:10px 14px;font-size:.76rem;font-weight:800;line-height:1.4;display:none;}
+.feedback.show{display:block;animation:pop .25s ease;}
+.feedback.good{background:var(--good-soft);border:2px solid var(--good);color:#095C46;}
+.feedback.hint{background:var(--hint-soft);border:2px solid var(--hint);color:#8A4B00;}
+
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.08vw,20px);}
+  body{padding:8px 14px;gap:8px;}
+  .btn,.stage-tab{min-height:46px;}
+  .timer-box{min-height:46px;}
+  .card{padding:12px;gap:8px;}
+  .stage-box{min-height:220px;}
+  .view-card svg{height:92px;}
+}
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:1fr 1fr;}
+  .stage-panel.show{grid-template-columns:1fr;}
+  .net-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">數學 · 立體幾何</span>
+    <h1>立體幾何展開圖與三視圖透視板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-box" title="白板課堂計時器">
+      <span class="timer-readout" id="timerReadout">⏱ 00:00</span>
+      <button class="t-btn" data-min="1">1'</button>
+      <button class="t-btn" data-min="3">3'</button>
+      <button class="t-btn" data-min="5">5'</button>
+    </div>
+    <button class="btn" id="btnReset">↺ 重新開始</button>
+    <button class="btn" id="btnFullscreen">⛶ 全螢幕</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40分鐘課堂四階段">
+  <button class="stage-tab" data-stage="1">① 導入暖身 (5')</button>
+  <button class="stage-tab active" data-stage="2">② 互動探索 (15')</button>
+  <button class="stage-tab" data-stage="3">③ 實作挑戰 (15')</button>
+  <button class="stage-tab" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<!-- Stage 1: Warm-up -->
+<section class="stage-panel" id="panelWarmup">
+  <div class="card">
+    <div class="hero-q">
+      <div class="hero-tag">① 課堂導入（5 分鐘）· 包裝紙盒思考</div>
+      <div class="hero-text">設計一個「圓柱形」飲品罐嘅包裝貼紙，將側面標籤撕開鋪平之後，會變成咩幾何圖形？如果由正上方俯視個飲品罐，又會見到咩形狀？</div>
+      <div class="hero-sub">👨‍🏫 老師引導：先請同學在腦海想像「展開」與「三視圖」，再點選右邊答案驗證！</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">🎯 本節 40 分鐘學習目標</div>
+      <div class="note-v">1. 透視正方體、長方體、正三角柱與圓柱由 3D 展開至 2D 平面的對應關係。<br>2. 掌握三視圖（前視圖、左視圖、上視圖）的投影形狀。<br>3. 能夠判別正方體展開圖的合法結構（避免重疊面）。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.82rem;font-weight:900;">🗳️ 全班快速預測：圓柱側面展開圖與上視圖分別是？</div>
+    <div class="opt-grid" id="warmupOpts">
+      <button class="opt-btn" data-ok="0">A. 側面展開是三角形；上視圖是長方形</button>
+      <button class="opt-btn" data-ok="1">B. 側面展開是長方形（闊度等於底圓周長 2πr）；上視圖是圓形</button>
+      <button class="opt-btn" data-ok="0">C. 側面展開是圓形；上視圖是正方形</button>
+    </div>
+    <div class="feedback" id="warmupFb"></div>
+    <button class="btn btn-primary" id="btnGoExplore" style="margin-top:auto;">➔ 進入「② 互動探索」親手展開立體</button>
+  </div>
+</section>
+
+<!-- Stage 2: Interactive Unfolding + Three Views -->
+<main class="stage-panel show" id="panelExplore">
+  <section class="card">
+    <div class="solid-bar" id="solidBar">
+      <button class="solid-btn active" data-solid="cube">正方體</button>
+      <button class="solid-btn" data-solid="cuboid">長方體</button>
+      <button class="solid-btn" data-solid="prism">正三角柱</button>
+      <button class="solid-btn" data-solid="cylinder">圓柱</button>
+    </div>
+
+    <div class="stage-box">
+      <span class="pct-pill" id="pctPill">展開進度 0%</span>
+      <svg id="unfoldSvg" viewBox="-260 -200 520 400" xmlns="http://www.w3.org/2000/svg" aria-label="立體展開動態圖"></svg>
+    </div>
+
+    <div class="unfold-controls">
+      <div class="slider-wrap">
+        <div class="slider-label"><span>立體摺合 (0%)</span><span>平面展開 (100%)</span></div>
+        <input type="range" id="unfoldRange" min="0" max="100" step="1" value="0">
+      </div>
+      <button class="btn btn-primary" id="btnAnimate">▶ 自動展開</button>
+    </div>
+
+    <div class="legend-row" id="legendRow"></div>
+    <div class="formula-box">
+      <div class="formula-title">表面積拆解公式（對應展開後各面）</div>
+      <div class="formula-main" id="formulaMain"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="font-size:.82rem;font-weight:900;color:var(--primary);">📐 即時三視圖透視（前視圖 / 左視圖 / 上視圖）</div>
+    <div class="views-grid">
+      <div class="view-card">
+        <span class="view-name">前視圖（正面看）</span>
+        <svg id="svgFront" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="view-note" id="noteFront"></div>
+      </div>
+      <div class="view-card">
+        <span class="view-name">左視圖（左面看）</span>
+        <svg id="svgLeft" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="view-note" id="noteLeft"></div>
+      </div>
+      <div class="view-card span2">
+        <span class="view-name">上視圖（頂部俯視）</span>
+        <svg id="svgTop" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="view-note" id="noteTop"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Stage 3: Cube Net Challenge (15') -->
+<section class="stage-panel single" id="panelChallenge">
+  <div class="card" style="flex:1;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:.9rem;font-weight:900;color:#A83324;">🧩 展開圖挑戰（邊張摺得埋成正方體？）</div>
+        <div style="font-size:.74rem;font-weight:700;color:var(--ink-2);">分組討論 3 分鐘後，請學生上台點擊能夠摺成正方體嘅展開圖（6 張中有 3 張正確）：</div>
+      </div>
+      <span class="chip" id="quizScore" style="background:var(--good-soft);color:#095C46;border-color:rgba(15,157,120,.3)">已搵出 0 / 3 張</span>
+    </div>
+    <div class="net-grid" id="netGrid"></div>
+    <div class="feedback" id="quizFeedback"></div>
+  </div>
+</section>
+
+<!-- Stage 4: Summary & Exit Ticket (5') -->
+<section class="stage-panel" id="panelSummary">
+  <div class="card">
+    <div style="font-size:.88rem;font-weight:900;color:var(--good);">📌 本課立體幾何重點整理</div>
+    <div class="note-tile">
+      <div class="note-k">正方體展開圖口訣（排除法）</div>
+      <div class="note-v">• 凡出現「田字型（2×2）」、「凹字型」或「一排超過 4 格」，摺合時必有面重疊，無法摺成正方體！<br>• 常見合法結構：1-4-1 型、2-3-1 型、2-2-2 階梯型、3-3 型。</div>
+    </div>
+    <div class="note-tile">
+      <div class="note-k">三視圖「長對正、高平齊、寬相等」</div>
+      <div class="note-v">• 前視圖與上視圖「長」相同；前視圖與左視圖「高」相同；左視圖與上視圖「闊」相同。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:.86rem;font-weight:900;">✅ 落堂前檢核（Exit Ticket）</div>
+    <div class="hero-q" style="padding:14px;">
+      <div class="hero-tag">空間想像快測</div>
+      <div class="hero-text" style="font-size:.84rem;">一個立體嘅「前視圖」同「左視圖」都係長方形，而「上視圖」係圓形，呢個立體係咩？</div>
+    </div>
+    <div class="opt-grid" id="exitOpts">
+      <button class="opt-btn" data-ok="0">A. 正三角柱</button>
+      <button class="opt-btn" data-ok="1">B. 圓柱</button>
+      <button class="opt-btn" data-ok="0">C. 長方體</button>
+    </div>
+    <div class="feedback" id="exitFb"></div>
+  </div>
+</section>
+
+<footer class="footer">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function playDing(ok = true) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime;
+      o.type = "sine";
+      if (ok) {
+        o.frequency.setValueAtTime(587.33, now); o.frequency.setValueAtTime(880, now + 0.11);
+        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.43);
+      } else {
+        o.frequency.setValueAtTime(300, now); o.frequency.linearRampToValueAtTime(240, now + 0.18);
+        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.25);
+      }
+    } catch (_) {}
+  }
+
+  // ---- Timer ----
+  let timerSec = 0, timerInt = null;
+  const timerReadout = document.getElementById("timerReadout");
+  function renderTimer() {
+    timerReadout.textContent = `⏱ ${String(Math.floor(timerSec / 60)).padStart(2, "0")}:${String(timerSec % 60).padStart(2, "0")}`;
+  }
+  function startTimer(min) {
+    clearInterval(timerInt); timerSec = min * 60;
+    timerReadout.classList.remove("done"); timerReadout.classList.add("running");
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.min) === min));
+    renderTimer();
+    timerInt = setInterval(() => {
+      if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
+    }, 1000);
+  }
+  document.querySelectorAll(".t-btn").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.min))));
+  timerReadout.addEventListener("click", () => {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); }
+    else if (timerSec > 0) {
+      timerReadout.classList.add("running");
+      timerInt = setInterval(() => {
+        if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
+      }, 1000);
+    }
+  });
+
+  // Face palette
+  const COLORS = { bottom: "#FDE68A", top: "#93C5FD", front: "#FCA5A5", back: "#C4B5FD", left: "#6EE7B7", right: "#FDBA74", side: "#FCA5A5" };
+
+  function rotPoint(p, a, b, rad) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const len = Math.hypot(ux, uy, uz) || 1;
+    const kx = ux / len, ky = uy / len, kz = uz / len;
+    const vx = p[0] - a[0], vy = p[1] - a[1], vz = p[2] - a[2];
+    const c = Math.cos(rad), s = Math.sin(rad);
+    const dot = kx * vx + ky * vy + kz * vz;
+    return [
+      a[0] + vx * c + (ky * vz - kz * vy) * s + kx * dot * (1 - c),
+      a[1] + vy * c + (kz * vx - kx * vz) * s + ky * dot * (1 - c),
+      a[2] + vz * c + (kx * vy - ky * vx) * s + kz * dot * (1 - c)
+    ];
+  }
+  const rotPoly = (pts, a, b, rad) => pts.map(p => rotPoint(p, a, b, rad));
+
+  function makeProjector(t) {
+    const ease = t * t * (3 - 2 * t);
+    const az = (-34 * (1 - ease)) * Math.PI / 180;
+    const elv = (32 + 58 * ease) * Math.PI / 180;
+    const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(elv), se = Math.sin(elv);
+    return ([x, y, z]) => {
+      const x1 = x * ca - y * sa, y1 = x * sa + y * ca;
+      return { sx: x1, sy: -(y1 * se + z * ce), depth: -y1 * ce + z * se };
+    };
+  }
+
+  function buildBoxFaces(w, d, h, t) {
+    const hw = w / 2, hd = d / 2, ang = t * Math.PI / 2;
+    const B = [[-hw, -hd, 0], [hw, -hd, 0], [hw, hd, 0], [-hw, hd, 0]];
+    const F = rotPoly([[-hw, -hd, 0], [hw, -hd, 0], [hw, -hd, h], [-hw, -hd, h]], [-hw, -hd, 0], [hw, -hd, 0], ang);
+    const K = rotPoly([[hw, hd, 0], [-hw, hd, 0], [-hw, hd, h], [hw, hd, h]], [hw, hd, 0], [-hw, hd, 0], ang);
+    const L = rotPoly([[-hw, hd, 0], [-hw, -hd, 0], [-hw, -hd, h], [-hw, hd, h]], [-hw, hd, 0], [-hw, -hd, 0], ang);
+    const R = rotPoly([[hw, -hd, 0], [hw, hd, 0], [hw, hd, h], [hw, -hd, h]], [hw, -hd, 0], [hw, hd, 0], ang);
+    let T = rotPoly([[-hw, hd, h], [hw, hd, h], [hw, -hd, h], [-hw, -hd, h]], [hw, hd, h], [-hw, hd, h], ang);
+    T = rotPoly(T, [hw, hd, 0], [-hw, hd, 0], ang);
+    return [
+      { pts: B, color: COLORS.bottom, label: "底" }, { pts: F, color: COLORS.front, label: "前" },
+      { pts: K, color: COLORS.back, label: "後" },   { pts: L, color: COLORS.left, label: "左" },
+      { pts: R, color: COLORS.right, label: "右" },  { pts: T, color: COLORS.top, label: "頂" }
+    ];
+  }
+
+  function buildPrismFaces(side, len, t) {
+    const hs = side / 2, hl = len / 2, triH = side * Math.sqrt(3) / 2;
+    const foldSide = t * (Math.PI * 2 / 3), foldEnd = t * (Math.PI / 2);
+    const B = [[-hs, -hl, 0], [hs, -hl, 0], [hs, hl, 0], [-hs, hl, 0]];
+    const L = rotPoly([[-hs, hl, 0], [-hs, -hl, 0], [0, -hl, triH], [0, hl, triH]], [-hs, hl, 0], [-hs, -hl, 0], foldSide);
+    const R = rotPoly([[hs, -hl, 0], [hs, hl, 0], [0, hl, triH], [0, -hl, triH]], [hs, -hl, 0], [hs, hl, 0], foldSide);
+    const F = rotPoly([[-hs, -hl, 0], [hs, -hl, 0], [0, -hl, triH]], [-hs, -hl, 0], [hs, -hl, 0], foldEnd);
+    const K = rotPoly([[hs, hl, 0], [-hs, hl, 0], [0, hl, triH]], [hs, hl, 0], [-hs, hl, 0], foldEnd);
+    return [
+      { pts: B, color: COLORS.bottom, label: "底" }, { pts: L, color: COLORS.left, label: "左斜" },
+      { pts: R, color: COLORS.right, label: "右斜" }, { pts: F, color: COLORS.front, label: "前△" },
+      { pts: K, color: COLORS.back, label: "後△" }
+    ];
+  }
+
+  function buildCylinderFaces(r, h, t) {
+    const N = 16, faces = [];
+    const curAngle = Math.max(0.002, (1 - t) * Math.PI * 2);
+    const curR = (2 * Math.PI * r) / curAngle, tilt = t * (Math.PI / 2);
+    const stripPt = (u, zVal) => {
+      const th = u * curAngle;
+      return rotPoint([curR * Math.sin(th), curR * (1 - Math.cos(th)) - r, zVal], [-1, -r, 0], [1, -r, 0], tilt);
+    };
+    for (let i = 0; i < N; i++) {
+      const u0 = -0.5 + i / N, u1 = -0.5 + (i + 1) / N;
+      faces.push({ pts: [stripPt(u0, 0), stripPt(u1, 0), stripPt(u1, h), stripPt(u0, h)], color: i % 2 === 0 ? "#FCA5A5" : "#F89494", label: i === 8 ? "側面" : "", noStroke: true });
+    }
+    const botPts = [], topPts = [];
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2, cx = r * Math.cos(a), cy = r * Math.sin(a);
+      botPts.push(rotPoint([cx, cy, 0], [-1, -r, 0], [1, -r, 0], Math.PI * t));
+      let tp = rotPoint([cx, cy, h], [1, -r, h], [-1, -r, h], (Math.PI / 2) * t);
+      topPts.push(rotPoint(tp, [-1, -r, 0], [1, -r, 0], tilt));
+    }
+    faces.push({ pts: botPts, color: COLORS.bottom, label: "下圓" });
+    faces.push({ pts: topPts, color: COLORS.top, label: "上圓" });
+    return faces;
+  }
+
+  const SOLIDS = {
+    cube: {
+      formula: "棱長 a = 4 cm ｜ 表面積 = 6 × a² = 6 × 4² = 96 cm²",
+      legend: [["底", COLORS.bottom], ["頂", COLORS.top], ["前", COLORS.front], ["後", COLORS.back], ["左", COLORS.left], ["右", COLORS.right]],
+      build: t => buildBoxFaces(74, 74, 74, t),
+      views: {
+        front: { shape: "rect", w: 72, h: 72, color: COLORS.front, note: "正方形（4 × 4 cm）" },
+        left:  { shape: "rect", w: 72, h: 72, color: COLORS.left,  note: "正方形（4 × 4 cm）" },
+        top:   { shape: "rect", w: 72, h: 72, color: COLORS.top,   note: "正方形（4 × 4 cm）" }
+      }
+    },
+    cuboid: {
+      formula: "長 5、闊 3、高 4 cm ｜ 表面積 = 2(5×3 + 5×4 + 3×4) = 94 cm²",
+      legend: [["底", COLORS.bottom], ["頂", COLORS.top], ["前", COLORS.front], ["後", COLORS.back], ["左", COLORS.left], ["右", COLORS.right]],
+      build: t => buildBoxFaces(92, 56, 74, t),
+      views: {
+        front: { shape: "rect", w: 92, h: 74, color: COLORS.front, note: "長方形（長 5 × 高 4 cm）" },
+        left:  { shape: "rect", w: 56, h: 74, color: COLORS.left,  note: "長方形（闊 3 × 高 4 cm）" },
+        top:   { shape: "rect", w: 92, h: 56, color: COLORS.top,   note: "長方形（長 5 × 闊 3 cm）" }
+      }
+    },
+    prism: {
+      formula: "底邊 4 cm、柱長 5 cm ｜ 表面積 = 2 個等邊三角形 + 3 個長方形 ≈ 73.9 cm²",
+      legend: [["底", COLORS.bottom], ["左斜", COLORS.left], ["右斜", COLORS.right], ["前△", COLORS.front], ["後△", COLORS.back]],
+      build: t => buildPrismFaces(78, 92, t),
+      views: {
+        front: { shape: "tri", w: 80, h: 70, color: COLORS.front, note: "等邊三角形（邊長 4 cm）" },
+        left:  { shape: "rect", w: 92, h: 70, color: COLORS.left,  note: "長方形（柱長 5 × 頂高）" },
+        top:   { shape: "rectSplit", w: 80, h: 92, color: COLORS.right, color2: COLORS.left, note: "長方形（中間有頂棱線）" }
+      }
+    },
+    cylinder: {
+      formula: "半徑 r = 2 cm、高 h = 5 cm ｜ 表面積 = 2πr² + 2πrh = 28π ≈ 88.0 cm²",
+      legend: [["上圓", COLORS.top], ["下圓", COLORS.bottom], ["側面（展開為長方形）", COLORS.side]],
+      build: t => buildCylinderFaces(36, 84, t),
+      views: {
+        front: { shape: "rect", w: 72, h: 84, color: COLORS.side, note: "長方形（直徑 4 × 高 5 cm）" },
+        left:  { shape: "rect", w: 72, h: 84, color: COLORS.side, note: "長方形（直徑 4 × 高 5 cm）" },
+        top:   { shape: "circle", r: 38, color: COLORS.top, note: "圓形（半徑 r = 2 cm）" }
+      }
+    }
+  };
+
+  const NETS = [
+    { id: "A", valid: true,  cells: [[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]], explain: "「1-4-1 十字型」：中間 4 格圍成側面，上下各 1 格剛好封住頂與底，摺得埋！" },
+    { id: "B", valid: false, cells: [[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]], explain: "含有「田字型（2×2）」：摺合時相鄰四格會卡住並重疊，無法摺成正方體。" },
+    { id: "C", valid: true,  cells: [[0,0],[1,0],[1,1],[2,1],[3,1],[2,2]], explain: "「2-3-1 型」：完全沒有重疊面，摺合後 6 個面剛好封閉成正方體！" },
+    { id: "D", valid: false, cells: [[0,0],[1,0],[2,0],[3,0],[4,0],[2,1]], explain: "一排有 5 格（超過 4 格）：繞一圈只需 4 格，第 5 格會同第 1 格重疊！" },
+    { id: "E", valid: true,  cells: [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]], explain: "「2-2-2 階梯型」：經典正方體展開圖之一，每步轉折無重疊，摺得埋！" },
+    { id: "F", valid: false, cells: [[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]], explain: "「凹字型」：左右兩端向上摺起時會撞埋重疊，底面反而留空！" }
+  ];
+
+  const state = { solid: "cube", t: 0, animating: false, dir: 1, foundValid: new Set() };
+
+  function renderUnfold() {
+    const svg = document.getElementById("unfoldSvg");
+    svg.innerHTML = "";
+    const faces = SOLIDS[state.solid].build(state.t);
+    const proj = makeProjector(state.t);
+    const projected = faces.map(f => {
+      const p2 = f.pts.map(proj);
+      return {
+        ...f, p2,
+        avgDepth: p2.reduce((s, p) => s + p.depth, 0) / p2.length,
+        cx: p2.reduce((s, p) => s + p.sx, 0) / p2.length,
+        cy: p2.reduce((s, p) => s + p.sy, 0) / p2.length
+      };
+    }).sort((a, b) => a.avgDepth - b.avgDepth);
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    projected.forEach(f => f.p2.forEach(p => {
+      if (p.sx < minX) minX = p.sx; if (p.sx > maxX) maxX = p.sx;
+      if (p.sy < minY) minY = p.sy; if (p.sy > maxY) maxY = p.sy;
+    }));
+    const scale = Math.min(440 / Math.max(1, maxX - minX), 330 / Math.max(1, maxY - minY), 1.45);
+    const g = el("g", { transform: `scale(${scale.toFixed(3)}) translate(${(-(minX + maxX) / 2).toFixed(1)},${(-(minY + maxY) / 2).toFixed(1)})` }, svg);
+
+    projected.forEach(f => {
+      el("polygon", {
+        points: f.p2.map(p => `${p.sx.toFixed(1)},${p.sy.toFixed(1)}`).join(" "),
+        fill: f.color, "fill-opacity": 0.93,
+        stroke: f.noStroke ? f.color : "#1E293B", "stroke-width": f.noStroke ? 0.8 : 2.2, "stroke-linejoin": "round"
+      }, g);
+      if (f.label) el("text", { x: f.cx.toFixed(1), y: (f.cy + 5).toFixed(1), "text-anchor": "middle", fill: "#1E293B", "font-size": 15, "font-weight": 900 }, g).textContent = f.label;
+    });
+    document.getElementById("pctPill").textContent = `展開進度 ${Math.round(state.t * 100)}%`;
+  }
+
+  function renderViewSvg(svgId, cfg) {
+    const svg = document.getElementById(svgId);
+    svg.innerHTML = "";
+    const cx = 90, cy = 60;
+    if (cfg.shape === "rect") el("rect", { x: cx - cfg.w / 2, y: cy - cfg.h / 2, width: cfg.w, height: cfg.h, rx: 4, fill: cfg.color, stroke: "#1E293B", "stroke-width": 2.6 }, svg);
+    else if (cfg.shape === "rectSplit") {
+      el("rect", { x: cx - cfg.w / 2, y: cy - cfg.h / 2, width: cfg.w / 2, height: cfg.h, fill: cfg.color2, stroke: "#1E293B", "stroke-width": 2.4 }, svg);
+      el("rect", { x: cx, y: cy - cfg.h / 2, width: cfg.w / 2, height: cfg.h, fill: cfg.color, stroke: "#1E293B", "stroke-width": 2.4 }, svg);
+    } else if (cfg.shape === "tri") el("polygon", { points: `${cx},${cy - cfg.h / 2} ${cx - cfg.w / 2},${cy + cfg.h / 2} ${cx + cfg.w / 2},${cy + cfg.h / 2}`, fill: cfg.color, stroke: "#1E293B", "stroke-width": 2.6, "stroke-linejoin": "round" }, svg);
+    else if (cfg.shape === "circle") {
+      el("circle", { cx, cy, r: cfg.r, fill: cfg.color, stroke: "#1E293B", "stroke-width": 2.6 }, svg);
+      el("circle", { cx, cy, r: 3.5, fill: "#1E293B" }, svg);
+    }
+  }
+
+  function updateSolidInfo() {
+    const def = SOLIDS[state.solid];
+    document.getElementById("formulaMain").textContent = def.formula;
+    document.getElementById("legendRow").innerHTML = def.legend.map(([n, c]) => `<span class="leg"><span class="swatch" style="background:${c}"></span>${n}</span>`).join("");
+    renderViewSvg("svgFront", def.views.front); renderViewSvg("svgLeft", def.views.left); renderViewSvg("svgTop", def.views.top);
+    document.getElementById("noteFront").textContent = def.views.front.note;
+    document.getElementById("noteLeft").textContent = def.views.left.note;
+    document.getElementById("noteTop").textContent = def.views.top.note;
+    renderUnfold();
+  }
+
+  function buildNetQuiz() {
+    const grid = document.getElementById("netGrid");
+    grid.innerHTML = "";
+    NETS.forEach(net => {
+      const card = document.createElement("button");
+      card.className = "net-card"; card.type = "button";
+      const maxX = Math.max(...net.cells.map(c => c[0])) + 1, maxY = Math.max(...net.cells.map(c => c[1])) + 1;
+      const cell = 24, ox = (140 - maxX * cell) / 2, oy = (92 - maxY * cell) / 2;
+      const rects = net.cells.map(([x, y]) => `<rect x="${ox + x * cell}" y="${oy + y * cell}" width="${cell - 2}" height="${cell - 2}" rx="4" fill="#93C5FD" stroke="#1E293B" stroke-width="2"/>`).join("");
+      card.innerHTML = `<svg viewBox="0 0 140 92" xmlns="http://www.w3.org/2000/svg">${rects}</svg><span class="net-tag">展開圖 ${net.id}</span>`;
+      card.addEventListener("click", () => {
+        const fb = document.getElementById("quizFeedback");
+        if (net.valid) {
+          card.classList.remove("hint"); card.classList.add("good");
+          state.foundValid.add(net.id); playDing(true);
+          fb.className = "feedback show good"; fb.textContent = `✓ 圖 ${net.id} 正確！${net.explain}`;
+        } else {
+          card.classList.remove("good"); card.classList.add("hint"); playDing(false);
+          fb.className = "feedback show hint"; fb.textContent = `💡 圖 ${net.id} 摺唔埋！${net.explain}`;
+        }
+        document.getElementById("quizScore").textContent = `已搵出 ${state.foundValid.size} / 3 張`;
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // Stage switching
+  function setStage(stageNum) {
+    document.querySelectorAll(".stage-tab").forEach(t => t.classList.toggle("active", Number(t.dataset.stage) === stageNum));
+    document.getElementById("panelWarmup").classList.toggle("show", stageNum === 1);
+    document.getElementById("panelExplore").classList.toggle("show", stageNum === 2);
+    document.getElementById("panelChallenge").classList.toggle("show", stageNum === 3);
+    document.getElementById("panelSummary").classList.toggle("show", stageNum === 4);
+  }
+  document.querySelectorAll(".stage-tab").forEach(t => t.addEventListener("click", () => setStage(Number(t.dataset.stage))));
+  document.getElementById("btnGoExplore").addEventListener("click", () => setStage(2));
+
+  function bindMcq(containerId, fbId, goodMsg, hintMsg) {
+    const fb = document.getElementById(fbId);
+    document.querySelectorAll(`#${containerId} .opt-btn`).forEach(btn => btn.addEventListener("click", () => {
+      const ok = btn.dataset.ok === "1";
+      btn.classList.toggle("good", ok); btn.classList.toggle("hint", !ok);
+      playDing(ok);
+      fb.className = "feedback show " + (ok ? "good" : "hint");
+      fb.textContent = ok ? goodMsg : hintMsg;
+    }));
+  }
+  bindMcq("warmupOpts", "warmupFb", "✓ 答啱啦！圓柱側面展開係長方形（長 = 底圓周長 2πr），而上視圖係圓形。入去互動探索拉開圓柱親眼睇下！", "💡 諗下飲品罐嘅側面貼紙撕開係咩形狀，再由罐頂垂直望落去會見到咩形？");
+  bindMcq("exitOpts", "exitFb", "🎉 完全正確！圓柱由側面（前/左視圖）望都係長方形，只有從頂部（上視圖）先會見到圓形底面。", "💡 提示：邊個立體嘅頂部係圓形，但側面垂直望係長方形？");
+
+  let rafId = null;
+  function updateAnimBtn() { document.getElementById("btnAnimate").textContent = state.animating ? "⏸ 暫停" : (state.t > 0.5 ? "◀ 自動摺合" : "▶ 自動展開"); }
+  function stepAnim() {
+    if (!state.animating) return;
+    state.t += state.dir * 0.016;
+    if (state.t >= 1) { state.t = 1; state.animating = false; updateAnimBtn(); }
+    else if (state.t <= 0) { state.t = 0; state.animating = false; updateAnimBtn(); }
+    document.getElementById("unfoldRange").value = Math.round(state.t * 100);
+    renderUnfold();
+    if (state.animating) rafId = requestAnimationFrame(stepAnim);
+  }
+  document.getElementById("unfoldRange").addEventListener("input", e => { state.animating = false; state.t = parseInt(e.target.value, 10) / 100; updateAnimBtn(); renderUnfold(); });
+  document.getElementById("btnAnimate").addEventListener("click", () => {
+    if (state.animating) { state.animating = false; cancelAnimationFrame(rafId); updateAnimBtn(); return; }
+    state.dir = state.t > 0.5 ? -1 : 1; state.animating = true; updateAnimBtn(); rafId = requestAnimationFrame(stepAnim);
+  });
+  document.querySelectorAll(".solid-btn").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".solid-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); state.solid = btn.dataset.solid; updateSolidInfo();
+  }));
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    clearInterval(timerInt); timerInt = null; timerSec = 0; renderTimer(); timerReadout.className = "timer-readout";
+    document.querySelectorAll(".t-btn").forEach(b => b.classList.remove("active"));
+    state.animating = false; cancelAnimationFrame(rafId); state.t = 0;
+    document.getElementById("unfoldRange").value = 0; state.foundValid.clear();
+    document.getElementById("quizScore").textContent = "已搵出 0 / 3 張";
+    document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("good", "hint"));
+    ["warmupFb", "exitFb", "quizFeedback"].forEach(id => { document.getElementById(id).className = "feedback"; });
+    buildNetQuiz(); updateAnimBtn(); renderUnfold();
+  });
+
+  document.getElementById("btnFullscreen").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
+
+  buildNetQuiz();
+  updateSolidInfo();
+})();
+</script>
+</body>
+</html>

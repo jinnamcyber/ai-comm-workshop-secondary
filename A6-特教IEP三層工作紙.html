@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IEP 一鍵三層工作紙與配對白板</title>
+<style>
+:root{
+  --bg:#FAF6EE;
+  --card:#FFFFFF;
+  --ink:#1E293B;
+  --ink-2:#526071;
+  --line:#E2DACB;
+  --primary:#1F7A7A;
+  --primary-soft:#E0F2F1;
+  --good:#1E8E63;
+  --good-soft:#DCF4E9;
+  --hint:#D9822B;
+  --hint-soft:#FFF1DC;
+  --accent:#C85A5A;
+  --accent-soft:#FDEAEA;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(30,41,59,.08), 0 14px 28px rgba(30,41,59,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(20px,1.25vw,26px);}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  line-height:1.45;
+  touch-action:manipulation;
+}
+button{
+  font-family:var(--font);
+  font-size:.9rem;
+  font-weight:800;
+  color:var(--ink);
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:18px;
+  min-height:72px;
+  padding:10px 18px;
+  cursor:pointer;
+  touch-action:manipulation;
+  box-shadow:0 5px 0 rgba(30,41,59,.12);
+  transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(30,41,59,.12);}
+button.primary{background:var(--primary);color:#fff;border-color:#155B5B;box-shadow:0 5px 0 #124D4D;}
+button.primary:active{box-shadow:0 1px 0 #124D4D;}
+button.print-btn{background:var(--hint);color:#fff;border-color:#B5681B;box-shadow:0 5px 0 #9A5512;}
+button.print-btn:active{box-shadow:0 1px 0 #9A5512;}
+button.tts-mini{
+  min-height:52px;
+  min-width:52px;
+  padding:6px 12px;
+  border-radius:14px;
+  font-size:.84rem;
+  background:var(--primary-soft);
+  border-color:#B5DFDC;
+  color:var(--primary);
+  box-shadow:0 4px 0 rgba(31,122,122,.16);
+  flex-shrink:0;
+}
+button.tts-mini:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(31,122,122,.16);}
+
+header.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 22px;
+  background:var(--card);
+  border-bottom:2px solid var(--line);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.chip{
+  background:var(--primary-soft);
+  color:var(--primary);
+  border:2px solid #B5DFDC;
+  padding:5px 14px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:900;
+}
+h1.title{margin:0;font-size:1.14rem;font-weight:900;}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.top-actions > button{min-height:56px;padding:8px 14px;font-size:.8rem;}
+
+/* Compact Whiteboard Timer */
+.timer-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#F4EFE4;
+  border:2px solid var(--line);
+  border-radius:16px;
+  padding:4px 8px;
+}
+.timer-display{
+  font-variant-numeric:tabular-nums;
+  font-weight:900;
+  font-size:.86rem;
+  color:var(--primary);
+  min-width:66px;
+  text-align:center;
+}
+.timer-pill button{
+  min-height:44px;
+  min-width:44px;
+  padding:4px 8px;
+  font-size:.74rem;
+  border-radius:11px;
+  box-shadow:0 3px 0 rgba(30,41,59,.1);
+}
+.timer-pill button.t-active{background:var(--primary);color:#fff;border-color:#155B5B;}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  padding:12px 22px 0;
+}
+.stage-btn{
+  min-height:68px;
+  font-size:.84rem;
+  background:var(--card);
+  color:var(--ink-2);
+  border-radius:18px;
+}
+.stage-btn.active{
+  background:var(--primary);
+  color:#fff;
+  border-color:#155B5B;
+  box-shadow:0 5px 0 #124D4D;
+}
+
+/* 1-click A/B/C IEP Bar */
+.level-bar{
+  display:flex;
+  gap:10px;
+  padding:10px 22px 0;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.level-tab{
+  flex:1 1 210px;
+  min-height:68px;
+  font-size:.86rem;
+  background:var(--card);
+  color:var(--ink-2);
+}
+.level-tab.active{
+  background:var(--hint);
+  color:#fff;
+  border-color:#B5681B;
+  box-shadow:0 5px 0 #9A5512;
+}
+
+.status-strip{
+  margin:10px 22px 0;
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:10px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.topic-badge{font-size:.86rem;font-weight:900;color:var(--primary);}
+.stars-box{display:flex;align-items:center;gap:6px;font-size:1rem;font-weight:900;color:#B5681B;}
+.star-pop{display:inline-block;animation:pop .4s ease;}
+
+main.workspace{
+  flex:1;
+  padding:12px 22px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.hidden{display:none !important;}
+.card{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:18px;
+}
+.col-title{margin:0 0 12px;font-size:.96rem;font-weight:900;color:var(--ink-2);}
+
+/* Feedback */
+.feedback{
+  padding:14px 18px;
+  border-radius:18px;
+  border:2px solid transparent;
+  font-size:.9rem;
+  font-weight:800;
+  display:none;
+  align-items:center;
+  gap:10px;
+}
+.feedback.show{display:flex;}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#115A3E;animation:pop .36s ease;}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#7E4912;}
+
+/* Stage 1: Warm-up Flashcards */
+.flash-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:14px;
+}
+.flash-card{
+  flex-direction:column;
+  min-height:164px;
+  padding:14px;
+  gap:8px;
+}
+.flash-card svg{width:76px;height:76px;}
+.flash-card.visited{background:var(--primary-soft);border-color:var(--primary);}
+
+/* Level A */
+.match-layout{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;}
+.pic-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;}
+.pic-card{flex-direction:column;min-height:138px;padding:10px;gap:8px;}
+.pic-card svg{width:72px;height:72px;display:block;}
+.word-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:12px;}
+.word-card{min-height:90px;font-size:1.08rem;justify-content:space-between;padding:12px 16px;}
+.selectable.selected{background:var(--primary-soft);border-color:var(--primary);box-shadow:0 0 0 4px rgba(31,122,122,.22);}
+.selectable.matched{background:var(--good-soft);border-color:var(--good);color:#115A3E;box-shadow:none;animation:pop .36s ease;}
+
+/* Level B */
+.cloze-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.cloze-item{
+  background:#FAF6EE;border:2px solid var(--line);border-radius:18px;
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+}
+.cloze-item.active-q{background:var(--primary-soft);border-color:var(--primary);}
+.cloze-item.done-q{background:var(--good-soft);border-color:var(--good);animation:pop .35s ease;}
+.cloze-text{font-size:.92rem;font-weight:700;line-height:1.5;flex:1;}
+.blank-pill{
+  display:inline-block;min-width:92px;text-align:center;padding:2px 10px;margin:0 4px;
+  border-radius:12px;border:2px dashed var(--primary);background:#fff;color:var(--primary);font-weight:900;
+}
+.done-q .blank-pill{border-style:solid;border-color:var(--good);color:#115A3E;}
+.bank-grid{display:grid;grid-template-columns:repeat(6, 1fr);gap:10px;}
+.bank-btn{flex-direction:column;min-height:92px;padding:8px;gap:4px;font-size:.86rem;}
+.bank-btn svg{width:42px;height:42px;}
+
+/* Level C */
+.c-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.c-tab{min-height:64px;flex:1 1 160px;font-size:.84rem;}
+.c-tab.active{background:var(--primary);color:#fff;border-color:#155B5B;box-shadow:0 5px 0 #124D4D;}
+.c-prompt{
+  display:flex;align-items:center;gap:14px;background:#FAF6EE;border:2px solid var(--line);
+  border-radius:18px;padding:12px 16px;margin-bottom:12px;flex-wrap:wrap;
+}
+.c-prompt svg{width:70px;height:70px;flex-shrink:0;}
+.answer-tray{
+  min-height:90px;border:3px dashed #CBBFA9;border-radius:18px;background:#FAF6EE;
+  padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;
+}
+.answer-tray.tray-good{background:var(--good-soft);border-color:var(--good);border-style:solid;animation:pop .36s ease;}
+.answer-tray.tray-hint{background:var(--hint-soft);border-color:var(--hint);border-style:solid;}
+.tile-pool{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
+.tile-btn{min-height:72px;padding:12px 22px;font-size:1.02rem;border-radius:18px;background:#fff;border-color:#B5DFDC;}
+.tile-btn.in-tray{background:var(--primary-soft);color:var(--primary);border-color:var(--primary);}
+.tile-btn.used{opacity:.3;pointer-events:none;box-shadow:none;}
+.c-actions{display:flex;gap:12px;flex-wrap:wrap;}
+
+/* Stage 4: Wrap-up */
+.check-btn{width:100%;justify-content:flex-start;text-align:left;min-height:72px;margin-bottom:10px;font-size:.9rem;}
+.check-btn.checked{background:var(--good-soft);border-color:var(--good);color:#115A3E;animation:pop .32s ease;}
+
+footer.foot{padding:10px 22px 14px;text-align:right;font-size:.72rem;color:var(--ink-2);font-weight:700;}
+#printSheets{display:none;}
+
+@keyframes pop{
+  0%{transform:scale(.96);}
+  50%{transform:scale(1.03);}
+  100%{transform:scale(1);}
+}
+
+@media (max-height:800px){
+  html{font-size:clamp(17px,1.1vw,21px);}
+  header.topbar{padding:8px 18px;}
+  .pacing-bar, .level-bar{padding:8px 18px 0;}
+  .pic-card{min-height:114px;}
+  .pic-card svg{width:58px;height:58px;}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,20px);}
+  .pacing-bar{grid-template-columns:1fr 1fr;}
+  .match-layout, .cloze-list{grid-template-columns:1fr;}
+  .flash-grid{grid-template-columns:1fr 1fr;}
+  .bank-grid{grid-template-columns:repeat(3, 1fr);}
+}
+
+/* Clean A4 Print Layout for all 3 IEP levels */
+@media print{
+  @page{size:A4 portrait;margin:14mm;}
+  body{background:#fff;color:#000;display:block;font-size:13pt;}
+  header.topbar, .pacing-bar, .level-bar, .status-strip, main.workspace, footer.foot{display:none !important;}
+  #printSheets{display:block !important;}
+  .ws-page{page-break-after:always;break-after:page;padding:4mm 0;}
+  .ws-page:last-child{page-break-after:auto;break-after:auto;}
+  .ws-header{border-bottom:2px solid #1E293B;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;}
+  .ws-title{font-size:17pt;font-weight:900;margin:0;}
+  .ws-meta{font-size:11pt;color:#333;}
+  .ws-instruction{background:#F4F6F7;border:1.5px solid #99B3B3;border-radius:10px;padding:8px 12px;font-size:12pt;font-weight:700;margin-bottom:14px;}
+  .ws-match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;align-items:center;}
+  .ws-match-row{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #333;border-radius:12px;padding:8px 14px;margin-bottom:10px;}
+  .ws-match-row svg{width:54px;height:54px;}
+  .ws-dot{width:12px;height:12px;border-radius:50%;border:2px solid #000;display:inline-block;}
+  .ws-word-box{border:1.5px solid #333;border-radius:12px;padding:16px 14px;font-size:16pt;font-weight:800;text-align:center;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+  .ws-bank{display:flex;flex-wrap:wrap;gap:10px;border:1.5px dashed #444;border-radius:10px;padding:10px;margin-bottom:16px;font-size:13pt;font-weight:800;}
+  .ws-bank span{border:1px solid #666;border-radius:8px;padding:4px 12px;}
+  .ws-cloze-row{font-size:13.5pt;margin-bottom:18px;line-height:1.8;}
+  .ws-blank{display:inline-block;width:95px;border-bottom:2px solid #000;margin:0 4px;}
+  .ws-order-item{border:1.5px solid #888;border-radius:12px;padding:12px 14px;margin-bottom:16px;}
+  .ws-chips{font-size:13pt;font-weight:800;margin-bottom:12px;}
+  .ws-line{border-bottom:1.5px solid #000;height:28px;margin-top:8px;}
+  .ws-foot{margin-top:16px;font-size:9.5pt;color:#555;text-align:right;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">特殊教育小班</span>
+    <h1 class="title">IEP 一鍵三層工作紙與配對白板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-pill" aria-label="白板計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button type="button" data-min="1">1'</button>
+      <button type="button" data-min="3">3'</button>
+      <button type="button" data-min="5">5'</button>
+      <button type="button" id="btnTimerStop" aria-label="停止計時">■</button>
+    </div>
+    <button type="button" class="print-btn" id="btnPrint">🖨️ 列印三層工作紙</button>
+    <button type="button" id="btnFullscreen">⛶ 全螢幕</button>
+    <button type="button" id="btnReset">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂四階段">
+  <button type="button" class="stage-btn active" data-stage="1">① 導入暖身 (5')</button>
+  <button type="button" class="stage-btn" data-stage="2">② 互動講解 (15')</button>
+  <button type="button" class="stage-btn" data-stage="3">③ 實作挑戰 (15')</button>
+  <button type="button" class="stage-btn" data-stage="4">④ 總結檢核 (5')</button>
+</nav>
+
+<nav id="levelBar" class="level-bar hidden" aria-label="IEP 三層難度一鍵切換">
+  <button type="button" class="level-tab active" data-level="A">A 層：圖卡配詞（基礎支援）</button>
+  <button type="button" class="level-tab" data-level="B">B 層：選詞填空（中階提示）</button>
+  <button type="button" class="level-tab" data-level="C">C 層：短句排序（進階應用）</button>
+</nav>
+
+<div class="status-strip">
+  <div class="topic-badge">🗺️ 主題：澳門社區生活與乘車</div>
+  <div class="stars-box">獎勵星星：<span id="starsDisplay">☆☆☆☆☆☆</span>（<span id="starCount">0</span>）</div>
+</div>
+
+<main class="workspace">
+  <div id="globalFeedback" class="feedback" role="status" aria-live="polite"></div>
+
+  <!-- STAGE 1: Warm-up Flashcards -->
+  <section id="stage1" class="card">
+    <h2 class="col-title">🔊 課前圖卡點名：點選社區圖卡，聽廣東話發音並一齊跟讀</h2>
+    <div id="flashGrid" class="flash-grid"></div>
+  </section>
+
+  <!-- LEVEL A (Stage 2 default) -->
+  <section id="panelA" class="card hidden">
+    <div class="match-layout">
+      <div>
+        <h2 class="col-title">1️⃣ 先點選一張社區圖片（點 🔊 聽廣東話）</h2>
+        <div id="picGrid" class="pic-grid"></div>
+      </div>
+      <div>
+        <h2 class="col-title">2️⃣ 再點選相配的詞語卡</h2>
+        <div id="wordGrid" class="word-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL B (Stage 3 default) -->
+  <section id="panelB" class="card hidden">
+    <h2 class="col-title">📝 點選一題句子，再從下方詞語庫點選正確地點填入空格</h2>
+    <div id="clozeList" class="cloze-list"></div>
+    <h2 class="col-title">🏷️ 社區詞語庫</h2>
+    <div id="bankGrid" class="bank-grid"></div>
+  </section>
+
+  <!-- LEVEL C (Stage 3 advanced) -->
+  <section id="panelC" class="card hidden">
+    <div id="cTabs" class="c-tabs"></div>
+    <div id="cPrompt" class="c-prompt"></div>
+    <h2 class="col-title">👇 按順序點選詞卡，組成完整句子（點上方詞卡可移走）</h2>
+    <div id="answerTray" class="answer-tray"></div>
+    <div id="tilePool" class="tile-pool"></div>
+    <div class="c-actions">
+      <button type="button" class="primary" id="btnCheckC">✓ 檢查句子</button>
+      <button type="button" id="btnClearC">🧹 清空重排</button>
+      <button type="button" id="btnReadC">🔊 廣東話朗讀</button>
+    </div>
+  </section>
+
+  <!-- STAGE 4: Wrap-up -->
+  <section id="stage4" class="card hidden">
+    <h2 class="col-title">✅ 今日社區生活小檢核（可點選打勾，再按上方「🖨️ 列印三層工作紙」派發課後練習）</h2>
+    <div id="wrapList"></div>
+  </section>
+</main>
+
+<footer class="foot">中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+<div id="printSheets" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  function playDing(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      var ctx = new Ctx();
+      var now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+    }catch(e){}
+  }
+
+  function speak(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-HK";
+      u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  var ICONS = {
+    supermarket: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#E0F2F1"/><path d="M16 24h10l6 26h28l6-18H28" fill="none" stroke="#1F7A7A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="60" r="5" fill="#1E293B"/><circle cx="55" cy="60" r="5" fill="#1E293B"/><circle cx="44" cy="28" r="8" fill="#C85A5A"/><path d="M44 20c2-4 5-5 7-4" stroke="#1E8E63" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+    busstop: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#DCF4E9"/><rect x="14" y="22" width="38" height="32" rx="7" fill="#1E8E63"/><rect x="19" y="27" width="28" height="14" rx="3" fill="#FAF6EE"/><circle cx="23" cy="57" r="5" fill="#1E293B"/><circle cx="43" cy="57" r="5" fill="#1E293B"/><line x1="62" y1="22" x2="62" y2="62" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="22" r="8" fill="#D9822B"/><rect x="57" y="19" width="10" height="6" rx="1" fill="#fff"/></svg>',
+    hospital: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#FDEAEA"/><rect x="18" y="18" width="44" height="46" rx="8" fill="#FFFFFF" stroke="#C85A5A" stroke-width="4"/><rect x="35" y="27" width="10" height="24" rx="2" fill="#C85A5A"/><rect x="28" y="34" width="24" height="10" rx="2" fill="#C85A5A"/><rect x="33" y="54" width="14" height="10" fill="#E0F2F1"/></svg>',
+    library: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#FFF1DC"/><path d="M16 26c10-4 18-2 24 4 6-6 14-8 24-4v32c-10-4-18-2-24 4-6-6-14-8-24-4V26z" fill="#FFFFFF" stroke="#D9822B" stroke-width="4" stroke-linejoin="round"/><line x1="40" y1="30" x2="40" y2="60" stroke="#D9822B" stroke-width="3"/><line x1="22" y1="38" x2="34" y2="38" stroke="#1F7A7A" stroke-width="3" stroke-linecap="round"/><line x1="46" y1="38" x2="58" y2="38" stroke="#1E8E63" stroke-width="3" stroke-linecap="round"/></svg>',
+    cafe: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#FFF1DC"/><path d="M18 36h30v14a14 14 0 0 1-14 14h-2a14 14 0 0 1-14-14V36z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><path d="M48 40h7a6 6 0 0 1 0 12h-7" fill="none" stroke="#1E293B" stroke-width="4"/><ellipse cx="33" cy="36" rx="15" ry="4" fill="#B5681B"/><path d="M26 24c0-4 4-4 4-8M36 24c0-4 4-4 4-8" stroke="#D9822B" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="58" rx="12" ry="8" fill="#D9822B" stroke="#8C5214" stroke-width="2.5"/></svg>',
+    zebra: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#E0F2F1"/><rect x="10" y="48" width="60" height="20" rx="6" fill="#3B4760"/><rect x="16" y="53" width="10" height="10" rx="2" fill="#FFFFFF"/><rect x="35" y="53" width="10" height="10" rx="2" fill="#FFFFFF"/><rect x="54" y="53" width="10" height="10" rx="2" fill="#FFFFFF"/><circle cx="40" cy="20" r="6" fill="#1E293B"/><path d="M40 27v11m0-8l-9 6m9-6l9 5m-9 3l-6 10m6-10l7 10" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/></svg>'
+  };
+
+  var ITEMS = [
+    {id:"supermarket", word:"超市", speakWord:"超市，買日用品同食物嘅地方"},
+    {id:"busstop",     word:"巴士站", speakWord:"巴士站，排隊等巴士嘅地方"},
+    {id:"hospital",    word:"醫院", speakWord:"醫院，睇醫生同治療嘅地方"},
+    {id:"library",     word:"圖書館", speakWord:"圖書館，借書同靜靜地睇書嘅地方"},
+    {id:"cafe",        word:"茶餐廳", speakWord:"茶餐廳，食菠蘿包同飲茶嘅地方"},
+    {id:"zebra",       word:"斑馬線", speakWord:"斑馬線，安全過馬路嘅地方"}
+  ];
+
+  var CLOZE_QS = [
+    {before:"我想買牛奶和麵包，要去", after:"。", answer:"supermarket"},
+    {before:"搭巴士返學前，我們要在", after:"排隊。", answer:"busstop"},
+    {before:"身體唔舒服發燒，要去", after:"睇醫生。", answer:"hospital"},
+    {before:"我想借故事書返屋企睇，可以去", after:"。", answer:"library"},
+    {before:"放學肚餓，同屋企人去", after:"食菠蘿包。", answer:"cafe"},
+    {before:"過馬路要行", after:"，睇清楚左右冇車先行。", answer:"zebra"}
+  ];
+
+  var ORDER_QS = [
+    {title:"句子 1：搭巴士返學", icon:"busstop", hint:"提示：邊個 → 去邊度 → 做乜嘢？", chunks:["我","去","巴士站","搭車","返學。"]},
+    {title:"句子 2：安全過馬路", icon:"zebra", hint:"提示：做乜事 → 要點做 → 確保安全。", chunks:["過馬路","要","行","斑馬線","確保安全。"]},
+    {title:"句子 3：去超市買生果", icon:"supermarket", hint:"提示：我同媽媽 → 去邊度 → 買乜嘢？", chunks:["我同媽媽","去","超市","買","新鮮生果。"]},
+    {title:"句子 4：圖書館守規則", icon:"library", hint:"提示：去邊度睇書 → 要點樣？", chunks:["去","圖書館","睇書","要","保持安靜。"]}
+  ];
+
+  var WRAP_CHECKS = [
+    "我認得 6 個澳門社區地點（超市、巴士站、醫院、圖書館、茶餐廳、斑馬線）。",
+    "搭巴士前會在巴士站排隊，過馬路會行斑馬線。",
+    "我能完成適合自己程度（A／B／C 層）嘅社區詞句練習。"
+  ];
+
+  var state = {
+    stage: 1,
+    level: "A",
+    stars: 0,
+    visitedFlash: {},
+    picOrder: [],
+    wordOrder: [],
+    selectedPic: null,
+    selectedWord: null,
+    matchedIds: {},
+    activeCloze: 0,
+    clozeDone: {},
+    cIdx: 0,
+    cPoolOrder: [],
+    cSelected: [],
+    cSolved: {},
+    cStatus: null,
+    wrapChecked: {},
+    timerSec: 0,
+    timerId: null
+  };
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* --- Timer --- */
+  function updateTimerUI(){
+    var m = Math.floor(state.timerSec / 60);
+    var s = state.timerSec % 60;
+    document.getElementById("timerDisplay").textContent = "⏱ " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function stopTimer(){
+    if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+    document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){ b.classList.remove("t-active"); });
+  }
+  function startTimer(mins, btnEl){
+    stopTimer();
+    state.timerSec = mins * 60;
+    if(btnEl) btnEl.classList.add("t-active");
+    updateTimerUI();
+    state.timerId = setInterval(function(){
+      state.timerSec--;
+      updateTimerUI();
+      if(state.timerSec <= 0){
+        stopTimer();
+        playDing();
+        speak("時間到喇，請大家望返白板。");
+      }
+    }, 1000);
+  }
+
+  function addStar(){ state.stars++; renderStars(); }
+  function renderStars(){
+    var s = "";
+    var totalShow = Math.max(6, state.stars);
+    for(var i = 0; i < Math.min(totalShow, 12); i++){
+      s += i < state.stars ? "⭐" : "☆";
+    }
+    document.getElementById("starsDisplay").innerHTML = '<span class="star-pop">' + s + '</span>';
+    document.getElementById("starCount").textContent = state.stars;
+  }
+
+  function showMsg(type, text){
+    var el = document.getElementById("globalFeedback");
+    el.className = "feedback show " + type;
+    el.textContent = text;
+  }
+  function hideMsg(){
+    var el = document.getElementById("globalFeedback");
+    el.className = "feedback";
+    el.textContent = "";
+  }
+
+  /* --- Stage 1: Flashcards --- */
+  function renderFlash(){
+    var grid = document.getElementById("flashGrid");
+    grid.innerHTML = "";
+    ITEMS.forEach(function(item){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "flash-card" + (state.visitedFlash[item.id] ? " visited" : "");
+      b.innerHTML = ICONS[item.id] + '<span style="font-size:1.1rem;">' + item.word + ' 🔊</span>';
+      b.addEventListener("click", function(){
+        state.visitedFlash[item.id] = true;
+        speak(item.speakWord);
+        showMsg("good", "🔊 " + item.speakWord);
+        renderFlash();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  /* --- Level A --- */
+  function renderA(){
+    var picGrid = document.getElementById("picGrid");
+    picGrid.innerHTML = "";
+    state.picOrder.forEach(function(item){
+      var isMatched = !!state.matchedIds[item.id];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pic-card selectable" +
+        (isMatched ? " matched" : "") +
+        (state.selectedPic === item.id ? " selected" : "");
+      btn.innerHTML = ICONS[item.id] + (isMatched ? '<span style="font-size:.82rem;">✅ ' + item.word + '</span>' : '');
+      var tts = document.createElement("button");
+      tts.type = "button";
+      tts.className = "tts-mini";
+      tts.textContent = "🔊";
+      tts.setAttribute("aria-label", "廣東話朗讀");
+      tts.addEventListener("click", function(ev){ ev.stopPropagation(); speak(item.speakWord); });
+      btn.appendChild(tts);
+      btn.addEventListener("click", function(){
+        if(isMatched) return;
+        state.selectedPic = item.id;
+        speak(item.word);
+        checkMatchA();
+        renderA();
+      });
+      picGrid.appendChild(btn);
+    });
+
+    var wordGrid = document.getElementById("wordGrid");
+    wordGrid.innerHTML = "";
+    state.wordOrder.forEach(function(item){
+      var isMatched = !!state.matchedIds[item.id];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "word-card selectable" +
+        (isMatched ? " matched" : "") +
+        (state.selectedWord === item.id ? " selected" : "");
+      btn.innerHTML = '<span>' + (isMatched ? '⭐ ' : '') + item.word + '</span>';
+      var tts = document.createElement("button");
+      tts.type = "button";
+      tts.className = "tts-mini";
+      tts.textContent = "🔊";
+      tts.setAttribute("aria-label", "廣東話朗讀" + item.word);
+      tts.addEventListener("click", function(ev){ ev.stopPropagation(); speak(item.word); });
+      btn.appendChild(tts);
+      btn.addEventListener("click", function(){
+        if(isMatched) return;
+        state.selectedWord = item.id;
+        speak(item.word);
+        checkMatchA();
+        renderA();
+      });
+      wordGrid.appendChild(btn);
+    });
+  }
+
+  function checkMatchA(){
+    if(!state.selectedPic || !state.selectedWord) return;
+    if(state.selectedPic === state.selectedWord){
+      var matchedItem = ITEMS.find(function(x){ return x.id === state.selectedPic; });
+      state.matchedIds[state.selectedPic] = true;
+      state.selectedPic = null;
+      state.selectedWord = null;
+      playDing();
+      addStar();
+      if(Object.keys(state.matchedIds).length === ITEMS.length){
+        showMsg("good", "🎉 好叻呀！A 層 6 張社區圖卡全部配對成功！可以一鍵切換去 B 層試下啦！");
+        speak("好叻呀！全部配對成功！");
+      } else {
+        showMsg("good", "⭐ 配對正確！「" + matchedItem.word + "」好棒，繼續加油！");
+      }
+    } else {
+      showMsg("hint", "💡 再睇清楚張圖同詞語，唔好急，試多一次啦！");
+      state.selectedPic = null;
+      state.selectedWord = null;
+    }
+  }
+
+  /* --- Level B --- */
+  function renderB(){
+    var list = document.getElementById("clozeList");
+    list.innerHTML = "";
+    CLOZE_QS.forEach(function(q, idx){
+      var isDone = !!state.clozeDone[idx];
+      var ansItem = ITEMS.find(function(x){ return x.id === q.answer; });
+      var div = document.createElement("div");
+      div.className = "cloze-item" + (isDone ? " done-q" : "") + (!isDone && state.activeCloze === idx ? " active-q" : "");
+      div.innerHTML = '<div class="cloze-text">' + (idx + 1) + '. ' + q.before + '<span class="blank-pill">' + (isDone ? ansItem.word : '　？　') + '</span>' + q.after + '</div>';
+      var tts = document.createElement("button");
+      tts.type = "button";
+      tts.className = "tts-mini";
+      tts.textContent = "🔊";
+      tts.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        speak(isDone ? (q.before + ansItem.word + q.after) : (q.before + "乜嘢地方" + q.after));
+      });
+      div.appendChild(tts);
+      div.addEventListener("click", function(){
+        if(isDone) return;
+        state.activeCloze = idx;
+        hideMsg();
+        renderB();
+      });
+      list.appendChild(div);
+    });
+
+    var bank = document.getElementById("bankGrid");
+    bank.innerHTML = "";
+    ITEMS.forEach(function(item){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bank-btn";
+      btn.innerHTML = ICONS[item.id] + '<span>' + item.word + '</span>';
+      btn.addEventListener("click", function(){
+        var q = CLOZE_QS[state.activeCloze];
+        if(!q || state.clozeDone[state.activeCloze]) return;
+        if(item.id === q.answer){
+          state.clozeDone[state.activeCloze] = true;
+          playDing();
+          addStar();
+          var fullSentence = q.before + item.word + q.after;
+          showMsg("good", "⭐ 答啱咗！「" + fullSentence + "」");
+          speak(fullSentence);
+          for(var i = 0; i < CLOZE_QS.length; i++){
+            if(!state.clozeDone[i]){ state.activeCloze = i; break; }
+          }
+          renderB();
+        } else {
+          showMsg("hint", "💡 諗一諗：呢句講嘅事，應該去「" + item.word + "」定係另一個社區地點呢？再試下！");
+          speak(item.word);
+        }
+      });
+      bank.appendChild(btn);
+    });
+  }
+
+  /* --- Level C --- */
+  function initCQuestion(idx){
+    state.cIdx = idx;
+    var q = ORDER_QS[idx];
+    var shuf = shuffle(q.chunks.map(function(_, i){ return i; }));
+    if(shuf.every(function(v, i){ return v === i; })){
+      var t = shuf[0]; shuf[0] = shuf[shuf.length - 1]; shuf[shuf.length - 1] = t;
+    }
+    state.cPoolOrder = shuf;
+    state.cSelected = [];
+    state.cStatus = null;
+  }
+
+  function renderC(){
+    var tabs = document.getElementById("cTabs");
+    tabs.innerHTML = "";
+    ORDER_QS.forEach(function(q, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "c-tab" + (idx === state.cIdx ? " active" : "");
+      b.textContent = (state.cSolved[idx] ? "⭐ " : "") + q.title;
+      b.addEventListener("click", function(){ initCQuestion(idx); hideMsg(); renderC(); });
+      tabs.appendChild(b);
+    });
+
+    var cur = ORDER_QS[state.cIdx];
+    document.getElementById("cPrompt").innerHTML = ICONS[cur.icon] +
+      '<div style="flex:1;"><div style="font-size:.98rem;font-weight:900;">' + cur.title + '</div>' +
+      '<div style="font-size:.82rem;color:var(--ink-2);font-weight:700;">' + cur.hint + '</div></div>';
+
+    var tray = document.getElementById("answerTray");
+    tray.className = "answer-tray" + (state.cStatus === "good" ? " tray-good" : "") + (state.cStatus === "hint" ? " tray-hint" : "");
+    tray.innerHTML = "";
+    if(state.cSelected.length === 0){
+      tray.innerHTML = '<span style="color:var(--ink-2);font-size:.86rem;font-weight:700;">請點選下方詞卡排成一句通順句子……</span>';
+    } else {
+      state.cSelected.forEach(function(chunkIdx, pos){
+        var tb = document.createElement("button");
+        tb.type = "button";
+        tb.className = "tile-btn in-tray";
+        tb.textContent = cur.chunks[chunkIdx];
+        tb.addEventListener("click", function(){ state.cSelected.splice(pos, 1); state.cStatus = null; hideMsg(); renderC(); });
+        tray.appendChild(tb);
+      });
+    }
+
+    var pool = document.getElementById("tilePool");
+    pool.innerHTML = "";
+    state.cPoolOrder.forEach(function(chunkIdx){
+      var isUsed = state.cSelected.indexOf(chunkIdx) !== -1;
+      var tb = document.createElement("button");
+      tb.type = "button";
+      tb.className = "tile-btn" + (isUsed ? " used" : "");
+      tb.textContent = cur.chunks[chunkIdx];
+      tb.addEventListener("click", function(){
+        if(isUsed) return;
+        state.cSelected.push(chunkIdx);
+        state.cStatus = null;
+        speak(cur.chunks[chunkIdx]);
+        renderC();
+      });
+      pool.appendChild(tb);
+    });
+  }
+
+  /* --- Stage 4: Wrap-up --- */
+  function renderWrap(){
+    var wl = document.getElementById("wrapList");
+    wl.innerHTML = "";
+    WRAP_CHECKS.forEach(function(txt, idx){
+      var done = !!state.wrapChecked[idx];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "check-btn" + (done ? " checked" : "");
+      b.textContent = (done ? "✅ " : "⬜ ") + txt;
+      b.addEventListener("click", function(){
+        state.wrapChecked[idx] = !done;
+        if(!done){ playDing(); speak(txt); }
+        renderWrap();
+      });
+      wl.appendChild(b);
+    });
+  }
+
+  /* --- Printable A4 Worksheets --- */
+  function buildPrintSheets(){
+    var shuffledWords = [ITEMS[2], ITEMS[0], ITEMS[5], ITEMS[1], ITEMS[4], ITEMS[3]];
+    var htmlA =
+      '<section class="ws-page">' +
+        '<div class="ws-header"><h2 class="ws-title">IEP 工作紙（A 層：基礎支援）— 澳門社區生活</h2><div class="ws-meta">姓名：___________　日期：___________</div></div>' +
+        '<div class="ws-instruction">請把左邊的社區圖片，用直線連到右邊正確的詞語。</div>' +
+        '<div class="ws-match-grid">' +
+          '<div>' + ITEMS.map(function(it){ return '<div class="ws-match-row">' + ICONS[it.id] + '<span class="ws-dot"></span></div>'; }).join("") + '</div>' +
+          '<div>' + shuffledWords.map(function(it){ return '<div class="ws-word-box"><span class="ws-dot"></span><span style="flex:1;">' + it.word + '</span></div>'; }).join("") + '</div>' +
+        '</div>' +
+        '<div class="ws-foot">澳門特殊教育小班 · 社區生活與乘車（A 層）</div>' +
+      '</section>';
+
+    var htmlB =
+      '<section class="ws-page">' +
+        '<div class="ws-header"><h2 class="ws-title">IEP 工作紙（B 層：中階提示）— 選詞填空</h2><div class="ws-meta">姓名：___________　日期：___________</div></div>' +
+        '<div class="ws-instruction">請從下方詞語庫選出適當的詞語，填寫在橫線上。</div>' +
+        '<div class="ws-bank">' + ITEMS.map(function(it){ return '<span>' + it.word + '</span>'; }).join("") + '</div>' +
+        CLOZE_QS.map(function(q, i){ return '<div class="ws-cloze-row">' + (i + 1) + '. ' + q.before + '<span class="ws-blank"></span>' + q.after + '</div>'; }).join("") +
+        '<div class="ws-foot">澳門特殊教育小班 · 社區生活與乘車（B 層）</div>' +
+      '</section>';
+
+    var htmlC =
+      '<section class="ws-page">' +
+        '<div class="ws-header"><h2 class="ws-title">IEP 工作紙（C 層：進階應用）— 短句排序</h2><div class="ws-meta">姓名：___________　日期：___________</div></div>' +
+        '<div class="ws-instruction">請把打亂的詞語重新排列，寫出一句通順完整的句子。</div>' +
+        ORDER_QS.map(function(q, i){
+          var scrambled = [q.chunks[2], q.chunks[0], q.chunks[4], q.chunks[1], q.chunks[3]].join(" ／ ");
+          return '<div class="ws-order-item"><div class="ws-chips">' + (i + 1) + '. 【 ' + scrambled + ' 】</div><div class="ws-line"></div></div>';
+        }).join("") +
+        '<div class="ws-foot">澳門特殊教育小班 · 社區生活與乘車（C 層）</div>' +
+      '</section>';
+
+    document.getElementById("printSheets").innerHTML = htmlA + htmlB + htmlC;
+  }
+
+  /* --- Stage & Level Visibility --- */
+  function syncView(){
+    document.querySelectorAll(".stage-btn").forEach(function(b){
+      b.classList.toggle("active", Number(b.dataset.stage) === state.stage);
+    });
+    document.querySelectorAll(".level-tab").forEach(function(t){
+      t.classList.toggle("active", t.dataset.level === state.level);
+    });
+    var inInteractive = (state.stage === 2 || state.stage === 3);
+    document.getElementById("levelBar").classList.toggle("hidden", !inInteractive);
+    document.getElementById("stage1").classList.toggle("hidden", state.stage !== 1);
+    document.getElementById("panelA").classList.toggle("hidden", !inInteractive || state.level !== "A");
+    document.getElementById("panelB").classList.toggle("hidden", !inInteractive || state.level !== "B");
+    document.getElementById("panelC").classList.toggle("hidden", !inInteractive || state.level !== "C");
+    document.getElementById("stage4").classList.toggle("hidden", state.stage !== 4);
+  }
+
+  document.querySelectorAll(".stage-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.stage = Number(b.dataset.stage);
+      hideMsg();
+      if(state.stage === 2) state.level = "A";
+      if(state.stage === 3 && state.level === "A") state.level = "B";
+      syncView();
+    });
+  });
+  document.querySelectorAll(".level-tab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      state.level = tab.dataset.level;
+      hideMsg();
+      syncView();
+    });
+  });
+  document.querySelectorAll(".timer-pill button[data-min]").forEach(function(b){
+    b.addEventListener("click", function(){ startTimer(Number(b.dataset.min), b); });
+  });
+  document.getElementById("btnTimerStop").addEventListener("click", function(){
+    stopTimer(); state.timerSec = 0; updateTimerUI();
+  });
+
+  document.getElementById("btnCheckC").addEventListener("click", function(){
+    var cur = ORDER_QS[state.cIdx];
+    if(state.cSelected.length < cur.chunks.length){
+      state.cStatus = "hint";
+      showMsg("hint", "💡 仲有詞卡未放上去，請放齊所有詞卡再檢查啦！");
+      renderC();
+      return;
+    }
+    var ok = state.cSelected.every(function(val, i){ return val === i; });
+    if(ok){
+      state.cStatus = "good";
+      if(!state.cSolved[state.cIdx]){ state.cSolved[state.cIdx] = true; addStar(); }
+      playDing();
+      var sentence = cur.chunks.join("");
+      showMsg("good", "🎉 排得非常通順！「" + sentence + "」");
+      speak("好叻呀！" + sentence);
+    } else {
+      state.cStatus = "hint";
+      showMsg("hint", "💡 句子次序有少少唔順，試下點上面嘅詞卡移走再排過！提示：" + cur.hint);
+    }
+    renderC();
+  });
+  document.getElementById("btnClearC").addEventListener("click", function(){
+    state.cSelected = []; state.cStatus = null; hideMsg(); renderC();
+  });
+  document.getElementById("btnReadC").addEventListener("click", function(){
+    var cur = ORDER_QS[state.cIdx];
+    if(state.cSelected.length === 0) speak(cur.title + "。" + cur.hint);
+    else speak(state.cSelected.map(function(i){ return cur.chunks[i]; }).join(""));
+  });
+  document.getElementById("btnPrint").addEventListener("click", function(){ buildPrintSheets(); window.print(); });
+  document.getElementById("btnFullscreen").addEventListener("click", function(){
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  function resetAll(){
+    try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+    stopTimer();
+    state.timerSec = 0;
+    state.stars = 0;
+    state.visitedFlash = {};
+    state.picOrder = shuffle(ITEMS);
+    state.wordOrder = shuffle(ITEMS);
+    state.selectedPic = null;
+    state.selectedWord = null;
+    state.matchedIds = {};
+    state.activeCloze = 0;
+    state.clozeDone = {};
+    state.cSolved = {};
+    state.wrapChecked = {};
+    initCQuestion(0);
+    hideMsg();
+    updateTimerUI();
+    renderStars();
+    renderFlash();
+    renderA();
+    renderB();
+    renderC();
+    renderWrap();
+    buildPrintSheets();
+    syncView();
+  }
+  document.getElementById("btnReset").addEventListener("click", resetAll);
+  resetAll();
+})();
+</script>
+</body>
+</html>

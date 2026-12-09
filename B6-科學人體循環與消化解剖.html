@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人體循環與消化系統分層解剖板</title>
+<style>
+:root{
+  /* Modern Lab Light — Chemistry & Biology */
+  --bg:#F3F7F7;
+  --card:#FFFFFF;
+  --ink:#132A3E;
+  --ink-2:#4B6375;
+  --line:#D5E3E3;
+  --primary:#0D9488;
+  --primary-dark:#0A756B;
+  --primary-soft:#DFF5F2;
+  --good:#15803D;
+  --good-soft:#DCFCE7;
+  --hint:#D97706;
+  --hint-soft:#FEF3C7;
+  --accent:#D95D48;
+  --accent-dark:#B84633;
+  --accent-soft:#FDEAE6;
+  --radius:22px;
+  --shadow:0 6px 0 rgba(19,42,62,.08), 0 14px 28px rgba(19,42,62,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.2vw,25px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:12px 20px 10px;gap:10px;overflow-x:hidden}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{background:var(--primary-soft);color:var(--primary);border:1.5px solid rgba(13,148,136,.3);font-weight:900;font-size:.7rem;padding:5px 14px;border-radius:999px;white-space:nowrap}
+h1{font-size:1.12rem;font-weight:900;color:var(--ink)}
+.top-actions{display:flex;gap:8px;align-items:center;position:relative}
+
+/* Buttons */
+button{font-family:var(--font);cursor:pointer;border:2px solid transparent;touch-action:manipulation;user-select:none;transition:transform .08s ease, box-shadow .08s ease, background .15s ease, border-color .15s ease}
+.btn{min-height:58px;padding:8px 18px;border-radius:15px;font-size:.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 rgba(19,42,62,.12)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(19,42,62,.12)}
+.btn-sm{min-height:48px;padding:6px 14px;font-size:.72rem}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #075952}
+.btn-primary:active{box-shadow:0 1px 0 #075952}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent-dark);box-shadow:0 4px 0 #943424}
+.btn-accent:active{box-shadow:0 1px 0 #943424}
+
+/* Timer Popover */
+.timer-btn.running{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.timer-pop{display:none;position:absolute;top:56px;right:0;z-index:50;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 14px 32px rgba(19,42,62,.18);padding:12px;width:270px;flex-direction:column;gap:10px}
+.timer-pop.open{display:flex}
+.timer-display{font-size:1.6rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px}
+.timer-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.timer-ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 4-Stage Pacing Bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-tab{min-height:56px;padding:8px 10px;border-radius:16px;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(19,42,62,.08);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.76rem;font-weight:800}
+.stage-tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(19,42,62,.08)}
+.stage-tab.active{background:var(--primary);color:#fff;border-color:var(--primary-dark);box-shadow:0 4px 0 #075952}
+.stage-time{font-size:.64rem;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(19,42,62,.08)}
+.stage-tab.active .stage-time{background:rgba(255,255,255,.24);color:#fff}
+
+/* Stage Containers */
+.main-wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.view-section{display:none;flex:1;gap:14px;min-height:0}
+.view-section.active{display:grid;grid-template-columns:1.25fr 1fr;align-items:stretch}
+.view-section.single-col.active{display:grid;grid-template-columns:1fr}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-title{font-size:.86rem;font-weight:900;color:var(--ink)}
+
+/* Warmup */
+.lesson-banner{background:var(--primary-soft);border:2px solid var(--primary);border-radius:16px;padding:12px 16px;font-size:.8rem;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.warmup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1}
+.hook-card{background:#F8FAFA;border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.hook-q{font-size:.86rem;font-weight:900;color:var(--ink);line-height:1.45}
+.hook-ans{background:var(--primary-soft);border:2px solid var(--primary);border-radius:14px;padding:10px 12px;font-size:.74rem;font-weight:700;color:var(--ink);line-height:1.5;display:none}
+.hook-ans.shown{display:block}
+
+/* System & Loop Controls */
+.sys-switch{display:flex;gap:8px;flex-wrap:wrap}
+.sys-btn{min-height:46px;padding:6px 14px;border-radius:12px;font-size:.74rem;font-weight:800;background:#F8FAFA;color:var(--ink-2);border:2px solid var(--line);box-shadow:0 3px 0 rgba(19,42,62,.08)}
+.sys-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(19,42,62,.08)}
+.sys-btn.active{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
+.filter-btn.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+
+/* Diagram */
+.diagram-box{flex:1;background:#F8FAFA;border:2px solid var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;padding:8px;min-height:280px}
+.diagram-svg{width:100%;height:100%;max-height:440px;display:block}
+.diagram-svg.hidden{display:none}
+.organ-hit{cursor:pointer;transition:opacity .25s ease, filter .2s ease}
+.organ-hit.selected{filter:drop-shadow(0 0 8px rgba(13,148,136,.75))}
+.organ-hit.dimmed{opacity:.18}
+.vessel-flow{stroke-dasharray:10 10;animation:flowDash 1.2s linear infinite}
+@keyframes flowDash{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.66rem;font-weight:800;color:var(--ink-2)}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.dot{width:13px;height:13px;border-radius:999px;display:inline-block}
+
+/* Info & Quiz Panels */
+.info-panel,.quiz-panel{display:flex;flex-direction:column;gap:12px;flex:1}
+.info-panel.hidden,.quiz-panel.hidden{display:none}
+.organ-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.organ-name{font-size:1.12rem;font-weight:900;color:var(--ink)}
+.organ-tag{font-size:.68rem;font-weight:900;padding:5px 12px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.info-block{background:#F8FAFA;border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.info-label{font-size:.66rem;font-weight:900;color:var(--ink-2)}
+.info-text{font-size:.78rem;line-height:1.55;color:var(--ink);font-weight:600}
+.quick-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
+.quick-chip{min-height:42px;padding:5px 11px;border-radius:11px;font-size:.66rem;font-weight:800;background:#F8FAFA;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(19,42,62,.08)}
+.quick-chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(19,42,62,.08)}
+.quick-chip.active{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
+
+.quiz-progress{display:flex;justify-content:space-between;align-items:center;font-size:.74rem;font-weight:900;color:var(--ink-2)}
+.quiz-score{background:var(--good-soft);color:var(--good);padding:4px 12px;border-radius:999px}
+.quiz-qbox{background:var(--accent-soft);border:2px solid var(--accent);border-radius:18px;padding:14px 16px;font-size:.9rem;font-weight:900;color:var(--ink);line-height:1.45}
+.quiz-feedback{border-radius:16px;padding:12px 14px;font-size:.76rem;font-weight:800;line-height:1.45;border:2px solid var(--line);background:#F8FAFA;color:var(--ink-2);min-height:74px;display:flex;align-items:center}
+.quiz-feedback.good{background:var(--good-soft);border-color:var(--good);color:#14532D}
+.quiz-feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#78350F}
+.quiz-actions{display:flex;gap:10px;margin-top:auto}
+.quiz-actions .btn{flex:1}
+
+/* Stage 4 Summary & Exit Ticket */
+.summary-table{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:.74rem;font-weight:700}
+.summary-table th{text-align:left;padding:6px 10px;color:var(--ink-2);font-size:.7rem;border-bottom:2px solid var(--line)}
+.summary-table td{padding:10px;background:#F8FAFA;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.summary-table td:first-child{border-left:2px solid var(--line);border-radius:12px 0 0 12px;font-weight:900;color:var(--primary)}
+.summary-table td:last-child{border-right:2px solid var(--line);border-radius:0 12px 12px 0}
+.exit-q{background:#F8FAFA;border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.exit-q-title{font-size:.8rem;font-weight:900;color:var(--ink)}
+.exit-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opt-btn{min-height:50px;padding:8px 12px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:.73rem;font-weight:800;color:var(--ink);text-align:left;box-shadow:0 3px 0 rgba(19,42,62,.08)}
+.opt-btn.correct{background:var(--good-soft);border-color:var(--good);color:#14532D}
+.opt-btn.wrong{background:var(--hint-soft);border-color:var(--hint);color:#78350F}
+.exit-fb{font-size:.73rem;font-weight:800;min-height:1.4em;color:var(--ink-2)}
+
+@keyframes popIn{0%{transform:scale(.94)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+.pop{animation:popIn .3s cubic-bezier(.22,1,.36,1)}
+
+footer{text-align:right;font-size:.64rem;font-weight:700;color:var(--ink-2);padding-top:2px}
+
+@media (max-width:900px){
+  .pacing-bar{grid-template-columns:repeat(2,1fr)}
+  .view-section.active,.warmup-grid,.exit-opts{grid-template-columns:1fr}
+}
+@media (max-height:800px){
+  html{font-size:clamp(17px,1.1vw,21px)}
+  body{padding:8px 14px 6px;gap:7px}
+  .btn,.stage-tab{min-height:46px;padding:6px 12px}
+  .card{padding:10px 14px;gap:8px}
+  .diagram-box{min-height:220px}
+  .diagram-svg{max-height:340px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-group">
+    <span class="chip">科學 · 生物圖解</span>
+    <h1>人體循環與消化系統分層解剖板</h1>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-sm timer-btn" id="btnTimerToggle" type="button">⏱ 1'/3'/5'</button>
+    <div class="timer-pop" id="timerPop">
+      <div class="timer-display" id="timerDisplay">03:00</div>
+      <div class="timer-presets">
+        <button class="btn btn-sm" data-min="1" type="button">1 分鐘</button>
+        <button class="btn btn-sm" data-min="3" type="button">3 分鐘</button>
+        <button class="btn btn-sm" data-min="5" type="button">5 分鐘</button>
+      </div>
+      <div class="timer-ctrls">
+        <button class="btn btn-sm btn-primary" id="btnTimerStart" type="button">▶ 開始</button>
+        <button class="btn btn-sm" id="btnTimerReset" type="button">↺ 歸零</button>
+      </div>
+    </div>
+    <button class="btn btn-sm" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn btn-sm" id="btnResetAll" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" aria-label="40 分鐘課堂節奏">
+  <button class="stage-tab" data-stage="warmup" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-tab active" data-stage="explore" type="button">② 互動探索 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="challenge" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-tab" data-stage="summary" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<main class="main-wrap">
+  <!-- STAGE 1: WARM-UP (5') -->
+  <section class="view-section single-col" id="view-warmup">
+    <div class="card">
+      <div class="lesson-banner">
+        <span>💡 課堂暖身（建議 5 分鐘）：先來三個最容易答錯的生物迷思是非題！讓同學舉手判斷對錯再揭曉。</span>
+        <button class="btn btn-sm btn-primary" data-goto="explore" type="button">進入 ② 互動探索 ▶</button>
+      </div>
+      <div class="warmup-grid">
+        <div class="hook-card">
+          <div>
+            <div class="chip" style="display:inline-block;margin-bottom:8px">迷思 1 · 血液循環</div>
+            <div class="hook-q">「所有『動脈』裡面流的都一定是鮮紅色的含氧血。」這句話正確嗎？</div>
+          </div>
+          <div class="hook-ans" id="h1">❌ 錯！動脈的定義是「將血液送離心臟的血管」。肺動脈把右心室的「缺氧血」送去肺部，所以肺動脈流的是缺氧血！</div>
+          <button class="btn btn-sm" data-reveal="h1" type="button">👀 揭曉答案</button>
+        </div>
+        <div class="hook-card">
+          <div>
+            <div class="chip" style="display:inline-block;margin-bottom:8px;background:var(--accent-soft);color:var(--accent);border-color:rgba(217,93,72,.3)">迷思 2 · 消化腺體</div>
+            <div class="hook-q">「『膽汁』是由膽囊製造出來的，而且含有能分解脂肪的消化酵素。」正確嗎？</div>
+          </div>
+          <div class="hook-ans" id="h2">❌ 錯！膽汁由「肝臟」製造，膽囊只負責儲存濃縮；而且膽汁不含消化酵素，它只負責將大油滴「乳化」成微小油滴！</div>
+          <button class="btn btn-sm" data-reveal="h2" type="button">👀 揭曉答案</button>
+        </div>
+        <div class="hook-card">
+          <div>
+            <div class="chip" style="display:inline-block;margin-bottom:8px">迷思 3 · 消化道運動</div>
+            <div class="hook-q">如果太空人在無重力的太空站吃飯，食物還能順利通過食道進入胃部嗎？</div>
+          </div>
+          <div class="hook-ans" id="h3">✅ 可以！食道依靠管壁平滑肌規律的「蠕動」推送食團，不靠地心吸力也能把食物送進胃裡！</div>
+          <button class="btn btn-sm" data-reveal="h3" type="button">👀 揭曉答案</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 (Explore) & STAGE 3 (Challenge) share the interactive SVG stage -->
+  <section class="view-section active" id="view-interactive">
+    <div class="card">
+      <div class="card-head">
+        <div class="sys-switch" id="sysSwitchGroup">
+          <button class="sys-btn active" data-sys="circulation" type="button">❤️ 血液循環系統</button>
+          <button class="sys-btn" data-sys="digestion" type="button">🍽️ 消化系統</button>
+        </div>
+        <div class="sys-switch" id="loopFilterRow">
+          <button class="sys-btn filter-btn active" data-loop="all" type="button">全部顯示</button>
+          <button class="sys-btn filter-btn" data-loop="pulmonary" type="button">肺循環</button>
+          <button class="sys-btn filter-btn" data-loop="systemic" type="button">體循環</button>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <!-- BLOOD CIRCULATION SVG -->
+        <svg class="diagram-svg" id="svg-circulation" viewBox="0 0 540 430" xmlns="http://www.w3.org/2000/svg" aria-label="人體血液循環系統圖">
+          <g class="organ-hit" data-id="pulmonary_artery" data-loop="pulmonary">
+            <path d="M210 185 C120 185 100 105 190 78" fill="none" stroke="#2563EB" stroke-width="18" stroke-linecap="round"/>
+            <path class="vessel-flow" d="M210 185 C120 185 100 105 190 78" fill="none" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+            <text x="86" y="134" font-size="13" font-weight="900" fill="#1D4ED8">肺動脈</text>
+            <text x="80" y="150" font-size="11" font-weight="700" fill="#4B6375">(缺氧血)</text>
+          </g>
+          <g class="organ-hit" data-id="pulmonary_vein" data-loop="pulmonary">
+            <path d="M350 78 C440 105 420 185 330 185" fill="none" stroke="#DC2626" stroke-width="18" stroke-linecap="round"/>
+            <path class="vessel-flow" d="M350 78 C440 105 420 185 330 185" fill="none" stroke="#FCA5A5" stroke-width="5" stroke-linecap="round"/>
+            <text x="406" y="134" font-size="13" font-weight="900" fill="#B91C1C">肺靜脈</text>
+            <text x="406" y="150" font-size="11" font-weight="700" fill="#4B6375">(含氧血)</text>
+          </g>
+          <g class="organ-hit" data-id="aorta" data-loop="systemic">
+            <path d="M330 248 C435 248 445 352 355 365" fill="none" stroke="#DC2626" stroke-width="20" stroke-linecap="round"/>
+            <path class="vessel-flow" d="M330 248 C435 248 445 352 355 365" fill="none" stroke="#FCA5A5" stroke-width="5" stroke-linecap="round"/>
+            <text x="416" y="304" font-size="13" font-weight="900" fill="#B91C1C">主動脈</text>
+            <text x="416" y="320" font-size="11" font-weight="700" fill="#4B6375">(含氧血)</text>
+          </g>
+          <g class="organ-hit" data-id="vena_cava" data-loop="systemic">
+            <path d="M185 365 C95 352 105 248 210 248" fill="none" stroke="#2563EB" stroke-width="20" stroke-linecap="round"/>
+            <path class="vessel-flow" d="M185 365 C95 352 105 248 210 248" fill="none" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+            <text x="66" y="304" font-size="13" font-weight="900" fill="#1D4ED8">上下腔靜脈</text>
+            <text x="78" y="320" font-size="11" font-weight="700" fill="#4B6375">(缺氧血)</text>
+          </g>
+          <g class="organ-hit" data-id="lungs" data-loop="pulmonary">
+            <rect x="176" y="26" width="188" height="84" rx="34" fill="#FFE4E6" stroke="#E11D48" stroke-width="3.5"/>
+            <path d="M270 30 L270 106" stroke="#E11D48" stroke-width="2" stroke-dasharray="4 4" opacity=".5"/>
+            <text x="270" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#9F1239">肺部微血管</text>
+            <text x="270" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#BE123C">氣體交換：排 CO₂、吸 O₂</text>
+          </g>
+          <g class="organ-hit" data-id="body_tissues" data-loop="systemic">
+            <rect x="170" y="330" width="200" height="76" rx="22" fill="#FEF3C7" stroke="#D97706" stroke-width="3.5"/>
+            <text x="270" y="364" text-anchor="middle" font-size="16" font-weight="900" fill="#92400E">全身組織微血管</text>
+            <text x="270" y="386" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">釋放 O₂ 與養分，回收 CO₂</text>
+          </g>
+          <rect x="196" y="148" width="148" height="142" rx="26" fill="#FFFFFF" stroke="#132A3E" stroke-width="4"/>
+          <text x="270" y="140" text-anchor="middle" font-size="13" font-weight="900" fill="#132A3E">心臟（解剖左右視角）</text>
+          <g class="organ-hit" data-id="right_atrium" data-loop="systemic">
+            <path d="M202 154 L268 154 L268 217 L202 217 Z" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+            <text x="235" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#1E3A8A">右心房</text>
+            <text x="235" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">接收靜脈血</text>
+          </g>
+          <g class="organ-hit" data-id="right_ventricle" data-loop="pulmonary">
+            <path d="M202 221 L268 221 L268 284 L202 284 Z" fill="#BFDBFE" stroke="#2563EB" stroke-width="2.5"/>
+            <text x="235" y="250" text-anchor="middle" font-size="14" font-weight="900" fill="#1E3A8A">右心室</text>
+            <text x="235" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">泵血至肺部</text>
+          </g>
+          <g class="organ-hit" data-id="left_atrium" data-loop="pulmonary">
+            <path d="M272 154 L338 154 L338 217 L272 217 Z" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+            <text x="305" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#7F1D1D">左心房</text>
+            <text x="305" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">接收肺靜脈</text>
+          </g>
+          <g class="organ-hit" data-id="left_ventricle" data-loop="systemic">
+            <path d="M272 221 L338 221 L338 284 L272 284 Z" fill="#FECACA" stroke="#DC2626" stroke-width="3.5"/>
+            <text x="305" y="250" text-anchor="middle" font-size="14" font-weight="900" fill="#7F1D1D">左心室</text>
+            <text x="305" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">最厚肌壁</text>
+          </g>
+          <line x1="270" y1="150" x2="270" y2="288" stroke="#132A3E" stroke-width="4"/>
+        </svg>
+
+        <!-- DIGESTIVE SYSTEM SVG -->
+        <svg class="diagram-svg hidden" id="svg-digestion" viewBox="0 0 540 430" xmlns="http://www.w3.org/2000/svg" aria-label="人體消化系統圖">
+          <path d="M210 18 Q270 4 330 18 Q356 42 350 82 L396 108 Q422 124 416 175 L406 410 L134 410 L124 175 Q118 124 144 108 L190 82 Q184 42 210 18 Z" fill="#FFFFFF" stroke="#D5E3E3" stroke-width="4"/>
+          <g class="organ-hit" data-id="mouth">
+            <rect x="226" y="24" width="88" height="36" rx="16" fill="#FDEAE6" stroke="#D95D48" stroke-width="3"/>
+            <text x="270" y="47" text-anchor="middle" font-size="14" font-weight="900" fill="#9A3412">口腔</text>
+          </g>
+          <g class="organ-hit" data-id="esophagus">
+            <rect x="256" y="62" width="28" height="92" rx="10" fill="#FFEDD5" stroke="#EA580C" stroke-width="3"/>
+            <text x="316" y="114" font-size="14" font-weight="900" fill="#C2410C">食道</text>
+          </g>
+          <g class="organ-hit" data-id="liver">
+            <path d="M158 158 Q210 132 256 154 L236 206 Q178 214 158 184 Z" fill="#FDBA74" stroke="#B45309" stroke-width="3"/>
+            <circle cx="218" cy="200" r="11" fill="#0D9488" stroke="#115E59" stroke-width="2.5"/>
+            <text x="196" y="178" text-anchor="middle" font-size="13" font-weight="900" fill="#7C2D12">肝臟</text>
+            <text x="130" y="218" font-size="12" font-weight="800" fill="#0F766E">膽囊</text>
+            <line x1="158" y1="212" x2="206" y2="202" stroke="#0F766E" stroke-width="2" stroke-dasharray="3 3"/>
+          </g>
+          <g class="organ-hit" data-id="stomach">
+            <path d="M276 150 C338 142 368 188 346 226 C324 258 268 250 258 220 C252 204 268 184 276 150 Z" fill="#FCA5A5" stroke="#DC2626" stroke-width="3.5"/>
+            <text x="312" y="205" text-anchor="middle" font-size="16" font-weight="900" fill="#7F1D1D">胃</text>
+          </g>
+          <g class="organ-hit" data-id="pancreas">
+            <path d="M236 244 Q290 232 344 248 Q350 264 330 268 Q284 266 236 260 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="3"/>
+            <text x="378" y="260" font-size="14" font-weight="900" fill="#A16207">胰臟</text>
+            <line x1="346" y1="256" x2="372" y2="256" stroke="#CA8A04" stroke-width="2"/>
+          </g>
+          <g class="organ-hit" data-id="large_intestine">
+            <path d="M174 378 L174 282 Q174 268 190 268 L350 268 Q366 268 366 282 L366 378 Q366 396 344 396 L282 396 L282 414 L258 414 L258 378" fill="none" stroke="#99F6E4" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M174 378 L174 282 Q174 268 190 268 L350 268 Q366 268 366 282 L366 378 Q366 396 344 396 L282 396 L282 414" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="116" y="330" font-size="14" font-weight="900" fill="#115E59">大腸</text>
+            <line x1="148" y1="325" x2="162" y2="325" stroke="#0F766E" stroke-width="2.5"/>
+          </g>
+          <g class="organ-hit" data-id="small_intestine">
+            <rect x="200" y="288" width="140" height="84" rx="22" fill="#FDEAE6" stroke="#D95D48" stroke-width="3"/>
+            <path d="M214 308 Q242 296 270 308 T326 308 M214 332 Q242 320 270 332 T326 332 M214 356 Q242 344 270 356 T326 356" fill="none" stroke="#B84633" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+            <text x="270" y="337" text-anchor="middle" font-size="16" font-weight="900" fill="#7F1D1D">小腸</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="legend" id="diagramLegend"></div>
+    </div>
+
+    <div class="card">
+      <!-- Stage 2: Explore Info -->
+      <div class="info-panel" id="infoPanel">
+        <div class="organ-header">
+          <span class="organ-name" id="infoName">左心室</span>
+          <span class="organ-tag" id="infoTag">體循環起點 · 含氧血</span>
+        </div>
+        <div class="info-block">
+          <span class="info-label" id="label1">主要功能</span>
+          <div class="info-text" id="infoText1"></div>
+        </div>
+        <div class="info-block">
+          <span class="info-label" id="label2">課堂重點提示</span>
+          <div class="info-text" id="infoText2"></div>
+        </div>
+        <div>
+          <div class="info-label" style="margin-bottom:6px">快速點選部位</div>
+          <div class="quick-list" id="quickList"></div>
+        </div>
+      </div>
+
+      <!-- Stage 3: Challenge Quiz -->
+      <div class="quiz-panel hidden" id="quizPanel">
+        <div class="quiz-progress">
+          <span id="quizStep">🎯 課堂快問快答 · 第 1 / 6 題</span>
+          <span class="quiz-score" id="quizScore">得分：0 / 6</span>
+        </div>
+        <div class="quiz-qbox" id="quizQuestion"></div>
+        <div style="font-size:.72rem;font-weight:800;color:var(--primary)">👆 請直接點擊左側解剖圖中正確的器官或血管！</div>
+        <div class="quiz-feedback" id="quizFeedback">等待作答中…</div>
+        <div class="quiz-actions">
+          <button class="btn btn-primary" id="btnNextQ" type="button" style="display:none">下一題 ▶</button>
+          <button class="btn" id="btnRestartQuiz" type="button">↺ 重考一次</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: SUMMARY & EXIT TICKET (5') -->
+  <section class="view-section" id="view-summary">
+    <div class="card">
+      <div class="card-title"><span>📋 雙系統核心重點速查表</span></div>
+      <table class="summary-table">
+        <thead><tr><th>系統／關鍵</th><th>核心路徑與功能重點</th></tr></thead>
+        <tbody>
+          <tr><td>肺循環</td><td>右心室 → 肺動脈（缺氧血）→ 肺部氣體交換 → 肺靜脈（含氧血）→ 左心房</td></tr>
+          <tr><td>體循環</td><td>左心室（肌壁最厚）→ 主動脈 → 全身組織供氧 → 上下腔靜脈 → 右心房</td></tr>
+          <tr><td>消化起點</td><td>口腔（唾液澱粉酶分解澱粉）→ 食道（蠕動推進）→ 胃（胃蛋白酶分解蛋白質）</td></tr>
+          <tr><td>吸收核心</td><td>小腸（匯合膽汁乳化脂肪＋胰液＋腸液，絨毛吸收養分）→ 大腸（回收水分）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>✅ 課堂出口票（Exit Ticket · 點擊作答）</span></div>
+      <div class="exit-q" data-qid="bq1">
+        <div class="exit-q-title">1. 體循環的起點是哪一個心臟腔室？</div>
+        <div class="exit-opts">
+          <button class="opt-btn" data-ok="0" type="button">A. 右心房</button>
+          <button class="opt-btn" data-ok="0" type="button">B. 右心室</button>
+          <button class="opt-btn" data-ok="0" type="button">C. 左心房</button>
+          <button class="opt-btn" data-ok="1" type="button">D. 左心室</button>
+        </div>
+        <div class="exit-fb" id="fb-bq1">請同學舉手作答並點擊確認！</div>
+      </div>
+
+      <div class="exit-q" data-qid="bq2">
+        <div class="exit-q-title">2. 哪一個器官能分泌同時分解澱粉、蛋白質與脂肪的「全能消化液」？</div>
+        <div class="exit-opts">
+          <button class="opt-btn" data-ok="0" type="button">A. 食道</button>
+          <button class="opt-btn" data-ok="0" type="button">B. 膽囊</button>
+          <button class="opt-btn" data-ok="1" type="button">C. 胰臟</button>
+          <button class="opt-btn" data-ok="0" type="button">D. 大腸</button>
+        </div>
+        <div class="exit-fb" id="fb-bq2">請同學舉手作答並點擊確認！</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  const ORGANS = {
+    lungs: { sys:'circulation', name:'肺部微血管', tag:'肺循環 · 氣體交換站',
+      l1:'主要功能', t1:'血液流經肺泡周圍微血管時，排出二氧化碳（CO₂）並吸收氧氣（O₂），使缺氧血轉變為含氧血。',
+      l2:'課堂重點提示', t2:'肺泡壁與微血管壁均僅由單層細胞構成，大大提高氣體擴散效率。' },
+    right_atrium: { sys:'circulation', name:'右心房', tag:'體循環終點 · 缺氧血',
+      l1:'主要功能', t1:'接收由上下腔靜脈流回心臟的全身缺氧血，再壓入右心室。',
+      l2:'課堂重點提示', t2:'心臟圖採用「解剖左右視角」，畫面左邊其實是人體的右心！' },
+    right_ventricle: { sys:'circulation', name:'右心室', tag:'肺循環起點 · 缺氧血',
+      l1:'主要功能', t1:'收縮時將缺氧血泵入肺動脈，送往肺部進行氣體交換。',
+      l2:'課堂重點提示', t2:'肺循環距離較短，因此右心室肌壁比左心室薄。' },
+    left_atrium: { sys:'circulation', name:'左心房', tag:'肺循環終點 · 含氧血',
+      l1:'主要功能', t1:'接收經肺靜脈從肺部回流的鮮紅含氧血，並送入左心室。',
+      l2:'課堂重點提示', t2:'左心房與左心室之間有二尖瓣，可防止血液倒流。' },
+    left_ventricle: { sys:'circulation', name:'左心室', tag:'體循環起點 · 含氧血',
+      l1:'主要功能', t1:'心臟四腔中肌壁最厚，強力收縮將含氧血泵入主動脈，供應全身組織氧氣與養分。',
+      l2:'課堂重點提示', t2:'體循環路徑最長、血壓最高，因此左心室肌壁厚度約為右心室的三倍。' },
+    pulmonary_artery: { sys:'circulation', name:'肺動脈', tag:'肺循環 · 缺氧血',
+      l1:'主要功能', t1:'將右心室泵出的缺氧血運送到肺部。',
+      l2:'課堂重點提示', t2:'常考易錯題：動脈是指「離開心臟的血管」，肺動脈內流的是缺氧血！' },
+    pulmonary_vein: { sys:'circulation', name:'肺靜脈', tag:'肺循環 · 含氧血',
+      l1:'主要功能', t1:'將在肺部充氧後的含氧血送回左心房。',
+      l2:'課堂重點提示', t2:'靜脈是指「流回心臟的血管」，肺靜脈內流的是含氧血！' },
+    aorta: { sys:'circulation', name:'主動脈', tag:'體循環 · 含氧血',
+      l1:'主要功能', t1:'人體最粗大的動脈，承受左心室高壓泵血，將含氧血分支輸送至全身各器官。',
+      l2:'課堂重點提示', t2:'動脈管壁厚且富有彈性，能緩衝心臟收縮時的強大血壓。' },
+    vena_cava: { sys:'circulation', name:'上下腔靜脈', tag:'體循環 · 缺氧血',
+      l1:'主要功能', t1:'收集全身組織使用完氧氣後的缺氧血，匯流送回右心房。',
+      l2:'課堂重點提示', t2:'靜脈血壓較低，管內設有瓣膜防止血液受重力影響倒流。' },
+    body_tissues: { sys:'circulation', name:'全身組織微血管', tag:'體循環 · 物質交換',
+      l1:'主要功能', t1:'將血液中的氧氣與養分輸送給身體細胞，同時帶走代謝產生的二氧化碳與廢物。',
+      l2:'課堂重點提示', t2:'血液流經全身微血管後，含氧血便會轉變為缺氧血。' },
+    mouth: { sys:'digestion', name:'口腔', tag:'消化起點 · 物理＋化學消化',
+      l1:'消化液與分解營養素', t1:'唾液腺分泌「唾液（含唾液澱粉酶）」，開始將「澱粉」初步分解為麥芽糖；牙齒咀嚼增加表面積。',
+      l2:'課堂重點提示', t2:'慢慢咀嚼白飯會覺得帶點甜味，就是澱粉被分解成麥芽糖的證據！' },
+    esophagus: { sys:'digestion', name:'食道', tag:'運送通道 · 蠕動推進',
+      l1:'消化液與分解營養素', t1:'不分泌消化酵素，依靠管壁平滑肌規律「蠕動」，將食團安全推進胃部。',
+      l2:'課堂重點提示', t2:'即使倒立吞嚥，食道蠕動也能把食物送入胃中！' },
+    stomach: { sys:'digestion', name:'胃', tag:'蛋白質初步消化 · 強酸殺菌',
+      l1:'消化液與分解營養素', t1:'胃腺分泌「胃液（含胃蛋白酶與鹽酸）」，開始將「蛋白質」初步分解為多肽；鹽酸可殺菌並提供酸性環境。',
+      l2:'課堂重點提示', t2:'胃內壁有厚厚一層黏液保護，防止胃酸與胃蛋白酶消化胃本身。' },
+    liver: { sys:'digestion', name:'肝臟與膽囊', tag:'乳化脂肪 · 無消化酵素',
+      l1:'消化液與分解營養素', t1:'肝臟製造「膽汁」，儲存於膽囊並排入小腸。膽汁不含酵素，但能將大油滴「乳化」成微小油滴。',
+      l2:'課堂重點提示', t2:'常考重點：膽汁由「肝臟」製造，膽囊只負責「儲存與濃縮」！' },
+    pancreas: { sys:'digestion', name:'胰臟', tag:'全能消化液工廠',
+      l1:'消化液與分解營養素', t1:'分泌弱鹼性「胰液（含胰澱粉酶、胰蛋白酶、胰脂肪酶）」排入小腸，同時分解澱粉、蛋白質與脂肪。',
+      l2:'課堂重點提示', t2:'胰液的鹼性可中和由胃進入小腸的酸性食糜，讓小腸酵素發揮最佳活性。' },
+    small_intestine: { sys:'digestion', name:'小腸', tag:'消化與吸收最主要場所',
+      l1:'消化液與分解營養素', t1:'分泌「腸液」並匯合膽汁與胰液，將營養素徹底分解為小分子並吸收。',
+      l2:'課堂重點提示', t2:'小腸內壁密布指狀「絨毛」，大幅增加吸收營養素的表面積。' },
+    large_intestine: { sys:'digestion', name:'大腸', tag:'水分回收與排遺',
+      l1:'消化液與分解營養素', t1:'不進行化學消化，主要負責吸收食物殘渣中剩餘的「水分」與無機鹽，形成糞便排出。',
+      l2:'課堂重點提示', t2:'攝取足夠膳食纖維能促進大腸蠕動，預防便秘。' }
+  };
+
+  const QUIZ = [
+    { sys:'circulation', target:'left_ventricle', q:'心臟四個腔室中，哪一個肌肉壁最厚，負責將含氧血泵往全身？', hint:'提示：它是體循環的起點，在心臟的左下側（解剖左邊）。' },
+    { sys:'circulation', target:'pulmonary_artery', q:'哪一條血管負責把「缺氧血」從右心室送往肺部？', hint:'提示：離開心臟的血管叫動脈，找找從心臟連向肺部的藍色血管！' },
+    { sys:'circulation', target:'lungs', q:'血液在哪一個器官進行氣體交換，排出二氧化碳並吸收氧氣？', hint:'提示：它位於循環圖最上方，是肺循環的核心器官。' },
+    { sys:'digestion', target:'stomach', q:'哪一個器官分泌含鹽酸與胃蛋白酶的消化液，開始初步分解蛋白質？', hint:'提示：位於食道下方，呈囊袋狀，能殺菌並初步消化蛋白質。' },
+    { sys:'digestion', target:'liver', q:'哪一組器官負責製造與儲存「膽汁」，用來乳化脂肪？', hint:'提示：位於胃的左側（人體右上方），下方掛著綠色的膽囊。' },
+    { sys:'digestion', target:'small_intestine', q:'人體消化食物與吸收大部分營養素最主要的場所是哪裡？', hint:'提示：它盤曲在腹部中央，內壁有大量絨毛。' }
+  ];
+
+  let audioCtx = null;
+  function playTone(freq, dur){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!audioCtx) audioCtx = new AC();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+  function playDing(){ playTone(587.33, 0.14); setTimeout(()=>playTone(880, 0.28), 90); }
+
+  // ==================== TIMER ====================
+  let timerSec = 180, timerDefault = 180, timerId = null;
+  const timerPop = document.getElementById('timerPop');
+  const btnTimerToggle = document.getElementById('btnTimerToggle');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const btnTimerStart = document.getElementById('btnTimerStart');
+
+  function fmtTime(s){ return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+  function updateTimerUI(){
+    timerDisplay.textContent = fmtTime(timerSec);
+    if(timerId){
+      btnTimerToggle.textContent = '⏱ ' + fmtTime(timerSec);
+      btnTimerToggle.classList.add('running');
+      btnTimerStart.textContent = '⏸ 暫停';
+    }else{
+      btnTimerToggle.textContent = timerSec === timerDefault ? "⏱ 1'/3'/5'" : '⏱ ' + fmtTime(timerSec);
+      btnTimerToggle.classList.remove('running');
+      btnTimerStart.textContent = '▶ 開始';
+    }
+  }
+  function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } updateTimerUI(); }
+  btnTimerToggle.addEventListener('click', (e)=>{ e.stopPropagation(); timerPop.classList.toggle('open'); });
+  document.addEventListener('click', (e)=>{ if(!timerPop.contains(e.target) && e.target !== btnTimerToggle) timerPop.classList.remove('open'); });
+  timerPop.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click', ()=>{ stopTimer(); timerDefault = Number(b.dataset.min)*60; timerSec = timerDefault; updateTimerUI(); }));
+  btnTimerStart.addEventListener('click', ()=>{
+    if(timerId){ stopTimer(); return; }
+    if(timerSec <= 0) timerSec = timerDefault;
+    timerId = setInterval(()=>{ timerSec--; if(timerSec<=0){ timerSec=0; stopTimer(); playDing(); setTimeout(playDing,260); } else updateTimerUI(); }, 1000);
+    updateTimerUI();
+  });
+  document.getElementById('btnTimerReset').addEventListener('click', ()=>{ stopTimer(); timerSec = timerDefault; updateTimerUI(); });
+
+  // ==================== INTERACTIVE STATE ====================
+  let currentSys = 'circulation';
+  let selectedOrganId = 'left_ventricle';
+  let quizMode = false, quizIdx = 0, quizScore = 0, quizLocked = false;
+
+  const svgCirc = document.getElementById('svg-circulation');
+  const svgDig = document.getElementById('svg-digestion');
+  const loopFilterRow = document.getElementById('loopFilterRow');
+  const diagramLegend = document.getElementById('diagramLegend');
+  const infoPanel = document.getElementById('infoPanel');
+  const quizPanel = document.getElementById('quizPanel');
+
+  function setStage(stage){
+    document.querySelectorAll('.stage-tab').forEach(t=>t.classList.toggle('active', t.dataset.stage === stage));
+    document.getElementById('view-warmup').classList.toggle('active', stage === 'warmup');
+    document.getElementById('view-interactive').classList.toggle('active', stage === 'explore' || stage === 'challenge');
+    document.getElementById('view-summary').classList.toggle('active', stage === 'summary');
+
+    if(stage === 'explore'){
+      quizMode = false;
+      infoPanel.classList.remove('hidden');
+      quizPanel.classList.add('hidden');
+      document.getElementById('sysSwitchGroup').style.display = 'flex';
+      setSystem(currentSys, false);
+    }else if(stage === 'challenge'){
+      quizMode = true;
+      infoPanel.classList.add('hidden');
+      quizPanel.classList.remove('hidden');
+      document.getElementById('sysSwitchGroup').style.display = 'none';
+      startQuiz();
+    }
+  }
+
+  function setSystem(sys, keepQuiz){
+    currentSys = sys;
+    document.querySelectorAll('[data-sys]').forEach(t=>t.classList.toggle('active', t.dataset.sys === sys));
+    svgCirc.classList.toggle('hidden', sys !== 'circulation');
+    svgDig.classList.toggle('hidden', sys !== 'digestion');
+    loopFilterRow.style.display = (sys === 'circulation' && !quizMode) ? 'flex' : 'none';
+    diagramLegend.innerHTML = sys === 'circulation'
+      ? `<span class="legend-item"><span class="dot" style="background:#DC2626"></span>含氧血（鮮紅）</span>
+         <span class="legend-item"><span class="dot" style="background:#2563EB"></span>缺氧血（圖示藍）</span>
+         <span class="legend-item">👆 點擊圖中部位互動</span>`
+      : `<span class="legend-item">🍎 路徑：口腔 → 食道 → 胃 → 小腸 → 大腸</span>
+         <span class="legend-item">🧪 輔助腺體：肝臟／膽囊、胰臟</span>`;
+    if(!keepQuiz) selectOrgan(sys === 'circulation' ? 'left_ventricle' : 'stomach');
+    buildQuickList();
+  }
+
+  function applyLoopFilter(loop){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.loop === loop));
+    svgCirc.querySelectorAll('.organ-hit').forEach(el=>{
+      el.classList.toggle('dimmed', loop !== 'all' && el.dataset.loop !== loop);
+    });
+  }
+
+  function buildQuickList(){
+    const list = document.getElementById('quickList');
+    list.innerHTML = '';
+    Object.keys(ORGANS).forEach(id=>{
+      const o = ORGANS[id];
+      if(o.sys !== currentSys) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-chip' + (id === selectedOrganId ? ' active' : '');
+      btn.textContent = o.name;
+      btn.addEventListener('click', ()=>selectOrgan(id));
+      list.appendChild(btn);
+    });
+  }
+
+  function selectOrgan(id){
+    const o = ORGANS[id];
+    if(!o) return;
+    selectedOrganId = id;
+    document.querySelectorAll('.organ-hit').forEach(el=>el.classList.toggle('selected', el.dataset.id === id));
+    document.querySelectorAll('.quick-chip').forEach(el=>el.classList.toggle('active', el.textContent === o.name));
+    document.getElementById('infoName').textContent = o.name;
+    document.getElementById('infoTag').textContent = o.tag;
+    document.getElementById('label1').textContent = o.l1;
+    document.getElementById('infoText1').textContent = o.t1;
+    document.getElementById('label2').textContent = o.l2;
+    document.getElementById('infoText2').textContent = o.t2;
+    infoPanel.classList.remove('pop'); void infoPanel.offsetWidth; infoPanel.classList.add('pop');
+  }
+
+  function startQuiz(){
+    quizIdx = 0; quizScore = 0;
+    applyLoopFilter('all');
+    loadQuizQuestion();
+  }
+
+  function loadQuizQuestion(){
+    quizLocked = false;
+    const item = QUIZ[quizIdx];
+    setSystem(item.sys, true);
+    applyLoopFilter('all');
+    document.querySelectorAll('.organ-hit').forEach(el=>el.classList.remove('selected'));
+    document.getElementById('quizStep').textContent = `🎯 課堂快問快答 · 第 ${quizIdx + 1} / ${QUIZ.length} 題`;
+    document.getElementById('quizScore').textContent = `得分：${quizScore} / ${QUIZ.length}`;
+    document.getElementById('quizQuestion').textContent = item.q;
+    const fb = document.getElementById('quizFeedback');
+    fb.className = 'quiz-feedback';
+    fb.textContent = '請邀請同學到白板前，直接點擊左側正確的器官或血管！';
+    document.getElementById('btnNextQ').style.display = 'none';
+  }
+
+  function handleOrganClick(id){
+    if(!quizMode){
+      selectOrgan(id);
+      playTone(520, 0.06);
+      return;
+    }
+    if(quizLocked) return;
+    const item = QUIZ[quizIdx];
+    const fb = document.getElementById('quizFeedback');
+    const clicked = ORGANS[id];
+    if(id === item.target){
+      quizLocked = true;
+      quizScore++;
+      playDing();
+      document.querySelectorAll('.organ-hit').forEach(el=>el.classList.toggle('selected', el.dataset.id === id));
+      document.getElementById('quizScore').textContent = `得分：${quizScore} / ${QUIZ.length}`;
+      fb.className = 'quiz-feedback good pop';
+      fb.textContent = `✅ 答對了！正是「${clicked.name}」— ${clicked.t1}`;
+      const nextBtn = document.getElementById('btnNextQ');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = quizIdx < QUIZ.length - 1 ? '下一題 ▶' : '查看總成績 🏆';
+    }else{
+      playTone(330, 0.16);
+      fb.className = 'quiz-feedback hint pop';
+      fb.textContent = `💡 剛剛點的是「${clicked.name}」，再試一次！${item.hint}`;
+    }
+  }
+
+  // Bindings
+  document.querySelectorAll('.stage-tab').forEach(t=>t.addEventListener('click', ()=>setStage(t.dataset.stage)));
+  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click', ()=>setStage(b.dataset.goto)));
+  document.querySelectorAll('[data-reveal]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const el = document.getElementById(btn.dataset.reveal);
+      const shown = el.classList.toggle('shown');
+      btn.textContent = shown ? '🙈 收起答案' : '👀 揭曉答案';
+      if(shown) playTone(620, 0.1);
+    });
+  });
+  document.querySelectorAll('.organ-hit').forEach(el=>el.addEventListener('click', ()=>handleOrganClick(el.dataset.id)));
+  document.querySelectorAll('[data-sys]').forEach(b=>b.addEventListener('click', ()=>setSystem(b.dataset.sys, false)));
+  document.querySelectorAll('.filter-btn').forEach(b=>b.addEventListener('click', ()=>applyLoopFilter(b.dataset.loop)));
+  document.getElementById('btnNextQ').addEventListener('click', ()=>{
+    if(quizIdx < QUIZ.length - 1){ quizIdx++; loadQuizQuestion(); }
+    else{
+      const fb = document.getElementById('quizFeedback');
+      fb.className = 'quiz-feedback good pop';
+      fb.textContent = `🎉 全部 6 題完成！班級總得分：${quizScore} / ${QUIZ.length}。可進入「④ 總結檢核」收尾！`;
+      document.getElementById('btnNextQ').style.display = 'none';
+      playDing();
+    }
+  });
+  document.getElementById('btnRestartQuiz').addEventListener('click', startQuiz);
+
+  document.querySelectorAll('.exit-q').forEach(qBox=>{
+    const fb = document.getElementById('fb-' + qBox.dataset.qid);
+    qBox.querySelectorAll('.opt-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        qBox.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','wrong'));
+        if(btn.dataset.ok === '1'){
+          btn.classList.add('correct');
+          fb.textContent = '✅ 答對了！觀念非常清晰！';
+          fb.style.color = '#14532D';
+          playDing();
+        }else{
+          btn.classList.add('wrong');
+          fb.textContent = '💡 再想想看！可以對照左側速查表確認。';
+          fb.style.color = '#78350F';
+          playTone(340, 0.15);
+        }
+      });
+    });
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', ()=>{
+    applyLoopFilter('all');
+    setSystem('circulation', false);
+    setStage('explore');
+    document.querySelectorAll('.hook-ans').forEach(el=>el.classList.remove('shown'));
+    document.querySelectorAll('[data-reveal]').forEach(b=>b.textContent = '👀 揭曉答案');
+    document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','wrong'));
+    document.getElementById('fb-bq1').textContent = '請同學舉手作答並點擊確認！';
+    document.getElementById('fb-bq2').textContent = '請同學舉手作答並點擊確認！';
+  });
+
+  document.getElementById('btnFullscreen').addEventListener('click', ()=>{
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }catch(e){}
+  });
+
+  // Init
+  setStage('explore');
+  updateTimerUI();
+})();
+</script>
+</body>
+</html>

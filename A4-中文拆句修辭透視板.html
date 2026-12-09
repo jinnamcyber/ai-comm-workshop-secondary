@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>課文「拆句、註釋與修辭」透視板</title>
+<style>
+:root{
+  --bg:#FBF8F1; --card:#FFFFFF; --ink:#1E2B3A; --ink-2:#546270; --line:#DFD8C8;
+  --primary:#1E2B3A; --primary-soft:#E8F0EC;
+  --accent:#B83B3B; --accent-soft:#F9E8E8;
+  --sage:#E8F0EC; --sage-ink:#1D5242;
+  --good:#1E8458; --good-soft:#E3F3EC;
+  --hint:#C9831C; --hint-soft:#FDF2DC;
+  --radius:20px;
+  --shadow:0 6px 0 rgba(30,43,58,.08), 0 14px 28px rgba(30,43,58,.07);
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+  --serif:"Songti TC","Noto Serif TC","PMingLiU","PingFang TC",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px 12px;gap:14px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;user-select:none}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* Seal vermilion subject chip */
+.chip{background:var(--accent);color:#FFFBF5;font-weight:900;font-size:.76rem;padding:7px 14px;border-radius:10px;letter-spacing:.08em;box-shadow:0 3px 0 #8A2626}
+.title{font-size:1.3rem;font-weight:900;color:var(--primary);letter-spacing:.02em}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.btn{min-height:60px;padding:10px 18px;border-radius:15px;font-weight:800;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(30,43,58,.12);transition:transform .08s, box-shadow .08s, background .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,43,58,.12)}
+.btn-primary{background:var(--primary);color:#fff;border-color:#131C26;box-shadow:0 4px 0 #0D141C}
+.btn-accent{background:var(--accent);color:#fff;border-color:#8F2A2A;box-shadow:0 4px 0 #752020}
+.btn-soft{background:var(--sage);color:var(--sage-ink);border-color:#C3D8CE;box-shadow:0 4px 0 rgba(29,82,66,.14)}
+
+/* Header timer */
+.timer-wrap{display:inline-flex;align-items:center;gap:6px;background:var(--sage);border:2px solid #C3D8CE;border-radius:15px;padding:4px 8px;min-height:60px}
+.timer-display{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:900;font-size:.9rem;color:var(--primary);min-width:62px;text-align:center}
+.timer-display.urgent{color:var(--accent);animation:pop .7s infinite}
+.t-mini{min-height:46px;padding:4px 10px;border-radius:10px;font-size:.74rem;font-weight:900;background:#fff;color:var(--primary);border:2px solid #C3D8CE}
+.t-mini.running{background:var(--accent);color:#fff;border-color:#8F2A2A}
+
+/* 4-stage lesson pacing bar */
+.pacing-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stage-btn{min-height:60px;padding:10px 12px;border-radius:16px;font-weight:800;font-size:.82rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(30,43,58,.08);display:flex;align-items:center;justify-content:center;gap:6px}
+.stage-btn:active{transform:translateY(3px)}
+.stage-btn.active{background:var(--primary);color:#fff;border-color:#131C26;box-shadow:0 4px 0 #0D141C}
+.stage-time{font-size:.7rem;opacity:.85;background:rgba(30,43,58,.08);padding:2px 8px;border-radius:999px}
+.stage-btn.active .stage-time{background:rgba(255,255,255,.18);color:#fff}
+
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{flex:1;min-width:260px;min-height:58px;padding:10px 18px;border-radius:16px;font-weight:800;font-size:.86rem;background:var(--card);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 4px 0 rgba(30,43,58,.08)}
+.tab.active{background:var(--accent);color:#fff;border-color:#8F2A2A;box-shadow:0 4px 0 #752020}
+
+.stage-panel{display:none;flex:1;flex-direction:column;gap:14px}
+.stage-panel.active{display:flex}
+
+.grid-2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+
+/* Teacher layer bar */
+.layer-bar{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.layer-btn{min-height:58px;padding:8px 10px;border-radius:13px;font-weight:800;font-size:.78rem;background:var(--bg);color:var(--ink-2);border:2px solid var(--line);box-shadow:0 3px 0 rgba(30,43,58,.08)}
+.layer-btn.on-note{background:var(--primary);color:#fff;border-color:#131C26}
+.layer-btn.on-trans{background:var(--sage-ink);color:#fff;border-color:#133A2E}
+.layer-btn.on-rhet{background:var(--accent);color:#fff;border-color:#8F2A2A}
+.layer-btn.on-ask{background:var(--hint);color:#fff;border-color:#A46812}
+
+.text-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.text-title{font-family:var(--serif);font-size:1.2rem;font-weight:900;color:var(--primary)}
+.text-meta{font-size:.76rem;color:var(--ink-2);font-weight:700}
+
+/* Rhetoric legend */
+.rhet-legend{display:none;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--bg);border:2px solid var(--line);border-radius:14px;font-size:.76rem;font-weight:800}
+.rhet-legend.show{display:flex}
+.leg-item{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px}
+.r-metaphor{background:#FDF2DC;color:#7E4D08;border:2px solid #C9831C}
+.r-parallel{background:#E6EDF5;color:#1E2B3A;border:2px solid #4A6688}
+.r-antithesis{background:#E8F0EC;color:#1D5242;border:2px solid #2E7D63}
+.r-rhetq{background:#F9E8E8;color:#9B2C2C;border:2px solid #B83B3B}
+
+/* Clauses */
+.clauses{display:flex;flex-direction:column;gap:12px}
+.clause-row{padding:14px 16px;border-radius:16px;background:var(--bg);border:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.clause-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.clause-orig{font-family:var(--serif);font-size:1.12rem;font-weight:700;line-height:1.8;letter-spacing:.04em;flex:1;color:var(--ink)}
+.clause-speak{min-height:48px;min-width:84px;padding:6px 12px;border-radius:12px;font-size:.74rem;font-weight:800;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 rgba(30,43,58,.1);flex-shrink:0}
+
+.kw{display:inline;padding:2px 4px;border-radius:8px;font:inherit;font-weight:900;background:transparent;border:none;color:inherit}
+.layer-note .kw{background:var(--accent-soft);color:var(--accent);border-bottom:3px solid var(--accent);cursor:pointer}
+.layer-note .kw.active-kw{background:var(--accent);color:#fff}
+
+.rh{border-radius:8px;padding:1px 3px}
+.layer-rhet .rh[data-rh="metaphor"]{background:#FDF2DC;border-bottom:3px solid #C9831C}
+.layer-rhet .rh[data-rh="parallel"]{background:#E6EDF5;border-bottom:3px solid #4A6688}
+.layer-rhet .rh[data-rh="antithesis"]{background:#E8F0EC;border-bottom:3px solid #2E7D63}
+.layer-rhet .rh[data-rh="rhetq"]{background:#F9E8E8;border-bottom:3px solid #B83B3B}
+
+.rh-badge{display:none;font-family:var(--font);font-size:.68rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.layer-rhet .rh-badge{display:inline-block}
+
+.clause-trans{display:none;background:var(--sage);border-left:5px solid var(--sage-ink);border-radius:10px;padding:10px 14px;font-size:.86rem;color:var(--sage-ink);line-height:1.55;font-weight:700}
+.layer-trans .clause-trans{display:block;animation:pop .22s ease}
+
+/* Inline annotation card below text */
+.note-card{background:var(--accent-soft);border:2px solid rgba(184,59,59,.3);border-radius:16px;padding:14px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;animation:pop .22s ease}
+.note-word{font-family:var(--serif);font-size:1.08rem;font-weight:900;color:var(--accent)}
+.note-jyut{font-size:.76rem;font-weight:800;background:#fff;color:var(--ink-2);padding:3px 10px;border-radius:999px;margin-left:8px}
+.note-body{font-size:.86rem;line-height:1.55;color:var(--ink);margin-top:4px}
+
+/* Question card */
+.ask-card{display:none;background:var(--hint-soft);border:2px solid var(--hint);border-radius:16px;padding:16px 18px;flex-direction:column;gap:12px;animation:pop .25s ease}
+.ask-card.show{display:flex}
+.level-pill{background:var(--primary);color:#fff;font-size:.76rem;font-weight:900;padding:5px 14px;border-radius:999px}
+.ask-q{font-size:1rem;font-weight:900;color:#3D2605;line-height:1.55}
+.ask-ans{display:none;background:#fff;border:2px solid #E5C17B;border-radius:14px;padding:12px 14px;font-size:.85rem;line-height:1.55;color:var(--ink)}
+.ask-ans.show{display:block;animation:pop .22s ease}
+
+/* Stage 3 rhetoric challenge & Stage 4 summary */
+.lit-box{background:var(--sage);border-left:6px solid var(--sage-ink);border-radius:14px;padding:14px 16px;font-size:.88rem;line-height:1.6;color:var(--ink)}
+.quiz-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quiz-btn{min-height:60px;padding:12px 14px;border-radius:14px;font-weight:800;font-size:.88rem;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 rgba(30,43,58,.1)}
+.quiz-btn.ok{background:var(--good-soft);border-color:var(--good);color:#115334}
+.quiz-btn.try{background:var(--hint-soft);border-color:var(--hint);color:#7E4D08}
+.feedback{border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.5;display:none;border:2px solid transparent}
+.feedback.show{display:block;animation:pop .22s ease}
+.feedback.good{background:var(--good-soft);border-color:var(--good);color:#115334}
+.feedback.hint{background:var(--hint-soft);border-color:var(--hint);color:#7E4D08}
+
+footer{text-align:right;font-size:.72rem;font-weight:700;color:var(--ink-2)}
+@keyframes pop{0%{transform:scale(.98)}60%{transform:scale(1.01)}100%{transform:scale(1)}}
+
+@media (max-height:800px){
+  html{font-size:clamp(16px,1.06vw,20px)}
+  body{padding:10px 14px 8px;gap:9px}
+  .card{padding:14px 16px;gap:10px}
+  .btn,.tab,.layer-btn,.stage-btn,.timer-wrap{min-height:50px}
+  .clause-row{padding:10px 12px}
+}
+@media (max-width:900px){
+  html{font-size:clamp(16px,2.2vw,19px)}
+  .pacing-bar,.layer-bar{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.quiz-opts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="chip">中文 · 中學語文</span>
+    <h1 class="title">課文「拆句、註釋與修辭」透視板</h1>
+  </div>
+  <div class="top-actions">
+    <div class="timer-wrap" aria-label="課堂計時器">
+      <span class="timer-display" id="timerDisplay">⏱ 00:00</span>
+      <button class="t-mini" data-min="1" type="button">1'</button>
+      <button class="t-mini" data-min="3" type="button">3'</button>
+      <button class="t-mini" data-min="5" type="button">5'</button>
+      <button class="t-mini" id="btnTimerStop" type="button">⏹</button>
+    </div>
+    <button class="btn" id="btnFullscreen" type="button">⛶ 全螢幕</button>
+    <button class="btn" id="btnReset" type="button">↺ 重新開始</button>
+  </div>
+</header>
+
+<nav class="pacing-bar" role="tablist" aria-label="40分鐘課堂節奏">
+  <button class="stage-btn active" data-stage="1" type="button">① 導入暖身 <span class="stage-time">5'</span></button>
+  <button class="stage-btn" data-stage="2" type="button">② 互動講解 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="3" type="button">③ 實作挑戰 <span class="stage-time">15'</span></button>
+  <button class="stage-btn" data-stage="4" type="button">④ 總結檢核 <span class="stage-time">5'</span></button>
+</nav>
+
+<nav class="tabs" role="tablist" aria-label="課文選擇">
+  <button class="tab active" data-text="lunyu" type="button">📜 《論語》選段（文言文）</button>
+  <button class="tab" data-text="prose" type="button">🌿 現代散文賞析（白話文）</button>
+</nav>
+
+<!-- STAGE 1: Literary Warm-up (5') -->
+<section class="stage-panel active" id="stage1">
+  <div class="grid-2">
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--accent)">① 導入暖身（5 分鐘）· 情境入題與初讀感知</strong>
+      <div class="text-title" id="warmTitle"></div>
+      <div class="lit-box" id="warmHook"></div>
+      <div class="lit-box" style="background:var(--accent-soft);border-left-color:var(--accent)">
+        <strong>📌 讀前小任務：</strong>先聽一次粵語朗讀，記下你最有感覺的一句，待會進入「② 互動講解」拆解字詞與修辭。
+      </div>
+      <div style="display:flex;gap:10px;margin-top:auto;flex-wrap:wrap">
+        <button class="btn btn-soft" id="btnWarmRead" type="button">🔊 粵語初讀全段</button>
+        <button class="btn btn-primary" style="flex:1" type="button" onclick="window._goStage(2)">進入 ② 互動講解（四層透視板） →</button>
+      </div>
+    </section>
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--primary)">原文初覽</strong>
+      <div id="warmPreview" style="font-family:var(--serif);font-size:1.1rem;line-height:2;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:18px;flex:1"></div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 2: Interactive 4-Layer Text Board (15') -->
+<section class="stage-panel" id="stage2">
+  <section class="layer-bar" aria-label="白板圖層控制列">
+    <button class="layer-btn on-note" id="btnNote" type="button">📌 字詞註釋：開</button>
+    <button class="layer-btn" id="btnTrans" type="button">🔄 逐句白話對譯：關</button>
+    <button class="layer-btn" id="btnRhet" type="button">🎨 修辭色標：關</button>
+    <button class="layer-btn" id="btnAsk" type="button">❓ 課堂提問卡</button>
+  </section>
+
+  <section class="card" id="textCard">
+    <div class="text-head">
+      <div>
+        <div class="text-title" id="textTitle"></div>
+        <div class="text-meta" id="textMeta"></div>
+      </div>
+      <button class="btn btn-soft" id="btnReadAll" type="button">🔊 粵語朗讀全段</button>
+    </div>
+
+    <div class="rhet-legend" id="rhetLegend">
+      <span class="leg-item r-metaphor">🟡 比喻</span>
+      <span class="leg-item r-parallel">🔵 排比</span>
+      <span class="leg-item r-antithesis">🟢 對偶</span>
+      <span class="leg-item r-rhetq">🔴 反問</span>
+    </div>
+
+    <div class="clauses" id="clausesBox"></div>
+
+    <!-- Crisp inline annotation card below text -->
+    <div class="note-card" id="noteCard" aria-live="polite">
+      <div>
+        <div>
+          <span class="note-word" id="noteWord">點擊硃砂底線字詞查看註釋</span>
+          <span class="note-jyut" id="noteJyut">字詞透視卡</span>
+        </div>
+        <div class="note-body" id="noteBody">點擊課文中帶底線的重點字詞，釋義會顯示於此，不會遮擋課文。</div>
+      </div>
+    </div>
+
+    <!-- Classroom Question Card -->
+    <div class="ask-card" id="askCard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span class="level-pill" id="askLevel">思維層次：理解</span>
+        <span style="font-size:.78rem;font-weight:800;color:#7E4D08" id="askCounter">提問 1 / 4</span>
+      </div>
+      <div class="ask-q" id="askQ"></div>
+      <div class="ask-ans" id="askAns"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="btnToggleAns" type="button">👁️ 顯示參考思路</button>
+        <button class="btn btn-primary" id="btnNextAsk" type="button">下一張提問卡 →</button>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- STAGE 3: Classroom Rhetoric & Inquiry Challenge (15') -->
+<section class="stage-panel" id="stage3">
+  <div class="grid-2">
+    <section class="card">
+      <div class="text-head">
+        <strong style="font-size:.82rem;color:var(--accent)">③ 實作挑戰（15 分鐘）· 修辭辨識快答</strong>
+        <span class="level-pill" id="quizCounter">第 1 / 4 題</span>
+      </div>
+      <div id="quizSentence" style="font-family:var(--serif);font-size:1.16rem;font-weight:900;line-height:1.75;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+      <button class="btn btn-primary" id="btnQuizNext" style="margin-top:auto" type="button">下一句挑戰 →</button>
+    </section>
+
+    <section class="card">
+      <div class="text-head">
+        <strong style="font-size:.82rem;color:var(--primary)">分組深度提問卡（理解 → 分析 → 評鑑）</strong>
+        <span class="level-pill" id="s3AskLevel">思維層次：理解</span>
+      </div>
+      <div class="ask-q" id="s3AskQ" style="background:var(--hint-soft);border:2px solid var(--hint);border-radius:16px;padding:16px"></div>
+      <div class="ask-ans" id="s3AskAns"></div>
+      <div style="display:flex;gap:10px;margin-top:auto;flex-wrap:wrap">
+        <button class="btn" id="btnS3ToggleAns" type="button">👁️ 顯示參考思路</button>
+        <button class="btn btn-accent" id="btnS3NextAsk" type="button">切換下一題 →</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- STAGE 4: Exit Ticket & Takeaways (5') -->
+<section class="stage-panel" id="stage4">
+  <div class="grid-2">
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--accent)">④ 總結檢核（5 分鐘）· 課文核心主旨與寫作法</strong>
+      <div class="lit-box" id="summaryMain"></div>
+      <div class="lit-box" style="background:var(--accent-soft);border-left-color:var(--accent)">
+        <strong>🖋️ 課後微寫作／離堂任務：</strong><br>
+        <span id="summaryTask"></span>
+      </div>
+    </section>
+    <section class="card">
+      <strong style="font-size:.82rem;color:var(--primary)">四大修辭速查口訣</strong>
+      <div class="lit-box" style="background:#FDF2DC;border-left-color:#C9831C"><strong>比喻：</strong>用具體熟悉事物打比方（如「松柏」「白紗」），令抽象情感有畫面感。</div>
+      <div class="lit-box" style="background:#E6EDF5;border-left-color:#4A6688"><strong>排比：</strong>三個以上結構相近的句子並列，增強節奏感與氣勢。</div>
+      <div class="lit-box" style="background:#E8F0EC;border-left-color:#2E7D63"><strong>對偶：</strong>字數相等、結構對稱的兩句，音韻和諧、對比鮮明。</div>
+      <div class="lit-box" style="background:#F9E8E8;border-left-color:#B83B3B"><strong>反問：</strong>明知故問、答案不言自明，語氣更強烈、更易引起共鳴。</div>
+    </section>
+  </div>
+</section>
+
+<footer>中學 AI 輔助教學工作坊 · 電子白板教件</footer>
+
+<script>
+(function(){
+  const TEXTS = {
+    lunyu: {
+      title: "《論語》學習與修身選段",
+      meta: "春秋 · 孔子及弟子語錄（精選三則）｜點擊硃砂底線字詞查看古漢語釋義",
+      warmHook: "古人沒有手機和 AI，卻總結出流傳兩千多年的學習方法。你覺得「讀書溫習」和「獨立思考」，哪一樣比較重要？試聽這四句《論語》，看看孔子怎麼說。",
+      summaryMain: "<strong>文言學習三要點：</strong>① 學而時習（按時實踐）與學思並重；② 虛心向身邊人取長補短（三人行必有我師）；③ 逆境見真章（歲寒松柏）。",
+      summaryTask: "請從本段挑出最觸動你的一句《論語》，用 30 字白話文寫下它如何應用在你今個學期的學習計劃中。",
+      clauses: [
+        {
+          plain: "學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？",
+          html: `學而<button class="kw" data-k="時習">時習</button>之，<span class="rh" data-rh="rhetq">不亦<button class="kw" data-k="說">說</button>乎？</span><span class="rh-badge r-rhetq">反問</span>有朋自遠方來，<span class="rh" data-rh="rhetq">不亦樂乎？</span><span class="rh-badge r-rhetq">反問</span>`,
+          trans: "學習知識後按時溫習實踐，不也是一件很愉快的事嗎？有志同道合的朋友從遠方來訪，不也是很快樂的事嗎？",
+          rhet: "反問", rhetExplain: "連用「不亦……乎？」明知故問，把學習與交友的喜悅表達得更親切自然。"
+        },
+        {
+          plain: "學而不思則罔，思而不學則殆。",
+          html: `<span class="rh" data-rh="antithesis">學而不思則<button class="kw" data-k="罔">罔</button>，思而不學則<button class="kw" data-k="殆">殆</button>。</span><span class="rh-badge r-antithesis">對偶</span>`,
+          trans: "只讀書卻不動腦思考，就會迷惘無所得；只空想卻不肯學習，就會疑惑不安而陷入危險。",
+          rhet: "對偶", rhetExplain: "上下兩句字數相等、結構工整，「學」對「思」、「罔」對「殆」，突出學思並重。"
+        },
+        {
+          plain: "三人行，必有我師焉：擇其善者而從之，其不善者而改之。",
+          html: `<button class="kw" data-k="三人行">三人行</button>，必有我師<button class="kw" data-k="焉">焉</button>：<span class="rh" data-rh="antithesis"><button class="kw" data-k="擇">擇</button>其善者而從之，其不善者而改之。</span><span class="rh-badge r-antithesis">對偶</span>`,
+          trans: "幾個人同行，當中必定有值得我學習的老師：選取他們的優點來效法，看到他們的缺點就用來反省改正自己。",
+          rhet: "對偶", rhetExplain: "「善者而從之」對「不善者而改之」，以對稱句式呈現正反兩面的修身態度。"
+        },
+        {
+          plain: "歲寒，然後知松柏之後凋也。",
+          html: `<span class="rh" data-rh="metaphor">歲寒，然後知<button class="kw" data-k="松柏">松柏</button>之後<button class="kw" data-k="凋">凋</button>也。</span><span class="rh-badge r-metaphor">比喻</span>`,
+          trans: "到了天氣最寒冷的時候，才知道松樹和柏樹是最後才凋謝的（比喻君子在逆境中更能顯出堅貞節操）。",
+          rhet: "比喻", rhetExplain: "以「歲寒松柏」借喻在困境中依然堅守品格與原則的君子。"
+        }
+      ],
+      notes: {
+        "時習": { tag: "詞語釋義", body: "按一定時間去溫習與實踐。「時」解作按時、時常；「習」既有複習，也包含身體力行之意。" },
+        "說": { tag: "通假字 · 粵音 jyut6", body: "通「悅」，解作喜悅、愉快。朗讀時應讀作「悅」音。" },
+        "罔": { tag: "文言實詞 · 粵音 mong5", body: "迷惘、茫然無所得。指出死記硬背而不思考的弊端。" },
+        "殆": { tag: "文言實詞 · 粵音 doi6", body: "疑惑、危險、精神疲倦而無所依據。與「罔」字對舉。" },
+        "三人行": { tag: "虛數用法", body: "「三」在此並非實指三人，而是泛指「幾個人、多數人」一同相處或同行。" },
+        "焉": { tag: "兼詞 · 粵音 jin1", body: "相當於「於之」（在其中），指在同行的人當中。" },
+        "擇": { tag: "動詞", body: "選擇、揀選。體現主動辨別是非、取長補短的態度。" },
+        "松柏": { tag: "意象比喻", body: "耐寒常青的樹木，孔子藉此比喻在逆境中仍堅守原則的君子。" },
+        "凋": { tag: "動詞 · 粵音 diu1", body: "凋謝、枯落。「後凋」強調歷經嚴寒考驗仍不輕易屈服。" }
+      },
+      questions: [
+        { level: "理解", q: "孔子為甚麼說「學而不思則罔，思而不學則殆」？試用自己的話說出「學」與「思」的關係。", ans: "「學」是吸收知識與經驗，「思」是消化與融會貫通。兩者相輔相成：只學不思會盲從，只思不學則流於空想。" },
+        { level: "分析", q: "第一句連用兩個「不亦……乎？」反問句，比起陳述句「這很快樂」，語氣和表達效果有甚麼不同？", ans: "反問句語氣更親切、具感染力，能引發聽者共鳴，把「學習與交友之樂」說得更自然深刻。" },
+        { level: "分析", q: "最後一句沒有直接點出「君子」，卻用「歲寒」和「松柏」作比喻，這樣寫有甚麼好處？", ans: "以自然界具體可見的現象作喻（借物喻人），含蓄雋永，令抽象的道德節操更有畫面感。" },
+        { level: "評鑑", q: "在 AI 時代，資料一搜即得，「學而時習之」與「擇其善者而從之」對今天中學生還有甚麼現實意義？", ans: "AI 可提供答案，但唯有反覆練習與獨立思考才能內化知識；面對海量資訊，更需具備辨別優劣（擇善而從）的判斷力。" }
+      ]
+    },
+    prose: {
+      title: "《澳門清晨的石板街》現代散文選段",
+      meta: "現代寫景抒情散文｜配合本地生活經驗，拆解比喻、排比、對偶與反問",
+      warmHook: "清晨六點半，當你走過澳門街頭去上學時，會看到甚麼畫面、聞到甚麼氣味、聽到甚麼聲音？先聽這段散文，看看作者怎樣用文字描繪澳門早晨。",
+      summaryMain: "<strong>散文賞析三要點：</strong>① 多感官寫景（視覺、嗅覺、聽覺交織）；② 靈活運用比喻、排比、對偶與反問；③ 由景入情，寫出對澳門古今交融與人情味的眷戀。",
+      summaryTask: "請仿照第二句的排比結構，寫一句描寫「澳門校園清晨」或「放學黃昏」的句子（包含至少兩種感官）。",
+      clauses: [
+        {
+          plain: "清晨六點半，薄霧像一層輕柔的白紗，靜靜披在議事亭前地的波浪石路上。",
+          html: `清晨六點半，<span class="rh" data-rh="metaphor">薄霧像一層輕柔的白紗，靜靜披在議事亭前地的波浪石路上。</span><span class="rh-badge r-metaphor">比喻</span>`,
+          trans: "（賞析）把清晨薄霧比喻為「輕柔的白紗」，配以「靜靜披在」的動詞，營造柔和、寧靜的晨景氛圍。",
+          rhet: "比喻", rhetExplain: "用「像一層輕柔的白紗」把薄霧具象化，寫出清晨柔和朦朧的美感。"
+        },
+        {
+          plain: "老餅家飄出杏仁餅的焦香，茶餐廳響起杯碟清脆的碰撞聲，街坊在騎樓下互相道早安。",
+          html: `<span class="rh" data-rh="parallel">老餅家飄出<button class="kw" data-k="焦香">焦香</button>，茶餐廳響起杯碟清脆的碰撞聲，街坊在<button class="kw" data-k="騎樓">騎樓</button>下互相道早安。</span><span class="rh-badge r-parallel">排比</span>`,
+          trans: "（賞析）三個結構相近的分句構成排比，同時調動嗅覺、聽覺與人情畫面，展現澳門老街甦醒的生機。",
+          rhet: "排比", rhetExplain: "三個結構相近的生活場景並列，節奏明快，呈現小城早晨的熱鬧生機。"
+        },
+        {
+          plain: "舊巷藏着百年記憶，新橋連着時代脈搏。",
+          html: `<span class="rh" data-rh="antithesis">舊巷藏着百年記憶，新橋連着時代<button class="kw" data-k="脈搏">脈搏</button>。</span><span class="rh-badge r-antithesis">對偶</span>`,
+          trans: "（賞析）「舊巷」對「新橋」、「百年記憶」對「時代脈搏」，字數工整、對比鮮明，寫出古今交融的城市面貌。",
+          rhet: "對偶", rhetExplain: "兩句字數相等、詞性相對，凝練概括澳門「傳統與現代並存」的特色。"
+        },
+        {
+          plain: "走過這樣溫厚而充滿煙火氣的早晨，誰能不為這座小城心生眷戀呢？",
+          html: `走過這樣<button class="kw" data-k="溫厚">溫厚</button>而充滿<button class="kw" data-k="煙火氣">煙火氣</button>的早晨，<span class="rh" data-rh="rhetq">誰能不為這座小城心生<button class="kw" data-k="眷戀">眷戀</button>呢？</span><span class="rh-badge r-rhetq">反問</span>`,
+          trans: "（賞析）以反問句作結，答案不言自明（「人人都會心生眷戀」），把全文對家鄉的喜愛推向高潮。",
+          rhet: "反問", rhetExplain: "以「誰能不……呢？」加強抒情力度，讓讀者自然認同作者對家鄉的熱愛。"
+        }
+      ],
+      notes: {
+        "焦香": { tag: "感官詞彙（嗅覺）", body: "烘烤微焦所散發的香氣，精準勾勒澳門傳統炭燒杏仁餅的特色。" },
+        "騎樓": { tag: "嶺南建築詞彙", body: "一樓退縮成有蓋行人道、樓上伸出遮陽擋雨的傳統建築，常見於澳門舊區。" },
+        "脈搏": { tag: "比喻用法", body: "原指心臟跳動，此處借喻城市發展的節奏與生命力。" },
+        "溫厚": { tag: "形容詞", body: "溫和敦厚，形容早晨氣氛與鄰里關係的親切溫暖。" },
+        "煙火氣": { tag: "生活意象", body: "指日常起居、市井買賣所散發的親切生活氣息。" },
+        "眷戀": { tag: "抒情動詞", body: "深切留戀、依依不捨之情，是全文的情感落腳點。" }
+      },
+      questions: [
+        { level: "理解", q: "作者在第二句中描寫了澳門清晨哪三個生活場景？分別運用了哪些感官描寫？", ans: "老餅家（嗅覺：焦香）、茶餐廳（聽覺：杯碟碰撞聲）及街坊問好（視覺與聽覺：人情互動），多角度呈現早晨活力。" },
+        { level: "分析", q: "「舊巷藏着百年記憶，新橋連着時代脈搏」這句對偶，怎樣概括澳門這座城市的特色？", ans: "上句寫歷史底蘊，下句寫現代發展；對仗工整，突出澳門「傳統與現代並存」的獨特氣質。" },
+        { level: "分析", q: "把結尾的反問句改成「我非常眷戀這座小城」，情感表達上會有甚麼變化？", ans: "陳述句只表達個人感受；反問句把讀者拉進同一份體驗中，語氣更飽滿、更具共鳴。" },
+        { level: "評鑑", q: "如果要你仿寫一句排比，描寫你最熟悉的澳門校園或社區一角，你會選取哪三個細節？", ans: "引導學生從視覺、聽覺、嗅覺切入，如操場哨子聲、課室粉筆氣息、同學專注的眼神。" }
+      ]
+    }
+  };
+
+  let stage = 1, textKey = "lunyu";
+  let showNote = true, showTrans = false, showRhet = false, showAsk = false;
+  let askIdx = 0, showAns = false, quizIdx = 0;
+  let timerSec = 0, timerId = null;
+
+  const $ = id => document.getElementById(id);
+
+  function playDing(){
+    try{
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      const ctx = new Ctx(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(698.46, ctx.currentTime);
+      g.gain.setValueAtTime(0.001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.24);
+    }catch(e){}
+  }
+
+  function speakZh(text){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-HK"; u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* Timer */
+  function updateTimerDisplay(){
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    const el = $("timerDisplay");
+    el.textContent = `⏱ ${m}:${s}`;
+    el.classList.toggle("urgent", timerSec > 0 && timerSec <= 10);
+  }
+  function stopTimer(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    document.querySelectorAll(".t-mini[data-min]").forEach(b => b.classList.remove("running"));
+  }
+  document.querySelectorAll(".t-mini[data-min]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopTimer();
+      timerSec = Number(btn.dataset.min) * 60;
+      btn.classList.add("running");
+      updateTimerDisplay();
+      timerId = setInterval(() => {
+        if(timerSec > 0){ timerSec--; updateTimerDisplay(); if(timerSec === 0){ stopTimer(); playDing(); } }
+      }, 1000);
+    });
+  });
+  $("btnTimerStop").addEventListener("click", () => { stopTimer(); timerSec = 0; updateTimerDisplay(); });
+
+  function goStage(n){
+    stage = n;
+    document.querySelectorAll(".stage-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.stage) === n));
+    document.querySelectorAll(".stage-panel").forEach((p, i) => p.classList.toggle("active", i + 1 === n));
+    renderAll();
+  }
+  window._goStage = goStage;
+  document.querySelectorAll(".stage-btn").forEach(b => b.addEventListener("click", () => goStage(Number(b.dataset.stage))));
+
+  function updateLayerUI(){
+    const card = $("textCard");
+    card.classList.toggle("layer-note", showNote);
+    card.classList.toggle("layer-trans", showTrans);
+    card.classList.toggle("layer-rhet", showRhet);
+
+    $("btnNote").className = "layer-btn" + (showNote ? " on-note" : "");
+    $("btnNote").textContent = "📌 字詞註釋：" + (showNote ? "開" : "關");
+    $("btnTrans").className = "layer-btn" + (showTrans ? " on-trans" : "");
+    $("btnTrans").textContent = "🔄 逐句白話對譯：" + (showTrans ? "開" : "關");
+    $("btnRhet").className = "layer-btn" + (showRhet ? " on-rhet" : "");
+    $("btnRhet").textContent = "🎨 修辭色標：" + (showRhet ? "開" : "關");
+    $("btnAsk").className = "layer-btn" + (showAsk ? " on-ask" : "");
+
+    $("rhetLegend").classList.toggle("show", showRhet);
+    $("askCard").classList.toggle("show", showAsk);
+    $("noteCard").style.display = showNote ? "flex" : "none";
+  }
+
+  function renderAsk(){
+    const qs = TEXTS[textKey].questions, item = qs[askIdx];
+    $("askLevel").textContent = "思維層次：" + item.level;
+    $("askCounter").textContent = `提問 ${askIdx + 1} / ${qs.length}`;
+    $("askQ").textContent = item.q;
+    $("askAns").textContent = "💡 參考思路：" + item.ans;
+    $("askAns").classList.toggle("show", showAns);
+    $("btnToggleAns").textContent = showAns ? "🙈 隱藏參考思路" : "👁️ 顯示參考思路";
+
+    // Mirror to Stage 3 inquiry panel
+    $("s3AskLevel").textContent = "思維層次：" + item.level;
+    $("s3AskQ").textContent = item.q;
+    $("s3AskAns").textContent = "💡 參考思路：" + item.ans;
+    $("s3AskAns").classList.toggle("show", showAns);
+    $("btnS3ToggleAns").textContent = showAns ? "🙈 隱藏參考思路" : "👁️ 顯示參考思路";
+  }
+
+  function selectWord(word){
+    const info = TEXTS[textKey].notes[word];
+    if(!info) return;
+    $("noteWord").textContent = `「${word}」`;
+    $("noteJyut").textContent = info.tag;
+    $("noteBody").textContent = info.body;
+    document.querySelectorAll(".kw").forEach(btn => btn.classList.toggle("active-kw", btn.dataset.k === word));
+    playDing();
+  }
+
+  function renderQuiz(){
+    const list = TEXTS[textKey].clauses;
+    const item = list[quizIdx];
+    $("quizCounter").textContent = `第 ${quizIdx + 1} / ${list.length} 題`;
+    $("quizSentence").textContent = `「${item.plain}」`;
+    const fb = $("quizFeedback");
+    fb.className = "feedback"; fb.innerHTML = "";
+    const wrap = $("quizOpts");
+    wrap.innerHTML = "";
+    ["比喻", "排比", "對偶", "反問"].forEach(r => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "quiz-btn"; b.textContent = r;
+      b.addEventListener("click", () => {
+        wrap.querySelectorAll(".quiz-btn").forEach(x => x.classList.remove("ok", "try"));
+        if(r === item.rhet){
+          b.classList.add("ok");
+          fb.className = "feedback show good";
+          fb.innerHTML = `<strong>✓ 判斷準確！</strong>這是「${r}」：${item.rhetExplain}`;
+          playDing();
+        }else{
+          b.classList.add("try");
+          fb.className = "feedback show hint";
+          fb.innerHTML = `<strong>💡 再細讀一次：</strong>注意句子的字數結構、有沒有問號或比方詞，再試選一次。`;
+        }
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderAll(){
+    const t = TEXTS[textKey];
+    // Stage 1
+    $("warmTitle").textContent = t.title;
+    $("warmHook").textContent = t.warmHook;
+    $("warmPreview").innerHTML = t.clauses.map(c => `<p style="margin-bottom:10px">${c.plain}</p>`).join("");
+
+    // Stage 2
+    $("textTitle").textContent = t.title;
+    $("textMeta").textContent = t.meta;
+    const box = $("clausesBox");
+    box.innerHTML = "";
+    t.clauses.forEach(c => {
+      const row = document.createElement("div"); row.className = "clause-row";
+      const top = document.createElement("div"); top.className = "clause-top";
+      const orig = document.createElement("div"); orig.className = "clause-orig"; orig.innerHTML = c.html;
+      const spk = document.createElement("button"); spk.type = "button"; spk.className = "clause-speak"; spk.textContent = "🔊 朗讀";
+      spk.addEventListener("click", () => speakZh(c.plain));
+      top.append(orig, spk);
+      const trans = document.createElement("div"); trans.className = "clause-trans"; trans.textContent = c.trans;
+      row.append(top, trans);
+      box.appendChild(row);
+    });
+    box.querySelectorAll(".kw").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if(!showNote){ showNote = true; updateLayerUI(); }
+        selectWord(btn.dataset.k);
+      });
+    });
+
+    // Stage 3 & 4
+    renderQuiz();
+    $("summaryMain").innerHTML = t.summaryMain;
+    $("summaryTask").textContent = t.summaryTask;
+
+    updateLayerUI();
+    renderAsk();
+  }
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      textKey = btn.dataset.text;
+      askIdx = 0; quizIdx = 0; showAns = false;
+      $("noteWord").textContent = "點擊硃砂底線字詞查看註釋";
+      $("noteJyut").textContent = "字詞透視卡";
+      $("noteBody").textContent = "點擊課文中帶底線的重點字詞，釋義會顯示於此，不會遮擋課文。";
+      renderAll();
+    });
+  });
+
+  $("btnNote").addEventListener("click", () => { showNote = !showNote; updateLayerUI(); });
+  $("btnTrans").addEventListener("click", () => { showTrans = !showTrans; updateLayerUI(); });
+  $("btnRhet").addEventListener("click", () => { showRhet = !showRhet; updateLayerUI(); });
+  $("btnAsk").addEventListener("click", () => {
+    if(!showAsk) showAsk = true;
+    else { askIdx = (askIdx + 1) % TEXTS[textKey].questions.length; showAns = false; }
+    playDing(); updateLayerUI(); renderAsk();
+  });
+
+  function toggleAns(){ showAns = !showAns; renderAsk(); }
+  function nextAsk(){ askIdx = (askIdx + 1) % TEXTS[textKey].questions.length; showAns = false; playDing(); renderAsk(); }
+  $("btnToggleAns").addEventListener("click", toggleAns);
+  $("btnS3ToggleAns").addEventListener("click", toggleAns);
+  $("btnNextAsk").addEventListener("click", nextAsk);
+  $("btnS3NextAsk").addEventListener("click", nextAsk);
+
+  $("btnQuizNext").addEventListener("click", () => {
+    quizIdx = (quizIdx + 1) % TEXTS[textKey].clauses.length;
+    renderQuiz();
+  });
+
+  function readAllZh(){ speakZh(TEXTS[textKey].clauses.map(c => c.plain).join(" ")); }
+  $("btnReadAll").addEventListener("click", readAllZh);
+  $("btnWarmRead").addEventListener("click", readAllZh);
+
+  $("btnReset").addEventListener("click", () => {
+    stopTimer(); timerSec = 0; updateTimerDisplay();
+    showNote = true; showTrans = false; showRhet = false; showAsk = false;
+    askIdx = 0; quizIdx = 0; showAns = false;
+    try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+    goStage(1);
+  });
+
+  $("btnFullscreen").addEventListener("click", () => {
+    try{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }catch(e){}
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
