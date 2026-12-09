@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同 AI 好好溝通 · 中學教師工作坊</title>
+<style>
+:root{
+  --bg:#0B1028; --bg2:#141B3D; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.10); --line:rgba(255,255,255,.14);
+  --ink:#F4F1EA; --ink-2:#A9B0CC; --ink-3:#6F7898;
+  --blue:#6E9BFF; --green:#3DDC97; --amber:#FFC14D; --pink:#FF6F9F; --violet:#B48CFF; --cyan:#4FD8F0;
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{font-size:min(1.25vw,2.2vh);-webkit-font-smoothing:antialiased}
+
+.i{width:1.1em;height:1.1em;vertical-align:-.17em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn .i{margin-right:.35em}
+
+/* ---------- aurora background ---------- */
+.aurora{position:fixed;inset:-20%;z-index:0;filter:blur(80px) saturate(1.2);opacity:.55;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:55vw;height:55vw;left:5%;top:10%;background:#2F4CFF;animation-duration:30s}
+.aurora i:nth-child(2){width:45vw;height:45vw;right:0;top:0;background:#B0389A;animation-duration:24s;animation-delay:-8s}
+.aurora i:nth-child(3){width:40vw;height:40vw;left:35%;bottom:-5%;background:#0FA88A;animation-duration:34s;animation-delay:-14s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,-6vh) scale(1.15)}100%{transform:translate(-6vw,8vh) scale(.95)}}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ---------- deck ---------- */
+.deck{position:fixed;inset:0;z-index:1;perspective:1600px}
+.slide{position:absolute;inset:0;padding:5.5vh 6vw 7.5vh;display:flex;flex-direction:column;justify-content:center;gap:2.6vh;
+  opacity:0;visibility:hidden;transform:translateX(6vw) rotateY(-8deg) scale(.96);filter:blur(10px);
+  transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .7s,visibility 0s .9s}
+.slide.on{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:0s}
+.slide.past{transform:translateX(-6vw) rotateY(8deg) scale(.96)}
+.f{opacity:0;transform:translateY(2.4vh);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.f.in{opacity:1;transform:none}
+
+.kicker{font-size:1.15em;font-weight:700;letter-spacing:.14em;color:var(--amber)}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:900;letter-spacing:.01em}
+h1{font-size:5.4em}
+h2{font-size:3.25em}
+h3{font-size:1.65em}
+p{margin:0}
+.lead{font-size:1.7em;color:var(--ink-2);line-height:1.6;max-width:38em}
+.grad{background:linear-gradient(100deg,var(--cyan),var(--blue) 35%,var(--violet) 65%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{color:var(--amber)}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:1.6em;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.row{display:flex;gap:2vw;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:2vh}
+.btn{appearance:none;border:0;cursor:pointer;font:700 1.12em var(--font);color:#0B1028;background:var(--amber);border-radius:.9em;padding:.68em 1.25em;box-shadow:0 .3em 0 #B5801C;transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;gap:.3em}
+.btn:active{transform:translateY(.25em);box-shadow:0 .05em 0 #B5801C}
+.btn.ghost{background:var(--card2);color:var(--ink);box-shadow:0 .3em 0 rgba(0,0,0,.35)}
+.btn.tab{background:var(--card);color:var(--ink-2);border:1.5px solid var(--line);box-shadow:none}
+.btn.tab.on{background:var(--cyan);color:#0B1028;border-color:var(--cyan)}
+.tag{position:absolute;top:3.2vh;right:4vw;font-size:.95em;color:var(--ink-3);letter-spacing:.1em}
+
+/* ---------- chrome ---------- */
+.progress{position:fixed;left:0;bottom:0;height:5px;z-index:5;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.hud{position:fixed;right:2vw;bottom:2.4vh;z-index:6;display:flex;gap:.6em;align-items:center;font-size:.9em;color:var(--ink-3);opacity:.25;transition:opacity .3s}
+.hud:hover{opacity:1}
+.hud button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.6em;padding:.35em .7em;font:600 1em var(--font);cursor:pointer}
+.navzone{position:fixed;top:0;bottom:0;width:7vw;z-index:4;cursor:pointer}
+.navzone.l{left:0}.navzone.r{right:0}
+
+/* ---------- 1 title ---------- */
+.title{align-items:flex-start}
+.title h1{font-size:7.2em;line-height:1.08}
+.floaty{position:absolute;right:5vw;top:15vh;width:44vw;height:70vh;pointer-events:none}
+.hero-art{position:absolute;left:8%;top:12%;width:88%;aspect-ratio:3/2;object-fit:cover;border-radius:2.2em;box-shadow:0 3vh 8vh rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.15);animation:bob 9s ease-in-out infinite}
+.blind-head{display:flex;align-items:center;gap:3vw}
+.blind-head .blind-art{height:28vh;aspect-ratio:3/2;object-fit:cover;border-radius:1.6em;box-shadow:0 2vh 6vh rgba(0,0,0,.45);margin-left:auto}
+.bub{position:absolute;padding:.8em 1.2em;border-radius:1.3em;font-size:1.3em;font-weight:700;white-space:nowrap;animation:bob 6s ease-in-out infinite;box-shadow:0 1em 3em rgba(0,0,0,.3)}
+.bub.t{background:var(--ink);color:#0B1028;border-bottom-right-radius:.3em}
+.bub.a{background:linear-gradient(135deg,#3B5BFF,#9B5CFF);color:#fff;border-bottom-left-radius:.3em}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6vh)}}
+
+/* ---------- blind draw ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw}
+.step{padding:1.5em;display:flex;flex-direction:column;gap:.6em}
+.step b{font-size:2.4em;color:var(--amber);line-height:1}
+.step p{font-size:1.38em;line-height:1.55;color:var(--ink-2)}
+.step strong{color:var(--ink)}
+.reveal{position:fixed;inset:0;z-index:20;background:rgba(5,8,22,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:3vh}
+.reveal.on{display:flex}
+.reveal svg{width:min(70vw,110vh);height:auto;background:#FFFDF7;border-radius:2vh}
+.reveal p{font-size:1.6em;color:var(--ink-2)}
+
+/* ---------- word cloud ---------- */
+.cloud{position:relative;flex:1;min-height:0;width:100%}
+.cw{position:absolute;white-space:nowrap;font-weight:900;line-height:1.1;opacity:0;scale:.5;
+  transition:opacity .7s ease,scale .8s cubic-bezier(.3,1.5,.5,1);animation:cfloat var(--d,8s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+.cw.in{opacity:var(--o,1);scale:1}
+.cw.idea{cursor:pointer;text-shadow:0 .15em .8em rgba(0,0,0,.35)}
+.cw.idea:hover{scale:1.08}
+@keyframes cfloat{from{translate:0 -.18em}to{translate:.1em .18em}}
+@media (prefers-reduced-motion:reduce){.cw{animation:none}}
+
+/* ---------- quote ---------- */
+.quote{font-size:4.4em;font-weight:900;line-height:1.3;max-width:16em}
+.quote .w{display:inline-block;opacity:0;transform:translateY(.4em);transition:opacity .5s,transform .5s}
+.on .quote .w{opacity:1;transform:none}
+
+/* ---------- chat sim ---------- */
+.chat{display:grid;grid-template-columns:1.05fr 1fr;gap:3vw;align-items:center}
+.phone{padding:2em;display:flex;flex-direction:column;gap:1.2em;min-height:56vh}
+.msg{max-width:92%;padding:.9em 1.2em;border-radius:1.2em;font-size:1.45em;line-height:1.5}
+.msg.t{align-self:flex-end;background:var(--ink);color:#0B1028;border-bottom-right-radius:.3em}
+.msg.a{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:.3em}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite;margin-left:.1em}
+@keyframes blink{50%{opacity:0}}
+.guesses{position:relative;height:56vh}
+.guess{position:absolute;padding:.55em .95em;border-radius:1em;font-size:1.25em;font-weight:700;background:rgba(255,193,77,.14);border:1px dashed var(--amber);color:var(--amber);opacity:0;transform:scale(.6);transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.guess.in{opacity:1;transform:scale(1)}
+.brain{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:7em;color:var(--cyan);line-height:1}.brain .i{stroke-width:1.2}
+
+/* ---------- builder ---------- */
+.builder{display:grid;grid-template-columns:1fr 1.15fr;gap:2.4vw;align-items:stretch;height:70vh}
+.toggles{display:flex;flex-direction:column;gap:1.1vh}
+.tg{display:grid;grid-template-columns:2.4em 1fr;gap:.8em;align-items:center;padding:.75em 1em;border-radius:1.1em;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:border-color .3s,background .3s,transform .15s}
+.tg:hover{transform:translateX(.4em)}
+.tg .n{width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.2em;border:2px solid currentColor;color:var(--c)}
+.tg strong{font-size:1.38em;display:block}
+.tg span{font-size:1.05em;color:var(--ink-2);display:block;line-height:1.4}
+.tg.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tg.on .n{background:var(--c);color:#0B1028}
+.meter{display:flex;align-items:center;gap:1em;font-size:1.3em;margin-top:.6vh}
+.meter .track{flex:1;height:.9em;border-radius:1em;background:rgba(255,255,255,.08);overflow:hidden}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--amber),var(--green));transition:width .6s}
+.out{display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+.promptbox{padding:1.05em 1.25em;font-size:1.18em;line-height:1.68;min-height:9.5em;max-height:27vh;overflow:auto}
+.promptbox .seg{border-bottom:3px solid var(--c);padding-bottom:.05em;animation:pop .5s}
+.promptbox .empty{color:var(--ink-3)}
+@keyframes pop{from{background:color-mix(in srgb,var(--c) 40%,transparent)}to{background:transparent}}
+.preview{position:relative;flex:1;border-radius:1.4em;overflow:hidden;border:1px solid var(--line);background:#F7F3EC;min-height:0}
+.preview iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform-origin:0 0;pointer-events:none;transition:filter .8s}
+.preview.live iframe{pointer-events:auto}
+.preview .fog{pointer-events:none}
+.preview .live-tip{position:absolute;left:.6em;bottom:.6em;z-index:4;display:none;align-items:center;gap:.4em;padding:.4em 1em;border-radius:999px;background:rgba(30,126,90,.92);color:#fff;font-weight:800;font-size:1em;pointer-events:none;animation:pop2 1.6s ease-in-out infinite alternate}
+.preview.live .live-tip{display:flex}
+.preview .zoom{position:absolute;right:.6em;top:.6em;z-index:4;display:none;align-items:center;gap:.35em;padding:.4em 1em;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(11,16,40,.82);color:#fff;font:700 1em inherit;cursor:pointer}
+.preview.live .zoom{display:flex}
+@keyframes pop2{from{transform:translateY(0)}to{transform:translateY(-.25em)}}
+.fog .i{width:1.1em;height:1.1em;margin-right:.3em}
+.fog{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.3em;font-size:2.1em;font-weight:900;color:#0B1028;transition:opacity .8s;background:radial-gradient(circle,rgba(247,243,236,.25),rgba(247,243,236,.82))}
+
+/* ---------- vs & compare ---------- */
+.vs{display:grid;grid-template-columns:1fr 1.9fr;gap:2vw;align-items:stretch}
+.vs.even{grid-template-columns:1fr 1fr}
+.vs .glass{padding:1.5em}
+.vs h3{display:flex;gap:.4em;align-items:center;margin-bottom:.65em}
+.bad{border-top:.4em solid var(--amber)!important}
+.good{border-top:.4em solid var(--green)!important}
+.casual{border-top:.4em solid var(--cyan)!important}
+.bigbad{font-size:2.35em;font-weight:900;line-height:1.35}
+.goodtxt{font-size:1.34em;line-height:1.82}
+.goodtxt .e{border-bottom:.18em solid var(--c);padding-bottom:.05em;transition:background .35s}
+.goodtxt .e.flash{background:color-mix(in srgb,var(--c) 38%,transparent)}
+.keys{display:flex;gap:.6em;flex-wrap:wrap;margin-top:.8em}
+.keys span{font-size:1.05em;padding:.32em .85em;border-radius:1em;border:2px solid var(--c);color:var(--c);font-weight:700;cursor:pointer;transition:transform .12s,background .2s}
+.keys span:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--c) 16%,transparent)}
+
+/* ---------- WHY funnel ---------- */
+.why-bar{padding:1.1em 1.4em;display:flex;flex-direction:column;gap:.7em}
+.why-head{display:flex;justify-content:space-between;align-items:baseline;gap:1em;font-size:1.25em}
+.why-head b{font-size:1.35em;color:var(--amber);font-variant-numeric:tabular-nums}
+.why-track{height:1.35em;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.why-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--amber));transition:width .6s cubic-bezier(.2,.8,.2,1),background .6s}
+.why-fill.sharp{background:linear-gradient(90deg,var(--cyan),var(--green))}
+.why-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1vw}
+.why-card{appearance:none;text-align:left;color:var(--ink);font:inherit;padding:1.2em 1.1em;border-radius:1.3em;border:2px solid var(--line);background:var(--card);cursor:pointer;display:flex;flex-direction:column;gap:.55em;transition:border-color .25s,background .25s,transform .18s}
+.why-card:hover{transform:translateY(-.35em)}
+.why-card.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.why-card .wn{width:2em;height:2em;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.15em;border:2px solid var(--c);color:var(--c)}
+.why-card.on .wn{background:var(--c);color:#0B1028}
+.why-card strong{font-size:1.32em}
+.why-card p{font-size:1.05em;color:var(--ink-2);line-height:1.5}
+.why-card small{margin-top:auto;font-size:.95em;font-weight:700;color:var(--c)}
+
+/* ---------- feedback ---------- */
+.fb{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.fb .glass{padding:1.6em;display:flex;flex-direction:column;gap:1em}
+.fb .say{font-size:1.75em;font-weight:800;line-height:1.45}
+.fb ul{margin:0;padding-left:1.2em;font-size:1.32em;line-height:1.7;color:var(--ink-2)}
+.fb li b{color:var(--ink)}
+
+/* ---------- traps ---------- */
+.traps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;perspective:1200px}
+.trap{height:24vh;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.trap.flip{transform:rotateY(180deg)}
+.trap>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1.4em;padding:1.4em;display:flex;flex-direction:column;justify-content:center;gap:.5em}
+.trap .fr{background:var(--card);border:1px solid var(--line)}
+.trap .fr b{font-size:3em;line-height:1;color:var(--amber)}.trap .fr b .i{stroke-width:1.6}
+.trap .fr strong{font-size:1.68em}
+.trap .bk{background:linear-gradient(135deg,rgba(61,220,151,.22),rgba(110,155,255,.22));border:1px solid var(--green);transform:rotateY(180deg)}
+.trap .bk p{font-size:1.26em;line-height:1.6}
+
+/* ---------- showcase ---------- */
+.wall-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5vw;flex-wrap:wrap}
+.wall-tabs{display:flex;gap:.7em}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vw}
+.tile{position:relative;border-radius:1em;overflow:hidden;cursor:pointer;background:#F7F3EC;aspect-ratio:16/10;border:1px solid var(--line);transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .35s}
+.tile:hover{transform:translateY(-.6vh) scale(1.03);box-shadow:0 2vh 5vh rgba(0,0,0,.45);z-index:2}
+.tile iframe{position:absolute;left:0;top:0;width:1600px;height:1000px;border:0;transform-origin:0 0;pointer-events:none}
+.tile .cp{position:absolute;top:.5em;right:.5em;z-index:3;display:flex;align-items:center;gap:.35em;padding:.35em .8em;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(11,16,40,.82);color:#fff;font:700 .78em inherit;cursor:pointer;backdrop-filter:blur(6px)}
+.tile .cp:hover{background:var(--blue)}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:1.6em .8em .6em;background:linear-gradient(transparent,rgba(11,16,40,.94));font-size:1.02em;font-weight:800}
+.tile .cap small{display:block;font-weight:500;color:var(--ink-2);font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ph{position:absolute;inset:0;display:grid;place-items:center;color:#5B6478;font-size:1.2em}
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(5,8,22,.94);display:none;flex-direction:column;padding:2vh 2vw;gap:1.4vh}
+.viewer.on{display:flex;animation:zoomin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes zoomin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.viewer header{display:flex;align-items:center;gap:1em}
+.viewer header h3{flex:1;font-size:1.5em}
+.viewer header q{color:var(--ink-2);font-size:1.1em;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer iframe{flex:1;border:0;border-radius:1.2em;background:#F7F3EC;width:100%}
+
+/* ---------- gemini steps ---------- */
+.gsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:1vw;counter-reset:s}
+.gs{padding:1.3em 1.1em;display:flex;flex-direction:column;gap:.6em;position:relative}
+.gs .ic{font-size:2.6em;color:var(--cyan);line-height:1}.gs .ic .i{stroke-width:1.6}
+.gs strong{font-size:1.32em}
+.gs p{font-size:1.08em;color:var(--ink-2);line-height:1.55}
+.gs::before{counter-increment:s;content:counter(s);position:absolute;top:.6em;right:.9em;font-weight:900;font-size:1.6em;color:var(--ink-3)}
+.warn{padding:.95em 1.35em;font-size:1.25em;border-left:.35em solid var(--amber);line-height:1.6}
+
+/* ---------- timer ---------- */
+
+/* ---------- QR placeholder & end ---------- */
+.qrcard{display:flex;align-items:center;gap:1.4em;padding:1.1em 1.4em;flex-wrap:wrap}
+.qr-slot{width:15.5em;height:15.5em;border-radius:.9em;flex:none;background:rgba(255,255,255,.06);border:2px dashed var(--amber);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;text-align:center;padding:1.2em;color:var(--amber)}
+.qrcard.sm .qr-slot{width:10.5em;height:10.5em;padding:.8em}
+.qr-slot b{font-size:1.15em;line-height:1.35}
+.qr-slot small{font-size:.88em;color:var(--ink-2);line-height:1.4}
+.qrcard strong{font-size:1.45em;display:block;margin-bottom:.3em}
+.qrcard p{font-size:1.18em;color:var(--ink-2);line-height:1.5}
+.take{display:flex;flex-direction:column;gap:2.2vh}
+.take div{display:flex;gap:1em;align-items:baseline;font-size:2.3em;font-weight:800;line-height:1.35}
+.take b{color:var(--amber);font-size:1.2em;min-width:1.2em}
+.overview{position:fixed;inset:0;z-index:40;background:rgba(5,8,22,.96);display:none;padding:5vh 5vw;overflow:auto}
+.overview.on{display:block}
+.overview h3{margin-bottom:2vh}
+.ov{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1vw}
+.ov button{appearance:none;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:1em;padding:.95em 1.15em;font:600 1.12em var(--font);cursor:pointer;line-height:1.4}
+.ov button.cur{border-color:var(--amber);background:rgba(255,193,77,.12)}
+.ov button small{display:block;color:var(--ink-3);font-size:.8em}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ic-think" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></symbol><symbol id="ic-sparkle" viewBox="0 0 24 24"><path d="M11 3l1.9 5.3L18 10l-5.1 1.7L11 17l-1.9-5.3L4 10l5.1-1.7z"/><path d="M19 16v4M17 18h4"/></symbol><symbol id="ic-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.6 0 2.1-1.1 1.5-2.1s0-2.4 1.5-2.4h2a4 4 0 0 0 4-4C21 7 17 3 12 3z"/><circle cx="8" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16" cy="10" r="1" fill="currentColor"/></symbol><symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="ic-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol><symbol id="ic-checkcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol><symbol id="ic-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3.5" r="1"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/><path d="M9.5 16.5h5M3 13v3M21 13v3"/></symbol><symbol id="ic-cloud" viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1-.6-7.9A5.5 5.5 0 0 1 17 8.6 4.2 4.2 0 0 1 17 17z"/><path d="M6 21h12"/></symbol><symbol id="ic-backpack" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M10 4V2M14 4V2M9 14h6"/></symbol><symbol id="ic-silent" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M9 15.5h6"/></symbol><symbol id="ic-hide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6.5 10h4M13.5 10h4M9 16c1.2-.8 4.8-.8 6 0"/></symbol><symbol id="ic-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></symbol><symbol id="ic-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 4 3 3 0 0 0 1.5 5A3 3 0 0 0 9 20a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 4 3 3 0 0 1-1.5 5A3 3 0 0 1 15 20a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></symbol><symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol><symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></symbol><symbol id="ic-note" viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></symbol><symbol id="ic-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol><symbol id="ic-loop" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></symbol><symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="ic-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol><symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="ic-clipboard" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M15 5h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2"/></symbol><symbol id="ic-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol><symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol><symbol id="ic-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol><symbol id="ic-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="ic-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></symbol><symbol id="ic-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/></symbol><symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></symbol><symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="ic-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/></symbol></defs></svg>
+<div class="aurora"><i></i><i></i><i></i></div>
+<canvas id="stars"></canvas>
+
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide title" data-title="開場">
+  <div class="kicker">AI 輔助備課與數碼教具製作 · 中學教師工作坊</div>
+  <h1>同 AI<br><span class="grad">好好溝通</span></h1>
+  <p class="lead">點樣講，AI 先會明？<br>唔靠背範本，點樣用自己把口講都一樣有效？</p>
+  <div class="floaty">
+    <svg xmlns="http://www.w3.org/2000/svg" class="hero-art" viewBox="0 0 480 320" role="img" aria-labelledby="art-lesson-title art-lesson-desc"><title id="art-lesson-title">一齊設計白板教材</title><desc id="art-lesson-desc">一位老師指住白板上嘅圓錐曲線，旁邊有一張可編輯嘅對話卡。</desc><rect width="480" height="320" rx="24" fill="#1d3348"/><circle cx="420" cy="36" r="171" fill="#23445b"/><path d="M0 255Q200 210 480 260V320H0Z" fill="#315568"/><g id="lesson-board"><rect x="106" y="34" width="328" height="194" rx="13" fill="#133047" stroke="#87c9c1" stroke-width="6"/><path d="M147 185H326M184 202V69" stroke="#799caa" stroke-width="3"/><path d="M146 159Q215 3 293 169" stroke="#ffd163" stroke-width="7" fill="none"/><circle cx="253" cy="101" r="7" fill="#e98e71"/><path d="M338 77h62m-62 18h42m-42 18h51" stroke="#89cfc7" stroke-width="6" stroke-linecap="round"/></g><g id="teacher"><path d="M32 288q7-80 58-97q36-9 58 31l15 66" fill="#df997d"/><path d="M67 201l-8 68m62-62l12 65" stroke="#f8cc9f" stroke-width="7"/><ellipse cx="96" cy="163" rx="31" ry="35" fill="#e9b795"/><path d="M62 162q-10-52 35-49q42 2 37 43q-21-4-35-18q-8 15-37 24Z" fill="#26303d"/><path d="M139 217l35-19 18-37" stroke="#edb89a" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M191 164l34-44" stroke="#f4d99c" stroke-width="4" stroke-linecap="round"/></g><g id="reply"><path d="M262 204h148q15 0 15 15v47q0 15-15 15h-94l-26 17v-17h-28q-14 0-14-15v-47q0-15 14-15Z" fill="#a4d8cb"/><path d="M271 234h117m-117 18h83" stroke="#244e56" stroke-width="6" stroke-linecap="round"/></g></svg>
+    <div class="bub t" style="left:0;top:2%;animation-delay:-1s">整個線性規劃教學網頁</div>
+    <div class="bub a" style="left:60%;top:4%;animation-delay:-3s">初中定高中？<svg class="i"><use href="#ic-think"/></svg></div>
+    <div class="bub a" style="left:-4%;top:40%;animation-delay:-2s">白板定學生機？</div>
+    <div class="bub t" style="left:4%;top:76%;animation-delay:-.5s">我教高中，要拖限制線、比較頂點…</div>
+    <div class="bub a" style="left:66%;top:80%;animation-delay:-2.5s">明白晒！<svg class="i"><use href="#ic-sparkle"/></svg></div>
+  </div>
+</section>
+
+<!-- 2 BLIND DRAW -->
+<section class="slide" data-title="熱身：盲畫">
+  <div class="tag">熱身</div>
+  <div class="blind-head"><div class="col" style="gap:1vh"><div class="kicker">熱身遊戲</div><h2><svg class="i"><use href="#ic-palette"/></svg> 盲畫挑戰</h2></div><svg xmlns="http://www.w3.org/2000/svg" class="blind-art" viewBox="0 0 480 320" role="img" aria-labelledby="art-blind-title art-blind-desc"><title id="art-blind-title">盲畫挑戰</title><desc id="art-blind-desc">左邊同學描述一幅由圓形、三角形和方形組成嘅圖，右邊同學跟描述畫。</desc><rect width="480" height="320" rx="24" fill="#1d3348"/><circle cx="420" cy="36" r="171" fill="#23445b"/><path d="M0 255Q200 210 480 260V320H0Z" fill="#315568"/><g id="reference"><rect x="30" y="39" width="182" height="220" rx="13" fill="#fff1ce"/><circle cx="149" cy="100" r="23" fill="#e8a348"/><path d="M53 186l56-76 56 76Z" fill="#307b73"/><rect x="82" y="186" width="58" height="41" fill="#a95f4e"/></g><g id="divider"><path d="M237 31v250" stroke="#90cfc6" stroke-width="4" stroke-dasharray="6 10"/></g><g id="student-copy"><rect x="259" y="60" width="189" height="203" rx="10" fill="#e2efd9"/><g stroke="#345466" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none"><circle cx="385" cy="113" r="24"/><path d="M281 199l51-71 53 71h-104m27 1v33h49v-33"/></g><path d="M402 227l27-67 12 5-27 67-14 12Z" fill="#e3a44a" stroke="#273b48" stroke-width="3"/></g></svg></div>
+  <div class="steps">
+    <div class="glass step f"><b>1</b><strong style="font-size:1.6em">兩人一組</strong><p><strong>A</strong> 睇圖，只可以用口講。<br><strong>B</strong> 背對螢幕，照住畫。</p></div>
+    <div class="glass step f"><b>2</b><strong style="font-size:1.6em">第一輪：一句講晒</strong><p>A 只可以講<strong>一句</strong>。<br>B 唔准發問。</p></div>
+    <div class="glass step f"><b>3</b><strong style="font-size:1.6em">第二輪：講清楚</strong><p>A 可以講幾多都得。<br>B 可以發問、A 可以糾正。</p></div>
+  </div>
+  <div class="row f" style="gap:1em">
+    <button class="btn" data-reveal="pic1"><svg class="i"><use href="#ic-eye"/></svg> 第一輪圖（只畀 A 睇）</button>
+    <button class="btn" data-reveal="pic2"><svg class="i"><use href="#ic-eye"/></svg> 第二輪圖</button>
+  </div>
+</section>
+
+<!-- 3 DEBRIEF -->
+<section class="slide" data-title="B 就係 AI">
+  <div class="kicker">點解第二幅畫得好咁多？</div>
+  <p class="quote" data-words>B 就係 AI。你講得模糊，佢就靠估；你講得清楚、肯回饋，佢就畫得準。</p>
+</section>
+
+<!-- 4 BIG IDEA -->
+<section class="slide" data-title="核心訊息">
+  <div class="tag">溝通</div>
+  <div class="kicker">今日最重要嘅一句</div>
+  <p class="quote" data-words>AI 係一個好叻、但完全唔識你班學生嘅新同事。</p>
+  <p class="lead f">佢唔知你教初中、高中、職技定特教小班，亦唔知你點上 40 分鐘白板課。<br><b style="color:var(--ink)">你唔講，佢就靠估。</b></p>
+</section>
+
+<!-- 5 CHAT SIM -->
+<section class="slide" data-title="一句講晒會點？" data-chat>
+  <div class="kicker">實驗：只講一句</div>
+  <div class="chat">
+    <div class="glass phone">
+      <div class="msg t" id="chatQ"></div>
+      <div class="msg a f" id="chatA" style="opacity:0">好！我整咗一個線性規劃網頁 <svg class="i"><use href="#ic-sparkle"/></svg><br><span style="color:var(--ink-3)">（簡體字、直接出高等數學證明、字太細後排睇唔到、要登入、淨係出選擇題冇錯因解釋…）</span></div>
+    </div>
+    <div class="guesses" id="guesses">
+      <div class="brain"><svg class="i"><use href="#ic-robot"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 BUILDER -->
+<section class="slide" data-title="五要素：互動示範" data-builder>
+  <div class="kicker">有效溝通五要素 · 撳吓試吓</div>
+  <div class="builder">
+    <div class="toggles">
+      <button class="tg" style="--c:var(--cyan)" data-k="0"><span class="n">1</span><div><strong>身份同對象</strong><span>我係邊科老師？學生咩年級同程度？</span></div></button>
+      <button class="tg" style="--c:var(--blue)" data-k="1"><span class="n">2</span><div><strong>目的</strong><span>呢堂 40 分鐘要解決乜教學痛點？</span></div></button>
+      <button class="tg" style="--c:var(--violet)" data-k="2"><span class="n">3</span><div><strong>形式</strong><span>白板點樣互動？要有邊幾個模組？</span></div></button>
+      <button class="tg" style="--c:var(--pink)" data-k="3"><span class="n">4</span><div><strong>限制</strong><span>有乜課室底線唔可以踩？</span></div></button>
+      <button class="tg" style="--c:var(--green)" data-k="4"><span class="n">5</span><div><strong>具體回饋</strong><span>試玩完之後，邊度要微調？</span></div></button>
+      <div class="meter"><span>清晰度</span><div class="track"><div class="fill" id="meter"></div></div><b id="meterV">0/5</b></div>
+    </div>
+    <div class="out">
+      <div class="glass promptbox" id="promptbox"><span class="empty">做一個線性規劃嘅教學網頁。</span></div>
+      <div class="preview" id="preview">
+        <iframe data-src="B2-數學線性規劃.html" title="線性規劃與可行域"></iframe>
+        <button class="zoom" id="pvzoom" type="button"><svg class="i"><use href="#ic-expand"/></svg> 放大試玩</button>
+        <div class="live-tip"><svg class="i"><use href="#ic-star"/></svg> 清晰晒啦！真係撳得，試玩吓</div>
+        <div class="fog" id="fog"><svg class="i"><use href="#ic-think"/></svg> AI 估緊……</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 VS -->
+<section class="slide" data-title="無效 vs 有效">
+  <div class="kicker">同一個要求，兩種講法</div>
+  <div class="vs">
+    <div class="glass bad f"><h3><svg class="i"><use href="#ic-xcircle"/></svg> 無效</h3><p class="bigbad">「做一個線性規劃嘅教學網頁」</p><p class="lead" style="font-size:1.25em;margin-top:1em">AI 要自己估：年級、要唔要畫可行域、教新課定講錯題、語言、裝置、40 分鐘節奏……</p></div>
+    <div class="glass good f"><h3><svg class="i"><use href="#ic-checkcircle"/></svg> 有效</h3>
+      <p class="goodtxt" id="goodtxt"><span class="e" style="--c:var(--cyan)" data-k="0">我係澳門中學數學老師，對象係高中學生。</span><span class="e" style="--c:var(--blue)" data-k="1">學生識畫兩條直線，但容易揀到違反其中一個限制嘅頂點。</span><span class="e" style="--c:var(--violet)" data-k="2">請做 40 分鐘白板互動網頁（設四階段流程）：畀學生先估最佳頂點，再拖動限制線；同步更新可行域、頂點座標同目標值。</span><span class="e" style="--c:var(--pink)" data-k="3">繁體中文、單檔離線、大字大掣、唔使登入。</span></p>
+      <div class="keys" data-flash-group="goodtxt">
+        <span style="--c:var(--cyan)" data-k="0">① 身份同對象</span><span style="--c:var(--blue)" data-k="1">② 目的</span><span style="--c:var(--violet)" data-k="2">③ 形式</span><span style="--c:var(--pink)" data-k="3">④ 限制</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 WHY (NEW!) -->
+<section class="slide" data-title="點解咁講會有效？(WHY)" data-why>
+  <div class="tag">複製之前 · 先明個 WHY</div>
+  <div class="kicker">唔係背公式，而係明白背後原理</div>
+  <h2>點解咁講會<span class="grad">有效</span>？</h2>
+  <div class="glass why-bar">
+    <div class="why-head">
+      <span id="whyDesc">唔講清楚時，AI 要喺幾百萬種可能入面盲估——撳下面每張卡，睇佢點樣幫 AI 刪走錯嘅選項：</span>
+      <b id="whyPct">盲估空間：100%</b>
+    </div>
+    <div class="why-track"><div class="why-fill" id="whyFill"></div></div>
+  </div>
+  <div class="why-grid" id="whyGrid">
+    <button class="why-card" style="--c:var(--cyan)" data-w="0" type="button">
+      <span class="wn">1</span><strong>身份同對象</strong>
+      <p>鎖定學生程度、學科用語同澳門基力，唔會出太淺嘅小學圖畫，亦唔會變大學微積分。</p>
+      <small>刪走：錯年級、錯難度</small>
+    </button>
+    <button class="why-card" style="--c:var(--blue)" data-w="1" type="button">
+      <span class="wn">2</span><strong>教學目的</strong>
+      <p>話佢知呢堂要「拆解原理」、「捉錯題」定「分層練習」，AI 先識設計啱用嘅學習動作。</p>
+      <small>刪走：純背書選擇題</small>
+    </button>
+    <button class="why-card" style="--c:var(--violet)" data-w="2" type="button">
+      <span class="wn">3</span><strong>互動形式</strong>
+      <p>指明係白板拉桿、可行域、螢光筆定詞卡，AI 就唔會只吐一大段靜態文字畀你。</p>
+      <small>刪走：死板文字網頁</small>
+    </button>
+    <button class="why-card" style="--c:var(--pink)" data-w="3" type="button">
+      <span class="wn">4</span><strong>課室限制</strong>
+      <p>先講明繁體、大字、免登入、單檔離線，直接避開學校電腦開唔到、後排睇唔到嘅地雷。</p>
+      <small>刪走：簡體、細字、要登入</small>
+    </button>
+    <button class="why-card" style="--c:var(--green)" data-w="4" type="button">
+      <span class="wn">5</span><strong>具體回饋</strong>
+      <p>第一版 70 分已經好勁，講清楚邊度改、其他不變，兩輪就由「似樣」變成「真係上得堂」。</p>
+      <small>刪走：重頭推倒重來</small>
+    </button>
+  </div>
+</section>
+
+<!-- 9 LOGIC NOT SPELL (NEW!) -->
+<section class="slide" data-title="唔使背咒語！自己打一樣得">
+  <div class="tag">複製之前 · 解除迷思</div>
+  <div class="kicker">老師最常問：我唔跟範本字眼，自己用口語打得唔得？</div>
+  <h2>用字唔係咒語，<span class="grad">邏輯</span>先係關鍵</h2>
+  <div class="vs even" id="compareBox">
+    <div class="glass good f">
+      <h3><svg class="i"><use href="#ic-note"/></svg> 範本寫法（整齊書面語）</h3>
+      <p class="goodtxt"><span class="e" style="--c:var(--cyan)" data-k="0">我係澳門中學數學老師，對象係高中學生。</span><span class="e" style="--c:var(--blue)" data-k="1">學生識畫兩條直線，但容易揀到違反其中一個限制嘅頂點。</span><span class="e" style="--c:var(--violet)" data-k="2">請做 40 分鐘白板單檔 HTML：畀學生先估最佳頂點，再拖動限制線；同步更新可行域、頂點座標同目標值。</span><span class="e" style="--c:var(--pink)" data-k="3">繁體中文、大字大掣、免登入離線可用。</span></p>
+    </div>
+    <div class="glass casual f">
+      <h3><svg class="i"><use href="#ic-chat"/></svg> 自己把口講（廣東話口語）</h3>
+      <p class="goodtxt"><span class="e" style="--c:var(--cyan)" data-k="0">我教緊高中數學，班學生識睇直線圖，</span><span class="e" style="--c:var(--blue)" data-k="1">但成日漏睇一個限制，揀到可行域外面嘅點。</span><span class="e" style="--c:var(--violet)" data-k="2">幫我整頁喺電子白板用嘅網頁，左邊可以郁條限制線，右邊見到每個頂點同目標值，畀佢哋先估再驗證。</span><span class="e" style="--c:var(--pink)" data-k="3">字要夠大後排睇到，用繁體，唔使上網登入。</span></p>
+    </div>
+  </div>
+  <div class="keys" data-flash-group="compareBox" style="margin-top:0">
+    <span style="--c:var(--cyan)" data-k="0">① 對象（對照兩邊）</span><span style="--c:var(--blue)" data-k="1">② 目的</span><span style="--c:var(--violet)" data-k="2">③ 形式</span><span style="--c:var(--pink)" data-k="3">④ 限制</span>
+  </div>
+  <p class="glass warn f"><svg class="i"><use href="#ic-bulb"/></svg> <b>範本係拐杖，唔係規矩</b>：就算你唔係一次過打晒一段，而係好似平時同同事傾偈咁<b>分兩三句慢慢補充</b>，只要對話入面有齊呢個邏輯，AI 一樣做出同樣質素！</p>
+</section>
+
+<!-- 10 FEEDBACK -->
+<section class="slide" data-title="具體回饋">
+  <div class="kicker">第一版唔滿意？好正常。重點係點樣講。</div>
+  <h2>回饋要<span class="grad">具體</span></h2>
+  <div class="fb">
+    <div class="glass bad f"><h3><svg class="i"><use href="#ic-xcircle"/></svg> 無效回饋</h3><p class="say">「唔夠專業，改靚啲。」</p><p class="say">「唔啱中學用，再整過。」</p><ul><li>AI 唔知邊度唔啱用</li><li>重頭整，原本好用嘅圖形都冇埋</li></ul></div>
+    <div class="glass good f"><h3><svg class="i"><use href="#ic-checkcircle"/></svg> 具體回饋</h3><p class="say">「每個頂點旁邊寫返座標。揀完先揭目標值，數字放大，畀後排睇清。<span class="hl">拖線操作照舊。</span>」</p><ul><li><b>邊度</b>：頂點標籤、目標值、字體</li><li><b>點解</b>：後排睇清、睇清每個頂點嘅收益</li><li><b>改做點</b>：先估頂點，再揭數值</li><li><b>保護好嘅部分</b>：拖線操作照舊</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 TRAPS -->
+<section class="slide" data-title="六個常見陷阱">
+  <div class="kicker">撳卡揭曉</div>
+  <h2>老師最易中嘅六個陷阱</h2>
+  <div class="traps">
+    <div class="trap"><div class="fr"><b><svg class="i"><use href="#ic-cloud"/></svg></b><strong>太短太模糊</strong></div><div class="bk"><p>「整個英文時態練習」——初中定職技？邊幾個 tense？白板定功課？<br><b>→ 交代清楚五要素邏輯</b></p></div></div>
+    <div class="trap"><div class="fr"><b><svg class="i"><use href="#ic-backpack"/></svg></b><strong>一次過要晒</strong></div><div class="bk"><p>課文、動畫、分組積分、自動批改一次過要，結果樣樣半桶水。<br><b>→ 先整核心骨架，再逐樣加</b></p></div></div>
+    <div class="trap"><div class="fr"><b><svg class="i"><use href="#ic-silent"/></svg></b><strong>只講感覺</strong></div><div class="bk"><p>「唔夠好」「怪怪哋」——AI 唔知你指邊個位。<br><b>→ 講邊度、點解、改做點</b></p></div></div>
+    <div class="trap"><div class="fr"><b><svg class="i"><use href="#ic-hide"/></svg></b><strong>唔檢查就用</strong></div><div class="bk"><p>AI 會出錯：公式推導、文法例外、澳門本地用語或數據。<br><b>→ 老師係最後把關嘅人</b></p></div></div>
+    <div class="trap"><div class="fr"><b><svg class="i"><use href="#ic-flag"/></svg></b><strong>出錯就放棄</strong></div><div class="bk"><p>按鈕撳唔郁、版面走位，直接話佢知邊度出事，佢通常改得返。<br><b>→ 回饋兩三輪，好正常</b></p></div></div>
+    <div class="trap"><div class="fr"><b><svg class="i"><use href="#ic-brain"/></svg></b><strong>以為佢記得你</strong></div><div class="bk"><p>開新對話，佢就唔記得你教邊科、用咩課室設備。<br><b>→ 新對話記得重新交代背景</b></p></div></div>
+  </div>
+</section>
+
+<!-- 12 WORD CLOUD -->
+<section class="slide" data-title="中學老師嘅教學諗法" data-cloud>
+  <div class="kicker">從問卷需求出發</div>
+  <h2>中學老師<span class="grad">想解決</span>嘅課堂難題</h2>
+  <div class="cloud" id="cloud"></div>
+  <p class="lead f" style="font-size:1.25em">大字係 12 個中學／特教示範教具（撳大字可直接試玩），細字係大家最關心嘅教學關鍵詞。</p>
+</section>
+
+<!-- 13 SHOWCASE -->
+<section class="slide" data-title="12 個真係用得嘅中學教具" data-wall>
+  <div class="tag">示範</div>
+  <div class="wall-head">
+    <div>
+      <div class="kicker">每個教件，都對應真實 40 分鐘中學課</div>
+      <h2><span class="grad">12 個中學／特教示範教具</span></h2>
+    </div>
+    <div class="wall-tabs" id="wallTabs">
+      <button class="btn tab on" type="button" data-grp="A">第一組：文史地・特教 (6)</button>
+      <button class="btn tab" type="button" data-grp="B">第二組：數理・資訊・家政 (6)</button>
+    </div>
+  </div>
+  <div class="wall" id="wall"></div>
+  <p class="lead" style="font-size:1.2em">撳任何一張卡即場試玩 · 唔使登入、單檔離線 · <span class="hl">複製 Prompt 入 Gemini Chat／Work，再改成自己班嘅課題</span></p>
+</section>
+
+<!-- 14 GEMINI -->
+<section class="slide" data-title="用 Gemini 製作教件">
+  <div class="kicker">實作工具：Google Gemini</div>
+  <h2>用 Gemini 製作教件</h2>
+  <div class="gsteps">
+    <div class="glass gs f"><span class="ic"><svg class="i"><use href="#ic-globe"/></svg></span><strong>打開 Gemini</strong><p>gemini.google.com<br>使用學校提供嘅帳戶</p></div>
+    <div class="glass gs f"><span class="ic"><svg class="i"><use href="#ic-image"/></svg></span><strong>揀對話或 Canvas</strong><p>輸入框下面有 Canvas 可直接預覽；對話模式就要求完整 HTML</p></div>
+    <div class="glass gs f"><span class="ic"><svg class="i"><use href="#ic-note"/></svg></span><strong>講清五要素</strong><p>自己打口語，或者複製例子改課題都得</p></div>
+    <div class="glass gs f"><span class="ic"><svg class="i"><use href="#ic-play"/></svg></span><strong>即時試玩</strong><p>用 Canvas 預覽或打開 HTML<br>用學生視角逐個掣試</p></div>
+    <div class="glass gs f"><span class="ic"><svg class="i"><use href="#ic-loop"/></svg></span><strong>具體回饋</strong><p>邊度、點解、改做點<br>保護好嘅部分，改兩三輪</p></div>
+    <div class="glass gs f"><span class="ic"><svg class="i"><use href="#ic-save"/></svg></span><strong>存成 HTML</strong><p>下載或複製代碼存檔<br>帶返課室白板直接開</p></div>
+  </div>
+  <p class="glass warn f"><svg class="i"><use href="#ic-bulb"/></svg> 學生<b>唔使登入</b>：Gemini 係老師嘅備課工具；課室開嘅係你存好嘅單一 HTML 檔，冇網、冇帳戶都用得。</p>
+</section>
+
+<!-- 15 HANDS-ON QR -->
+<section class="slide" data-title="實作：揀課題同 Prompt">
+  <div class="tag">實作</div>
+  <div class="kicker">兩條路任揀：自己打定改範例都得</div>
+  <h2>實作：<span class="grad">揀課題同 Prompt</span></h2>
+  <div class="row" style="gap:3vw;align-items:center;flex-wrap:nowrap">
+    <div class="glass qrcard"><div><strong>中學示範教件</strong><p>先試玩，再揀一份 Prompt。</p><a class="btn" href="index.html" target="_blank" rel="noopener">打開教件庫 ↗</a></div></div>
+    <div class="steps" style="grid-template-columns:1fr;gap:1.2vh;flex:1">
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>1</b><p><strong>先揀一個真實課題</strong>：諗下下星期堂上最想解決嘅教學位</p></div>
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>2</b><p><strong>揀你順手嘅起手式</strong>：直接用<strong>自己把口打</strong>（跟足對象／目的／形式／限制），或者到教件庫<strong>複製範例改自己課題</strong></p></div>
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>3</b><p>打開 <strong>Gemini Chat／Work</strong>，生成第一版後<strong>至少做兩輪具體回饋</strong></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 CLASSROOM SHARING -->
+<section class="slide" data-title="展示作品，即場討論">
+  <div class="tag">實作 · 交流</div>
+  <h2>打開你嘅教件，<span class="grad">畀同科老師試一題</span></h2>
+  <div class="steps">
+    <div class="glass step f"><b>1</b><p><strong>揀一個操作</strong><br>將生成嘅 HTML 存喺電腦，或者打開 Gemini Canvas 預覽。</p></div>
+    <div class="glass step f"><b>2</b><p><strong>請拍檔做學生</strong><br>先請佢估，再試一個錯答案，一齊睇教件畀咩提示。</p></div>
+    <div class="glass step f"><b>3</b><p><strong>即場改一句</strong><br>將卡住嘅位置寫成第二輪 Prompt，再請拍檔試同一題。</p></div>
+  </div>
+</section>
+<!-- 17 SHARE -->
+<section class="slide" data-title="分享：第一版 vs 改良版">
+  <div class="tag">分享</div>
+  <div class="kicker">分享時間</div>
+  <h2>第一版 <span class="hl">→</span> 改良版</h2>
+  <div class="steps">
+    <div class="glass step f"><b>1</b><strong style="font-size:1.55em">打開第一版</strong><p>你點樣同 AI 交代背景？<br>AI 第一版估錯或漏咗啲乜？</p></div>
+    <div class="glass step f"><b>2</b><strong style="font-size:1.55em">講你嘅回饋</strong><p>你用咗邊句具體回饋？<br>邊一句改動最明顯？</p></div>
+    <div class="glass step f"><b>3</b><strong style="font-size:1.55em">打開改良版</strong><p>差別喺邊？<br>下星期點樣放入 40 分鐘課堂？</p></div>
+  </div>
+</section>
+
+<!-- 18 TAKEAWAYS -->
+<section class="slide" data-title="帶走三句">
+  <div class="tag">總結</div>
+  <div class="kicker">今日帶走三句</div>
+  <div class="take">
+    <div class="f"><b>1</b><span>AI 係<span class="grad">同事</span>，唔係魔法。<span class="hl">用字唔係咒語</span>，講清楚邏輯先係關鍵。</span></div>
+    <div class="f"><b>2</b><span>交代<span class="hl">對象、目的、形式、限制</span>，再一步步<span class="hl">具體回饋</span>。</span></div>
+    <div class="f"><b>3</b><span>老師係最後把關嘅人：<span class="hl">試玩、核對知識點</span>，先帶入課室。</span></div>
+  </div>
+  <p class="lead f" style="font-size:1.35em">溝通邏輯係跨平台通用嘅：Gemini、ChatGPT、Claude、DeepSeek 都一樣有效。</p>
+</section>
+
+<!-- 19 SKILL -->
+<section class="slide" data-title="將 Prompt 變成你嘅教材 SKILL">
+  <div class="tag">帶得走</div>
+  <div class="kicker">一次寫好邏輯，次次出新教具</div>
+  <h2>將有效邏輯，<span class="grad">變成你嘅 SKILL</span></h2>
+  <div class="row" style="gap:3vw;align-items:stretch;flex-wrap:nowrap">
+    <div class="steps" style="grid-template-columns:1fr;gap:1.2vh;flex:1">
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>1</b><p><strong>揀一個你今日改到最滿意嘅對話</strong>（無論係自己打定改範例）</p></div>
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>2</b><p>叫 AI：<strong>「將我剛才嘅要求整理成可重用嘅 SKILL」</strong>，把課題變成填空位</p></div>
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>3</b><p>存成 <strong>Gemini Gem / GPT / Claude Skill</strong>，保留你學科嘅風格同課室限制</p></div>
+      <div class="glass step f" style="flex-direction:row;align-items:center;gap:1em"><b>4</b><p><strong>下次備課只填【課題】【年級】</strong>，整出符合你課堂節奏嘅初稿</p></div>
+    </div>
+    <div class="glass f" style="flex:1;padding:1.2em 1.4em;font-size:.95em;line-height:1.65;text-align:left">
+      <strong style="color:var(--amber)">中學科教材 SKILL 骨架</strong><br>
+      <b>名稱：</b>我嘅 40 分鐘白板教具生成器<br>
+      <b>填空：</b>【科目】【年級】【課題】【常見錯處】<br>
+      <b>對象：</b>澳門中學【年級】學生，對齊基本學力要求<br>
+      <b>目的：</b>支援 40 分鐘（導入→探索→實作→總結）<br>
+      <b>形式：</b>單一 HTML 檔，電子白板觸控大掣<br>
+      <b>限制：</b>繁體中文、大字、免登入、離線開得<br>
+      <b>檢查：</b>做完先列出自己假設咗啲乜，方便我微調
+    </div>
+  </div>
+</section>
+
+<!-- 20 END -->
+<section class="slide title" data-title="多謝">
+  <div class="floaty"><svg xmlns="http://www.w3.org/2000/svg" class="hero-art" viewBox="0 0 480 320" role="img" aria-labelledby="art-tools-title art-tools-desc"><title id="art-tools-title">帶返課室嘅教件</title><desc id="art-tools-desc">三張可以繼續修改嘅教材卡：閱讀證據、座標圖同電路圖。</desc><rect width="480" height="320" rx="24" fill="#1d3348"/><circle cx="420" cy="36" r="171" fill="#23445b"/><path d="M0 255Q200 210 480 260V320H0Z" fill="#315568"/><g id="reading" transform="translate(51 78) rotate(-10 72 83)"><rect width="149" height="174" rx="10" fill="#f0be93"/><path d="M23 39h88m-88 22h105m-105 22h74m-74 22h97" stroke="#774f45" stroke-width="7" stroke-linecap="round"/><path d="M23 92h66" stroke="#fbdb67" stroke-width="7"/></g><g id="axes" transform="translate(164 49)"><rect width="154" height="187" rx="11" fill="#c6e1c7"/><path d="M20 139h115m-90 22V30" stroke="#426c68" stroke-width="4"/><path d="M28 115q42-117 100 7" fill="none" stroke="#2a776f" stroke-width="6"/><circle cx="86" cy="66" r="7" fill="#b16e42"/></g><g id="circuit" transform="translate(302 95) rotate(9 60 72)"><rect width="133" height="150" rx="11" fill="#e8ce91"/><path d="M29 47h29m17 0h32v63H27V47m30-7v17m16-23v29" fill="none" stroke="#6b5541" stroke-width="4"/><circle cx="68" cy="109" r="16" fill="#fff2bb" stroke="#6b5541" stroke-width="4"/><path d="M57 99l22 20m-22 0l22-20" stroke="#a05640" stroke-width="3"/></g></svg></div>
+  <h1 style="font-size:7.6em"><span class="grad">多謝！</span></h1>
+  <p class="lead">有問題，隨時問 <svg class="i"><use href="#ic-heart"/></svg></p>
+  <div class="glass qrcard sm">
+        <div>
+      <strong>中學培訓示範庫</strong>
+      <p>20 個單檔離線中學／特教教具<br>附每個教具嘅「無效 vs 有效 Prompt」同第二輪回饋</p>
+      <div style="margin-top:1em"><a class="btn" href="index.html" target="_blank" style="text-decoration:none"><svg class="i"><use href="#ic-folder"/></svg> 打開中學教具庫</a></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- overlays -->
+<div class="reveal" id="reveal">
+  <svg id="pic1" viewBox="0 0 800 500" style="display:none">
+    <rect x="0" y="0" width="800" height="500" fill="#FFFDF7"/>
+    <circle cx="640" cy="110" r="60" fill="#FFC14D"/>
+    <rect x="200" y="230" width="260" height="190" fill="#6E9BFF" stroke="#1F2A44" stroke-width="8"/>
+    <polygon points="180,235 330,120 480,235" fill="#FF6F9F" stroke="#1F2A44" stroke-width="8"/>
+    <rect x="300" y="330" width="60" height="90" fill="#FFFDF7" stroke="#1F2A44" stroke-width="8"/>
+    <line x1="0" y1="420" x2="800" y2="420" stroke="#1F2A44" stroke-width="8"/>
+  </svg>
+  <svg id="pic2" viewBox="0 0 800 500" style="display:none">
+    <rect x="0" y="0" width="800" height="500" fill="#FFFDF7"/>
+    <circle cx="150" cy="120" r="55" fill="none" stroke="#1F2A44" stroke-width="8"/>
+    <rect x="320" y="70" width="160" height="160" fill="#3DDC97" stroke="#1F2A44" stroke-width="8" transform="rotate(15 400 150)"/>
+    <polygon points="620,60 700,220 540,220" fill="#FFC14D" stroke="#1F2A44" stroke-width="8"/>
+    <path d="M90 380 Q 250 280 400 380 T 710 380" fill="none" stroke="#6E9BFF" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="400" cy="380" r="22" fill="#FF6F9F" stroke="#1F2A44" stroke-width="6"/>
+  </svg>
+  <p>B 唔好望！ · 撳任何位置關閉</p>
+</div>
+
+<div class="viewer" id="viewer">
+  <header>
+    <h3 id="vt"></h3>
+    <q id="vq"></q>
+    <button class="btn ghost" id="vcp" type="button"><svg class="i"><use href="#ic-clipboard"/></svg> 複製 Prompt</button>
+    <a class="btn ghost" id="vopen" target="_blank" style="text-decoration:none"><svg class="i"><use href="#ic-ext"/></svg> 新分頁</a>
+    <button class="btn" id="vclose" type="button"><svg class="i"><use href="#ic-x"/></svg> 關閉</button>
+  </header>
+  <iframe id="vframe" title="教具" allow="microphone; autoplay"></iframe>
+</div>
+
+
+<div class="overview" id="overview"><h3>全部投影片 <small style="color:var(--ink-3);font-weight:500">（O 鍵開關）</small></h3><div class="ov" id="ov"></div></div>
+
+<div class="navzone l" id="navl" title="上一頁"></div><div class="navzone r" id="navr" title="下一頁"></div>
+<div class="progress" id="progress"></div>
+<div class="hud"><span id="pageno">1 / 20</span><button id="bov" type="button"><svg class="i"><use href="#ic-grid"/></svg> 總覽</button><button id="bfs" type="button"><svg class="i"><use href="#ic-expand"/></svg> 全螢幕</button></div>
+
+<script type="application/json" id="promptLibrary">
+{
+  "A2-英文職技情境對話": "我喺澳門教準備參加實習嘅職技英文班，想喺電子白板同全班用「職技與生活情境對話演練板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n畀職技學生練習招呼、澄清同回應，逐步撤走英文提示，最後可以同拍檔完成一段對話。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 用酒店接待、茶座點餐、澳門問路、實習面試四個情境做切換。每個先並排生硬同得體講法，問全班改咗邊個字，語氣有咩分別。\n2. 畫出兩位角色，以交替對話框排四句。每句有英文、中文意思、英式朗讀，可逐句或連續播放。切換場景要停止上一段播放。\n3. 同一組對話有三種支援：顯示全句；將指定詞組留空，點先揭曉；只留中文情境提示。「全部揭曉」畀老師核對；由第 1–6 組抽一組上台分角色講。\n4. 列出所選情境嘅實用句同自評，包括禮貌開場、關鍵詞發音、眼神交流、根據中文完成對答。讓學生返回重演。\n\n【請用以下教材製作】\n澳門酒店前台辦理入住（Hotel Check-in）。方括號係挖空位置：\nA　Good afternoon! Welcome to Macao Harbour Hotel. [How may I help you] today?\nB　Hello, I have a [reservation] under the name David Wong for two nights.\nA　Certainly, Mr. Wong. May I see your [passport or ID card], please?\nB　Sure, here it is. By the way, [what time is breakfast] served?\n\n澳葡特色茶座點餐（Café Ordering）。方括號係挖空位置：\nA　Welcome! Are you [ready to order], or would you like a few more minutes?\nB　I'd like two [Portuguese egg tarts] and an iced milk tea, please.\nA　No problem. Would you like [less sugar] or regular sweetness for your tea?\nB　Less sugar, please. Could I also [pay by mobile payment]?\n\n澳門街頭問路指引（Asking Directions in Macao）。方括號係挖空位置：\nB　Excuse me, could you tell me [how to get to] the Ruins of St. Paul's?\nA　Of course! [Go straight ahead] for two blocks and turn left at Senado Square.\nB　Thank you! [How long does it take] to walk there from here?\nA　It takes about [ten minutes on foot]. Just follow the brown tourist signs.\n\n職技學生實習面試（Internship Interview）。方括號係挖空位置：\nA　Good morning! Could you briefly [introduce yourself] and your major?\nB　Good morning! I'm a Form 5 student studying [IT and Digital Media] in Macao.\nA　Great! What do you think is your [biggest strength] in a team?\nB　I am [organized and eager to learn], and I always communicate clearly with teammates.\n\n【白板、圖片同聲音】\n背景 #FAF9F6、文字 #1B2A4A、主色 #1B2A4A、重點 #C85A32。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫酒店接待櫃枱、職員同客人，點說話角色時突出該人同對話框；前台、人物、對白各自一組可編輯。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n英語對話、例句同課文用自然英式英語；活動指引用粵語。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n用酒店例子轉去挖空，確認收埋 How may I help you，撳開先見到原句；轉場後顯示新角色。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「看情境」顯示「客人走近酒店櫃枱，接待員先開口。」；「向客人問好」顯示「Good afternoon!」；「詢問需要」顯示「How may I help you today?」。\n本課兩句粵語導入稿：「有客人行到酒店櫃枱，你第一句會點樣同佢打招呼？」 「揀一個情境，先聽一次對話。之後同同學各自揀一個角色，試吓唔望提示講一次。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "A3-英文閱讀找證據白板": "我喺澳門教初中英文閱讀班，想喺電子白板同全班用「閱讀理解「找證據」螢光筆白板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n學生要用一個原文句子支持一個答案，並講得出題目同文章邊兩個詞意思相近。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 兩個頁籤分別係 Macao’s Green Transport 同 AI & Student Study Habits。先用返學交通或溫習習慣發問，每篇設四個核心詞彙供英式跟讀。\n2. 用七句有編號嘅英文短文做白板主區；點一句就高亮並可聽單句，亦可讀全文。中文生字提示可收起。教師示範由疑問詞搵關鍵字，再回到原句核實。\n3. 每篇四題。左篇章、右題目，先點證據句，再選 A–D，最後核對。黃色標已揀、綠色標已驗證。分清「證據啱但選項錯」「答案啱但證據錯」及兩者皆錯，保留原文畀人重試。\n4. 按題號列出證據句同解釋，顯示本篇進度，離堂問一個開放問題。英文原文保留喺畫面；課堂上毋須輸入個人資料。\n\n【請用以下教材製作】\nMacao's Green Transport（課堂閱讀材料）\n1. As one of the most densely populated cities in the world, Macao faces heavy traffic every morning.\n2. To cut carbon emissions, the government has replaced hundreds of diesel buses with electric and hybrid models since 2020.\n3. The Light Rapid Transit (LRT) now links Taipa, Cotai, and Barra, helping commuters avoid road jams across the bridges.\n4. In addition, shaded pedestrian walkways with lifts allow students and elderly residents to walk safely in hot weather.\n5. Local schools also encourage teenagers to take public transport instead of private cars by offering green-travel challenges.\n6. Although parking spaces remain limited, many families agree that cleaner air makes the city much more comfortable.\n7. Transport experts believe that combining clean buses, rail lines, and safe footpaths is the key to a greener Macao.\nQ1. Why has the government replaced diesel buses with electric and hybrid models? → 第2句，答案 To reduce carbon emissions\nQ2. How does the Light Rapid Transit (LRT) help daily commuters? → 第3句，答案 It helps them avoid traffic jams across the bridges\nQ3. What makes walking easier for students and elderly residents in hot weather? → 第4句，答案 Shaded pedestrian walkways with lifts\nQ4. According to transport experts, what is the key to a greener Macao? → 第7句，答案 Combining clean buses, rail lines, and safe footpaths\n\nAI & Student Study Habits（課堂閱讀材料）\n1. Over the past two years, AI study tools have become common among secondary students around the world.\n2. Many learners use AI to summarize long articles, check grammar mistakes, or practise English conversation after class.\n3. A recent school survey showed that students who ask AI for step-by-step hints understand Maths problems better.\n4. However, teachers warn that copying full essays directly from AI stops students from building critical thinking skills.\n5. AI systems can also produce inaccurate dates or fake sources, so students must verify facts with trusted textbooks.\n6. To guide responsible use, several schools now ask students to attach a short reflection explaining how they used AI.\n7. When used as a patient tutor rather than a shortcut, AI can make independent learning more effective.\nQ1. According to the survey, which habit helps students understand Maths better? → 第3句，答案 Asking AI for step-by-step hints\nQ2. What is teachers' main worry when students copy full essays from AI? → 第4句，答案 It stops them from developing critical thinking skills\nQ3. Why should students still check AI answers against trusted textbooks? → 第5句，答案 AI can generate inaccurate dates or fake sources\nQ4. How are some schools encouraging responsible AI use in assignments? → 第6句，答案 By asking students to add a short reflection on how they used AI\n\n【白板、圖片同聲音】\n背景 #FAF9F6、文字 #1B2A4A、主色 #1B2A4A、重點 #C85A32。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫澳門巴士同文字證據卡；先圈題目關鍵詞，再逐步高亮支持答案嘅原句，顯示 cut／reduce 嘅關係。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n英語對話、例句同課文用自然英式英語；活動指引用粵語。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n交通篇第 1 題正解係 reduce carbon emissions，證據係第 2 句。試揀同一答案配錯句，唔應當成完成。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「讀問題」顯示「Why has the government replaced diesel buses?」；「圈出 Why」顯示「Why 問的是原因。請找出原文表示目的的片語。」；「標出證據」顯示「To cut carbon emissions 對應選項 To reduce carbon emissions。」。\n本課兩句粵語導入稿：「睇英文文章嗰陣，有邊一句幫你搵到答案？」 「先睇問題，再喺文章入面揀一句做證據。讀出嗰句，講下邊個字幫到你。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "A5-中文寫作結構積木": "我喺澳門教中學中文寫作班，想喺電子白板同全班用「議論文／實用文「結構積木」寫作板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n學生可以排出一篇議論文嘅五段結構，亦能指出病段入面第一句需要修改嘅地方。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 以「中學生應否帶手機回校」做立場投票，包括有限度容許、全面禁止、自由攜帶。每票更新票數，請學生先講一個支持理由。\n2. 將五張段落卡打亂。點左邊卡放入右邊五個槽位，可取回、重新洗牌、核對、朗讀整篇。引論、兩段論據、讓步反駁、結論各有作用。切換高／中／低提示，分別見句式開頭、關鍵詞或構思問題。\n3. 病段診所有三個病例：運動好處一段突然講限量波鞋；閱讀好處論據不足；致校長建議書用語失當。逐句點選，揀中先顯示診斷同改寫，揀錯提供方向。\n4. 重溫五段口訣，再用可打勾自檢表檢查立場、例證、反方回應同收結。顯示病段完成進度。\n\n【請用以下教材製作】\n五塊打亂前嘅段落：\n引論／中心論點　現今科技普及，不少中學生每天都會攜帶智能手機回校。然而，校園是專心求學的地方，我認為學校應「有限度容許」學生帶手機回校，而非一刀切禁止或完全放任。\n分論點一＋論據　首先，容許帶手機有助保障學生安全及方便家校聯絡。澳門不少中學生放學後需乘搭巴士跨區補習或參加活動，若遇上掛風球或交通延誤，學生可即時聯絡家長報平安。\n分論點二＋論據　其次，在老師指導下，手機亦能成為有效的輔助學習工具。例如在中文科搜集時事資料，或於英文科查閱生字讀音，善用科技能提升課堂互動與自學效率。\n反駁／讓步　誠然，反對者擔心學生上課時偷玩遊戲或沉迷社交媒體，影響專注力。不過，這可透過校規解決——例如規定上課前統一關機並存入儲物櫃，違規才作跟進，無須因噎廢食。\n結論　總括而言，手機本身並無對錯，關鍵在於如何規管與善用。只要校方訂立清晰的「課堂收機、放學使用」守則，既能照顧聯絡需要，又能培養中學生的自律精神。\n\n三個病例嘅定位：\n題目：談中學生多做運動的好處；要改嘅原句：「另外，我上星期在議事亭前地見到一對限量版波鞋非常靚，售價要千二元澳門元，很多同學都想買。」\n題目：養成課外閱讀習慣的重要性；要改嘅原句：「例如我表哥上年買了十本漫畫書，整齊地放滿了房間的書架，週末還叫我去他家看。」\n題目：致校長的建議書——增設午間閱讀角；要改嘅原句：「喂校長，你快啲撥錢買多啲新書同梳化啦，唔好咁孤寒，我哋全班都等緊用！」\n\n【白板、圖片同聲音】\n背景 #FBF8F1、文字 #1E2B3A、主色 #1E2B3A、重點 #B83B3B。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫校園手機情境同可重組論證卡，先呈現立場，再逐步連出理由同例證。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n用自然廣東話導航。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n揀波鞋嗰句應該睇到離題原因同一段緊扣運動好處嘅改寫；切高低提示唔應打亂已排嘅段落。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「讀立場」顯示「示例立場是「可有條件帶手機回校」。你也可以持不同立場。」；「補理由」顯示「理由回答「為甚麼我這樣主張」。」；「舉例證」顯示「例子要具體，並能說明上一層的理由。」。\n本課兩句粵語導入稿：「中學生帶手機返學，你贊成定反對？試講一個理由。」 「揀一段最適合做開頭嘅文字。再排好其餘幾段，睇下每個理由有冇例子支持。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "A6-特教IEP三層工作紙": "我喺澳門教需要圖像、讀音同句式支援嘅中學特教小班，想喺電子白板同全班用「IEP 一鍵三層工作紙與配對白板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n用同一套澳門社區圖，畀唔同支援需要嘅學生由辨認地點去到組句；白板練完可以印對應工作紙。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 用六張簡潔 SVG 地點圖卡做點名，逐張撳可聽廣東話名稱，先叫學生指出平日返學會經過嘅地方。\n2. 同主題提供三層。A 層先點圖，再點打亂嘅詞卡配對；B 層先選句子，再由六個社區詞語選地點填空；C 層按先後點詞卡砌短句，點上面詞卡可退回。\n3. 上台輪流答適合自己程度嘅題，圖配詞同填空各六項，組句四題。答啱加星，已完成嘅組合唔可重複取星；答錯畀具體線索再試。三層可隨時切換。\n4. 總結用三項自評。列印掣可印目前層級或一次過印齊三層 A4 工作紙，各層另起一頁，含姓名、班級或日期欄、可連線或手寫嘅空間，紙上毋須睇到網頁控制掣。\n\n【請用以下教材製作】\n六張圖：超市、巴士站、醫院、圖書館、茶餐廳、斑馬線。\n\nB 層完整題庫：\n我想買牛奶和麵包，要去＿＿。（超市）\n搭巴士返學前，我們要在＿＿排隊。（巴士站）\n身體唔舒服發燒，要去＿＿睇醫生。（醫院）\n我想借故事書返屋企睇，可以去＿＿。（圖書館）\n放學肚餓，同屋企人去＿＿食菠蘿包。（茶餐廳）\n過馬路要行＿＿，睇清楚左右冇車先行。（斑馬線）\n\nC 層依正確次序列出詞塊，再由程式打亂：\n我／去／巴士站／搭車／返學。\n過馬路／要／行／斑馬線／確保安全。\n我同媽媽／去／超市／買／新鮮生果。\n去／圖書館／睇書／要／保持安靜。\n\n【白板、圖片同聲音】\n背景 #FAF6EE、文字 #1E293B、主色 #1F7A7A、重點 #C85A5A。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫六個熟悉嘅社區地點。以站牌、巴士同等候線識別巴士站，按步將圖片、地點詞同完整句子連起。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n用自然廣東話導航。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n「我想買牛奶和麵包，要去＿＿」對應超市。C 層試砌「我／去／巴士站／搭車／返學。」；再開列印預覽核對三頁。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「看六個地點」顯示「指出你平時等巴士的地方。」；「找站牌」顯示「巴士、站牌和等候線都是線索。」；「讀句子」顯示「我去巴士站搭車返學。」。\n本課兩句粵語導入稿：「如果你想借本書返屋企睇，你會去邊度？」 「先點張圖聽一聽地方名，再搵出配對嘅詞語。揀啱之後，試吓用呢個詞講一句。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "A9-歷史中西文化與世遺史料板": "我喺澳門教初、高中歷史班，想喺電子白板同全班用「澳門歷史城區與中西文化交流史料探究板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n學生用澳門歷史城區嘅建築、碑刻同記載支持一個歷史判斷，並解釋點解同一地點要保育。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 用三張謎題揭開中西元素、媽閣名稱由來同議事亭街區。每張先問後揭，將傳說同可觀察嘅實物證據分開講。\n2. 兩個探索分頁：由媽閣至東望洋嘅示意地圖，五個地點可直接點圖或按文字選；側欄對照中西特色、用途同證據。另一頁沿五個年份睇事件、影響同史料類型。\n3. 六題分「一手與二手史料」及「世遺保育決策」，每題先畀材料、後畀選項；揀錯有線索，揀啱要解釋點解該來源適合回答該問題。題目可廣東話朗讀。\n4. 用表格串連商貿中轉港、文化交流、建築共融三個角色，每個有地點同證據。兩條離堂題分別驗收世遺價值同保育決策。\n\n【請用以下教材製作】\n地圖五站：媽閣廟、崗頂劇院與聖奧斯定堂、議事亭前地與仁慈堂、聖保祿學院遺址／大三巴、東望洋炮台與燈塔。\n\n事件節點：1557 葡人居留與海港、1594 聖保祿學院創辦、1751 《澳門記略》成書、1865 東望洋燈塔啟用、2005 列入世界文化遺產。\n\n六題材料方向：\n下列哪一項屬於研究「早期澳門海上貿易與媽祖信仰」的「一手史料」？ → 媽閣廟內現存的明清《洋船石》摩崖石刻與重修碑記\n若要考證「清代乾隆年間官府如何管理澳門及記錄當地葡人風俗」，最直接可靠的核心史料是哪一份？ → 清乾隆年間印光任、張汝霖合著的《澳門記略》\n某同學寫報告指出：「大三巴牌坊體現中西工匠合作與文化共融」。以下哪一項是最有力的實物證據？ → 巴洛克石雕立面上同時出現拉丁文聖經浮雕、中式石獅、菊花與漢字訓言\n【東望洋景觀視廊情境】發展商計劃在東望洋山腳興建超高層住宅，將遮擋由海面遠眺東望洋燈塔的歷史天際線。哪一項做法最符合世界遺產保育原則？ → 嚴格執行東望洋周邊建築限高規定，守護燈塔景觀視廊與歷史天際線\n【舊城區活化情境】議事亭前地附近一幢百年歷史騎樓建築年久失修，社區希望「既保護文物，又讓市民受惠」。下列哪個方案最平衡？ → 保留原有立面與建築結構，依專業修復後活化為社區閱讀空間或本土文創展館\n【中學生公民參與】你和同學走訪歷史城區時，發現部分遊客攀爬古砲台石牆拍照，且介紹牌文字太細。哪一項是最具建設性的跟進行動？ → 向文化部門反映並建議增設多語種友善提示牌，同時在學校策劃世遺導賞小冊子\n\n【白板、圖片同聲音】\n背景 #F9F4EA、文字 #2A1E17、主色 #8C431E、重點 #235E5B。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫大三巴立面示意，用可選標記由建築局部拉線到觀察欄，等學生指出證據再講推論。清楚標「教學示意圖」。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n用自然廣東話導航。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n研究早期媽閣信仰時，讓學生比較當時碑刻同現代教科書，解釋佢哋同所研究年代嘅距離。教學改寫須標示，唔好虛構引文。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「看立面」顯示「這是為觀察練習繪製的示意圖。」；「標出十字架」顯示「頂端有十字架，是圖中可直接觀察的特徵。」；「由觀察推論」顯示「十字架提示建築的基督宗教背景。要核實其歷史，還需要查閱史料。」。\n本課兩句粵語導入稿：「你有冇留意過，澳門嘅歷史建築入面，有啲細節同隔籬條街好唔同？」 「揀一座建築，搵一個中式或者西式嘅特徵，再用一條史料解釋你嘅睇法。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "A10-地理澳門填海與季風氣候板": "我喺澳門教初、高中地理班，想喺電子白板同全班用「澳門填海造地演變與亞熱帶季風氣候探究板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n學生用地圖同氣候圖回答澳門本地問題，分清地圖展示嘅改變、背後原因同環境代價。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 三個問題由土地面積、季風轉向同內港水浸切入，學生先預測，逐張揭曉。\n2. 用五個年份掣同滑桿控制同一幅分層地圖。保留舊海岸線作對照，以顏色標出新土地，同步更新面積、用途、發展好處與代價。標明係時期示意，規劃區同已造陸要有分別。\n3. 另一頁用 12 個月雙軸圖：藍柱雨量 mm、紅線氣溫 °C，點月份睇數值。另設夏季偏南風、冬季東北風、颱風疊加天文大潮三種剖面，風向箭嘴同內港水位跟選項變化。六題分氣候判讀、人地關係、防災決策。\n4. 表格連結填海與季風兩個主題，兩條離堂題要求講出觀察依據。問題可廣東話朗讀。用教材提供嘅歷史年份資料，圖表清楚標示「澳門地球物理氣象局，1991–2020 氣候平均值」，全年平均總雨量 1966.6 mm。\n\n【請用以下教材製作】\n地圖年份及面積（km²）：1912／11.6、1957／15.1、1986／16.9、2000／25.4、2024／33.3。\n\n雙軸圖數據（1991–2020 氣候平均值），一月至十二月：\n月均溫 °C　15.2、16.1、18.6、22.3、25.8、27.8、28.4、28.3、27.5、25.1、21.3、16.9\n月雨量 mm　34.2、43.9、80、153.5、286、373.7、290.7、331.4、227.8、75.1、39、31.3\n\n六題重點：根據澳門 12 個月氣候圖，澳門的氣溫與降雨量配合呈現甚麼最顯著特徵？、為何澳門冬季（12–2 月）雨量遠低於夏季（5–8 月）？、從 1912 年（11.6 km²）到 2024 年（約 33.3 km²），推動澳門持續百年填海造地的最核心地理原因為何？、路氹連貫填海與新城 A–E 區帶來龐大發展空間，同時亦衍生生態挑戰。以下哪項規劃最符合「城市可持續發展」原則？、在甚麼氣象與天文條件「同時疊加」時，澳門內港低窪地區發生嚴重風暴潮水浸的風險最高？、當澳門氣象局發出八號風球及「橙色／紅色風暴潮警告」時，居於內港低窪地帶的市民應採取哪項最安全的行動？\n\n【白板、圖片同聲音】\n背景 #F3F7F4、文字 #182B28、主色 #1B6B57、重點 #1D6FA5。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫澳門海岸剖面，分組畫海、陸、季風箭嘴同水位；切換天氣時用移動方向同文字說明成因。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n用自然廣東話導航。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n先點 1 月再點 7 月，兩者分別讀到溫度同雨量；切到風暴潮模式要睇到岸邊水位升高。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「看海岸」顯示「橫切面左為陸、右為海，沒有表示實際方位。」；「夏季風」顯示「夏季受海洋氣流影響，吹來的風通常較溫暖潮濕。」；「冬季風」顯示「冬季受大陸氣流影響，風通常較清涼乾燥。」。\n本課兩句粵語導入稿：「睇下地圖，氹仔同路環以前嘅海岸線，跟今日有咩唔同？」 「揀兩個年代仔細比較，再觀察季風嘅方向。試講一個沿海發展需要考慮嘅環境問題。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "B1-數學排列與組合": "你係澳門一間中學嘅高中數學老師。請為電子白板製作一個可以直接打開嘅單一 HTML 教具，介面用繁體中文，關鍵數學名詞並列英文。老師平日用 GeoGebra Classic，希望保留圖形區同代數區聯動嘅操作習慣。\n\n【教學任務】排列 permutation 與組合 combination。學生要識用「換位後，結果有冇改變？」解釋點解 nPr = nCr × r!。限定不重複選取；初始 n = 5、r = 2。\n① 暖身：畫兩張電台分工圖，用具名 SVG 人物卡顯示阿晴主持／阿朗監製，以及兩人交換職務。請全班先預測係一種定兩種分工，按選項先揭示答案。答「一種」要指出主持嗰個位換咗人。\n② 探索：左邊係可點選候選人 A 至 H 同位置槽，右邊係 n、r 滑桿、排列／組合切換、聯動算式。n 可由 2 至 8，1 ≤ r ≤ n；如果降低 n，立即移走無效選擇並修正 r。學生按字母選人、交換首兩位、撤回或清空。排列保留順序，用有序列表示；組合按字母排序，用集合表示，同時顯示實際點選次序。即使已選滿，切換模式都可以比較同一批人。請學生先預計方法數，撳揭示先顯示乘法原理及數值。五人選二時分別係 5 × 4 = 20 同 (5 × 4) ÷ 2! = 10。\n③ 挑戰：設四選二當正副班長、五選三做同級代表、四人全部入選同排隊三條題目。每條有可重試選擇及具體錯因，例如 4 × 4 重複揀同一人、60 將同一代表團嘅次序重複計算。\n④ 總結：用具名 SVG 對照表把 {A,B}、{A,C}、{B,C} 各連到兩個排列。解釋每個 r 人組合對應 r! 個排列。離堂問「五人揀三人組隊再指定隊長」同「五人排三個位置」點解分別係 30 同 60。\n【GeoGebra 延伸】探索下方設可摺疊區。根據而家嘅 n、r 產生可複製嘅兩行 GeoGebra Classic 指令。例如 n = 5、r = 2 時輸出 5! / (5 - 2)! 同 BinomialCoefficient(5, 2)。兩行要分開，附逐行貼入說明，若瀏覽器無法複製就選取文字供老師手動複製。\n【製作與交付】\n用 Gemini Chat、Gemini 工作區（Work）或 Canvas 都可跟進；直接交付完整 HTML 原始碼，CSS、JavaScript 同所有視覺圖像內嵌，雙擊檔案即可離線上課。課本插圖、示意圖、角色同圖表全部用可編輯 inline SVG；用 viewBox、title、desc 及具名 g、path、circle、line、text 等原生元素，方便之後叫 Gemini 指定改某個物件、顏色或文字。唔好將點陣圖、截圖、base64 圖片或遠端圖片包入 SVG。\n頂欄有「全螢幕」同「重新開始」，以及暖身、探索、挑戰、總結四個階段掣（data-stage 為 1 至 4）。老師自行切換，唔設倒數。按鈕可用手指或鍵盤啟動，滑桿旁加「−／＋」；1280×720 投影要睇得清，窄屏可向下捲動。重新開始要重設參數、學生選擇、答案、計分及階段；答錯可重試並收到針對性線索，同一題答對多次只計一次。\n加入兩句自然粵語導入旁白，有逐句字幕、「播放」、「暫停／繼續」同「停止」。如果隨訊息附咗示範 HTML，請沿用內嵌預錄聲軌；若暫未獲提供錄音，顯示完整朗讀稿及可加入本地聲檔嘅位置，清楚標示待配音。數學操作同離線檢視毋須登入、連網或載入 GeoGebra。\n觀察圖由老師按三步切換：「原先分工」顯示「A 做主持，B 做監製。」；「交換職務」顯示「B 做主持，A 做監製。職務有別，這是另一種排列。」；「只看成員」顯示「兩次都是 A、B 入選。只看成員，屬於同一個組合。」。\n本課兩句粵語導入稿：「班入面揀兩個同學做代表，同揀一個隊長、一個副隊長，計法會唔會一樣？」 「將兩個人嘅位置調轉，再睇結果有冇唔同。試解釋，幾時要計次序，幾時只需要揀人。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "B2-數學線性規劃": "你係澳門一間中學嘅高中數學老師。請為電子白板製作一個可以直接打開嘅單一 HTML 教具，介面用繁體中文，關鍵數學名詞並列英文。老師平日用 GeoGebra Classic，希望保留圖形區同代數區聯動嘅操作習慣。\n\n【教學任務】線性規劃 linear programming。甲、乙兩線每週分別開 x、y 小時（可分割嘅非負實數），甲最多 6 小時，乙最多 5 小時，合共最多 H 小時。收益 Z = ax + 2y。初始 H = 8、a = 3。\n① 暖身：用 SVG 畫座標軸、刻度、三條限制邊界及共同可行域。由 (6,5)、(4,4)、(2,6) 揀可行方案。每個錯項要指明違反邊個不等式。\n② 探索：仿照 GeoGebra，一邊係坐標圖，一邊係即時更新嘅限制與目標函數。容許拖動 x + y = H 上嘅控制點或用 H 滑桿（4 至 10，步長 1）平移呢條線；a 可選 1 至 4。每次重新計算矩形與半平面嘅交集多邊形，剔除重複頂點，排序後用淡色及斜線填區，禁止硬編一個永遠五頂點嘅多邊形。列出全部可行頂點，撳某一個會標出位置，顯示代入過程及過該點嘅收益等值線。學生先估再撳「揭示最高收益」。若目標函數同某邊平行而且最優，要高亮整條最優邊並列出兩端，說明其間每一點都最優。\n③ 挑戰：用 H = 8 分別考可行頂點、Z = 3x + 2y 嘅最高收益、Z = 2x + 2y 時有幾多個最優解。答「只得交點 (6,5)」指出總機時超標；答「只得兩個頂點最優」請試算中間嘅 (4,4)。\n④ 總結：逐步寫限制、列頂點、代入目標、檢查平行邊。H = 8、a = 3 時，(0,0)、(6,0)、(6,2)、(3,5)、(0,5) 收益分別係 0、18、22、19、10。a = 2 時，(3,5) 到 (6,2) 全段都係 16 元。\n【GeoGebra 延伸】探索設可摺疊區，產生可逐行貼入 GeoGebra Classic 嘅當前不等式組與所選頂點對應嘅等值線。例：(x >= 0) && (y >= 0) && (x \u003c= 6) && (y \u003c= 5) && (x + y \u003c= 8)；若所選頂點係 (6,2) 而 a = 3，第二行要係 3 * x + 2 * y = 22。一鍵複製受限時改為選取文字。\n【製作與交付】\n用 Gemini Chat、Gemini 工作區（Work）或 Canvas 都可跟進；直接交付完整 HTML 原始碼，CSS、JavaScript 同所有視覺圖像內嵌，雙擊檔案即可離線上課。課本插圖、示意圖、角色同圖表全部用可編輯 inline SVG；用 viewBox、title、desc 及具名 g、path、circle、line、text 等原生元素，方便之後叫 Gemini 指定改某個物件、顏色或文字。唔好將點陣圖、截圖、base64 圖片或遠端圖片包入 SVG。\n頂欄有「全螢幕」同「重新開始」，以及暖身、探索、挑戰、總結四個階段掣（data-stage 為 1 至 4）。老師自行切換，唔設倒數。按鈕可用手指或鍵盤啟動，滑桿旁加「−／＋」；1280×720 投影要睇得清，窄屏可向下捲動。重新開始要重設參數、學生選擇、答案、計分及階段；答錯可重試並收到針對性線索，同一題答對多次只計一次。\n加入兩句自然粵語導入旁白，有逐句字幕、「播放」、「暫停／繼續」同「停止」。如果隨訊息附咗示範 HTML，請沿用內嵌預錄聲軌；若暫未獲提供錄音，顯示完整朗讀稿及可加入本地聲檔嘅位置，清楚標示待配音。數學操作同離線檢視毋須登入、連網或載入 GeoGebra。\n觀察圖由老師按三步切換：「看限制線」顯示「甲線最多 6 小時，乙線最多 5 小時，合計最多 8 小時。」；「顯示可行域」顯示「陰影中的點同時符合三項限制，以及非負條件。」；「看最優頂點」顯示「若收益 Z = 3x + 2y，頂點 (6, 2) 給出最高收益 22 元。」。\n本課兩句粵語導入稿：「時間同物料都有限，你會點樣分配，先可以得到最大收益？」 「先搵出同時符合所有限制嘅範圍，再比較各個頂點嘅目標值，睇下邊個方案最合適。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "B3-數學圓錐曲線": "你係澳門一間中學嘅高中數學老師。請為電子白板製作一個可以直接打開嘅單一 HTML 教具，介面用繁體中文，關鍵數學名詞並列英文。老師平日用 GeoGebra Classic，希望保留圖形區同代數區聯動嘅操作習慣。\n\n【教學任務】三種圓錐曲線 conic sections。用焦點／準線及兩個焦點嘅距離，引導學生由圖形講出定義，再連到標準式。坐標兩軸用相同長度單位。\n① 暖身：一條繩兩端固定在 F₁、F₂，筆尖 P 保持繩拉緊，畫出橢圓。請學生喺「每段固定」「兩段之和固定」「差嘅絕對值固定」當中揀，再針對錯因逐個回應。\n② 探索：可切換拋物線 Parabola、橢圓 Ellipse、雙曲線 Hyperbola。用可編輯 SVG 命名焦點、曲線、量距虛線、準線、漸近線同動點。拖動橙色焦點或按滑桿改焦距；另一滑桿沿曲線移動 P。代數區即時更新方程、焦點坐標同 P 嘅位置。先邀請學生預測，再按掣顯示距離。拋物線 y² = 4px，0.5 ≤ p ≤ 2，F = (p,0)，準線 x = −p；把 P 垂直投影到準線得 D，顯示 PF = PD。橢圓固定 a = 4，1 ≤ c ≤ 3，b² = 16 − c²，兩焦距之和 = 8。雙曲線固定 a = 2，2.5 ≤ c ≤ 4，b² = c² − 4，畫出左右兩支、漸近線 y = ±(b/a)x，畀學生切換 P 所在分支；兩焦距之差絕對值 = 4。量度數值可顯示小數，約數用 ≈。\n③ 挑戰：由 y² = 8x 決定焦點；由 x²/25 + y²/9 = 1 求 c；由 x²/4 − y²/5 = 1 判斷左支嘅距離不變量。答錯要指出例如將 4p 當 p、橢圓誤用加號、把 2c 當 2a 嘅問題。\n④ 總結：並列三種標準式同距離定義。用 x²/16 + y²/12 = 1 作例題，推到 c = 2；再代 P = (0, √12)，兩段焦距各 4，所以和係 8。\n【GeoGebra 延伸】設可摺疊區，每次切曲線、拖焦點、移動 P 或換分支，都更新可逐行貼入 GeoGebra Classic 嘅方程、焦點、準線（如適用）及 P 定義。用參數式寫出 P，避免將顯示用嘅約數當作精確坐標。a=4、c=2 嘅橢圓要輸出 x^2 / 16 + y^2 / 12 = 1。按掣複製，權限受限時選取文字。\n【製作與交付】\n用 Gemini Chat、Gemini 工作區（Work）或 Canvas 都可跟進；直接交付完整 HTML 原始碼，CSS、JavaScript 同所有視覺圖像內嵌，雙擊檔案即可離線上課。課本插圖、示意圖、角色同圖表全部用可編輯 inline SVG；用 viewBox、title、desc 及具名 g、path、circle、line、text 等原生元素，方便之後叫 Gemini 指定改某個物件、顏色或文字。唔好將點陣圖、截圖、base64 圖片或遠端圖片包入 SVG。\n頂欄有「全螢幕」同「重新開始」，以及暖身、探索、挑戰、總結四個階段掣（data-stage 為 1 至 4）。老師自行切換，唔設倒數。按鈕可用手指或鍵盤啟動，滑桿旁加「−／＋」；1280×720 投影要睇得清，窄屏可向下捲動。重新開始要重設參數、學生選擇、答案、計分及階段；答錯可重試並收到針對性線索，同一題答對多次只計一次。\n加入兩句自然粵語導入旁白，有逐句字幕、「播放」、「暫停／繼續」同「停止」。如果隨訊息附咗示範 HTML，請沿用內嵌預錄聲軌；若暫未獲提供錄音，顯示完整朗讀稿及可加入本地聲檔嘅位置，清楚標示待配音。數學操作同離線檢視毋須登入、連網或載入 GeoGebra。\n觀察圖由老師按三步切換：「看固定焦點」顯示「兩個焦點固定，筆尖 P 可沿同一條橢圓移動。」；「量上端的 P」顯示「上端到兩焦點各為 5，距離和是 10。」；「量右端的 P」顯示「右端到兩焦點分別為 9 和 1，距離和仍是 10。」。\n本課兩句粵語導入稿：「想像你用一個平面切開一個圓錐。個平面斜多少少，切出嚟嘅形狀會點變？」 「觀察橢圓、拋物線同雙曲線，試下講出兩種曲線之間，一個你真係睇得到嘅分別。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "B4-科學互動電路實驗室": "我喺澳門教初中物理及職技科學班，想喺電子白板同全班用「互動電路實驗室（串並聯與歐姆定律）」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n學生可以由電路接法同錶讀數，解釋點解一盞燈熄咗另一盞仍然著，並用歐姆定律驗證估計。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 用課室一支燈壞咗、其餘仍著做預測；比較串聯同並聯兩個可能接法。\n2. 畫 SVG 電池、開關、兩盞燈及電錶；可點圖中開關，轉串／並聯，用滑桿或步進掣調電壓 3–12 V、R1 同 R2 各 2–10 Ω。同步更新迴路、電流粒子、錶讀數、總電阻及燈泡亮度。以 I²R 作燈功率示意。\n3. 用四個鎖定條件嘅虛擬故障情境，由學生讀圖、觀察燈同總電流，再選故障原因。解釋要連返開路、局部短接或支路獨立，錯咗可重試。\n4. 並排串聯與並聯嘅 R、I、V 關係；最後計兩個 6 Ω 串聯、電源 12 V 時嘅總電流。\n\n【請用以下教材製作】\n四個故障（依序）：\n現象：開關已閉合，但串聯電路中 L1 同 L2 都完全唔著，電流錶讀數 0.00 A。請問最可能發生咗咩故障？ → L1 燈泡燈絲燒斷（造成整條串聯電路斷路）\n現象：並聯電路中 L1 照常發光，但 L2 完全熄滅，總電流錶由原本 3.00 A 跌至 1.50 A。原因係咩？ → L2 支路燈泡燒斷（L1 支路不受影響）\n現象：兩盞燈泡燈絲都完好無缺，但兩盞燈都唔著、總電流錶顯示 0.00 A。邊度出問題？ → 電路開關未閉合（總電路處於斷開狀態）\n現象：串聯電路中 L2 完全唔著，但 L1 突然變得異常耀眼，總電流由 1.13 A 急升至 2.25 A！發生咗咩事？ → L2 兩端被導線直接短接（局部短路）\n\n【白板、圖片同聲音】\n背景 #F3F7F7、文字 #132A3E、主色 #0D9488、重點 #D97706。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫可見斷口嘅開關、導線、電池同燈泡；合上時以沿線移動嘅粒子示意電流，斷開就停。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n用自然廣東話導航。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n12 V、6 Ω、6 Ω 時串聯應係 1 A，並聯係 4 A，兩支路各 2 A；斷開總掣後讀數歸零。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「找斷口」顯示「開關打開，有一段空隙，燈泡熄滅。」；「合上開關」顯示「開關閉合後，電路完整，燈泡亮起。虛線沿傳統電流方向移動。」；「再次斷開」顯示「開關再次斷開，電流中止，燈泡熄滅。」。\n本課兩句粵語導入稿：「課室入面有一盞燈熄咗，點解其他燈仲可以繼續著？」 「試吓比較串聯同並聯。每次只改一樣嘢，先估燈泡會點變，再睇結果。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "B9-資訊Python編程追蹤與除錯台": "我喺澳門教初、高中入門編程班，想喺電子白板同全班用「Python 變數、條件與迴圈「逐步追蹤與除錯」白板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n學生能夠逐行追蹤 Python 變數、分支、迴圈，並用第一個錯行解釋結果點解出錯。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 先估連續寫 a=b、b=a 會點，分辨 = 同 ==，再估 range(1,5) 最後一個數。三張卡各自先問後揭。\n2. 做四個預設程式：temp 交換、成績加出勤率分支、for 累加、while 儲蓄。左邊逐行程式碼，右邊記憶體盒、追蹤表、輸出區。每按下一行先更新該步變數，條件為假嘅分支標成跳過。可換參數、重置、由老師控制播放。\n3. 六題分兩組。頭三題預測輸出，後三題先點程式中出錯行，再選修正寫法；分別考比較運算子、range 終點、while 更新計數。用預先定義嘅執行步驟表展示，唔需要線上 Python 環境。\n4. 總結順序、分支、迴圈，以及常見除錯線索。出口題問點寫 1 加到 10 嘅 range，及點同時檢查成績、出勤率。\n\n【請用以下教材製作】\n各示範可選初值：\na=10, b=25、a=88, b=33\nscore=92, att=95、score=76, att=85、score=55, att=90\nn = 4 (1加到4)、n = 5 (1加到5)\ntarget = 100、target = 150\n\n六題程式（請保留縮排）：\nQ1 · 變數暫存交換追蹤\nx = 7\ny = 12\ntemp = x\nx = y\ny = temp\nprint(x, y)\n教師核對：12 7\n\nQ2 · 選擇結構與布林運算\nscore = 78\natt = 80\nif score >= 85 and att >= 90:\n    print(\"優異\")\nelif score >= 60 and att >= 80:\n    print(\"合格\")\nelse:\n    print(\"重修\")\n教師核對：合格\n\nQ3 · for 迴圈步長（step）追蹤\ntotal = 0\nfor i in range(1, 6, 2):\n    total = total + i\nprint(total)\n教師核對：9\n\nQ4 · Debug 除錯診所（比較運算子錯誤）\nscore = 60\nif score = 60:\n    print(\"剛好及格\")\n教師核對：if score == 60:\n\nQ5 · Debug 除錯診所（差一錯誤 Off-by-one）\ntotal = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)\n教師核對：for i in range(1, 6):\n\nQ6 · Debug 除錯診所（while 死循環）\nday = 0\nsaved = 0\nwhile day \u003c 5:\n    saved = saved + 30\n    # ← [迴圈體末尾：缺少更新語句]\nprint(saved)\n教師核對：day = day + 1\n\n【白板、圖片同聲音】\n背景 #F4F6FA、文字 #111827、主色 #2563EB、重點 #D97706。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫變數記憶盒及值嘅移動方向，逐行執行時只標記該步變更嘅值，令學生可以對住程式講。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n用自然廣東話導航。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n用 a=10、b=25 嗰組單步睇 temp 先變成 10，最後 a=25、b=10。試錯行時提供線索；揀啱行先開放修正文。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「先看原值」顯示「a 是紅茶，b 是牛奶。」；「執行 a = b」顯示「讀取 b 的值，寫入 a。原先 a 的紅茶值已被覆寫。」；「執行 b = a」顯示「這時 a 已是牛奶，寫回 b 後仍是牛奶。兩行完成後，兩個值相同。」。\n本課兩句粵語導入稿：「你有一杯紅茶同一杯牛奶。如果要將兩杯飲品交換位置，你會點做？」 「喺程式追蹤表逐行記低兩個變數嘅值，搵出原本嘅資料喺邊一步畀人蓋過咗。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。",
+  "B10-家政烹調食譜換算與工序板": "我喺澳門教初中家政及職技餐飲班，想喺電子白板同全班用「烹調食譜比例換算、火候工序與營養安全白板」。請直接交付一個完整、可另存嘅 HTML 教件。喺 Gemini Chat／Work 有 Canvas 預覽時打開預覽；用一般對話就將完整 HTML 放喺一個程式碼區塊。\n\n【目的】\n學生可以將兩人食譜換成小組份量，分清總用料同每人營養，並用工序卡講出點解要按呢個次序煮。\n\n【形式與操作】\n頂部有課題、全螢幕、重新開始。四個大分頁俾老師自由轉換，放返原來嗰頁要見到該輪進度。\n1. 用兩人食譜改六人、生熟食材處理、減鹽減糖做三張暖身揭曉卡。先畀學生心算，再開用料表。\n2. 三個食譜各有六項材料、兩人基準、2／4／6／10 人掣。標示換算倍數，另設遮蓋用量畀學生先估。可切標準／健康版，並列每人營養條；切換人數改總材料，唔好將每人營養都乘大。\n3. 每個食譜有五張順序工序卡，顯示圖、動作、火候、參考烹調時間同原因，毋須啟動鐘。六條情境題分別考換算、排序同廚房安全，揀錯講明究竟係倍數、步驟定衛生問題。\n4. 用比例、火候、衛生要點同兩道出口題收結。數值附單位；營養值係示例估算，調味及烹調時間要按實物判斷。\n\n【請用以下教材製作】\n葡式免治薯仔粒，兩人用量：瘦豬肉碎（免治） 180 g、薯仔（切 1cm 粒） 150 g、洋蔥（切碎） 80 g、生抽（醬油） 1.5 茶匙（健康版 1 茶匙）、老抽＋喼汁 1 茶匙（健康版 0.5 茶匙）、植物油 2 湯匙（健康版 1 湯匙）。\n五步：① 備料與生熟分開 → ② 醃製肉碎與備汁 → ③ 中火煎薯粒 ＋ 大火快炒肉碎 → ④ 混合調味與中心熟度檢查 → ⑤ 裝盤出鍋與廚具消毒。\n每份示例營養（標準／健康版）：能量 420／330 kcal、蛋白質 24／24 g、碳水 28／28 g、脂肪 22／12 g、鈉含量 780／480mg\n\n番茄滑蛋炒牛肉，兩人用量：瘦牛肉片 140 g、雞蛋（打散） 3 隻、新鮮大番茄（切塊） 200 g、生抽＋醃肉料 1.5 茶匙（健康版 1 茶匙）、砂糖（中和酸味） 1.5 茶匙（健康版 0.5 茶匙）、植物油 2 湯匙（健康版 1 湯匙）。\n五步：① 備料、切番茄與打蛋 → ② 醃牛肉與分開處理 → ③ 小火滑蛋 ＋ 大火快炒牛肉 → ④ 炒出茄紅素與回鍋快拌 → ⑤ 立即出鍋與清潔整理。\n每份示例營養（標準／健康版）：能量 380／295 kcal、蛋白質 28／28 g、碳水 16／13 g、脂肪 21／13 g、鈉含量 720／460mg\n\n低糖燕麥香蕉鬆餅，兩人用量：熟香蕉（壓泥） 120 g、即食燕麥片 60 g、低筋麵粉＋泡打粉 80 g、低脂牛奶 80 ml、雞蛋 1 隻、黃糖／砂糖 25 g（健康版 10 g）。\n五步：① 精準電子秤備料 → ② 預熱焗爐至 180°C → ③ 乾濕料切拌入模 → ④ 180°C 烘焙與竹籤測試 → ⑤ 網架放涼與關閉電源。\n每份示例營養（標準／健康版）：能量 340／295 kcal、蛋白質 10／10 g、碳水 56／46 g、脂肪 8／7 g、游離糖 16／7g\n\n【白板、圖片同聲音】\n背景 #FBF7F0、文字 #231F20、主色 #C84B31、重點 #2F7D4E。用繁體中文及澳門用語。以 16:9 白板做主版面；1280×720 同 1920×1080 都要讀到題目，較窄時可以上下捲動。正文以 24px 為目標，常用掣至少 64px 高，觸控同鍵盤都操作到。\n用 SVG 畫廚房秤、原料同份量示意；倍數改動時總重量標籤跟住改，另標示每人用量。\n所有教學圖片用原生行內 SVG（viewBox、title、desc、分組命名、可編輯文字），唔嵌點陣圖。動態用嚟顯示因果或先後，支援減少動畫偏好。\n用自然廣東話導航。用「聽講解」手動播放、可以停止，畫面同步顯示所讀文字。若隨訊息附咗示範 HTML，請沿用入面相應嘅圖同預錄音軌，內嵌喺同一個檔。若 Canvas 未獲提供錄音，請保留完整朗讀稿同音檔接入位，清楚標示待配音。\n一堂可行晒導入、探索、挑戰、總結，由老師決定幾時繼續。唔加計時器、倒數、限時作答。所有 CSS、JavaScript、圖形及隨附音檔均內嵌，離線免登入，唔靠外部網址。\n\n【試玩同下一輪回饋】\n將標準免治薯仔粒由 2 人調至 6 人，180 g 肉碎變 540 g，1.5 茶匙生抽變 4.5 茶匙；每人營養條應維持。用手指試一次，亦要試切頁再返、重新開始同無聲使用。先交完整可試玩版本，之後我會指定要微調邊個位置。\n觀察圖由老師按三步切換：「2 人份」顯示「150 ÷ 2 = 75 g，每人用量是 75 g。」；「4 人份」顯示「人數加倍，總重量加倍至 300 g。」；「6 人份」顯示「人數是原來的三倍，150 × 3 = 450 g。每人仍用 75 g。」。\n本課兩句粵語導入稿：「一份食譜本來夠兩個人食，而家有六個人。材料嘅份量要點樣改？」 「先計倍數，再換算每樣材料。之後排好預備、烹調同上碟嘅工序，留意生肉同熟食點樣分開處理。」\n如我只貼 Prompt，請喺頁首語音區用 \u003c!--gemini-lesson-voice--> 同 \u003c!--/gemini-lesson-voice--> 兩行註解包住待配音字幕；保留呢對註解，方便我喺示範教件「沿用配音」匯入呢份 HTML，產生附錄音嘅版本。課內相同句子嘅朗讀掣可呼叫 window.lessonVoice.speak(原句)。\n導入圖加「複製 SVG」掣：老師揀好觀察步驟後，可將當前圖像原始碼貼返 Gemini Chat／Work，改角色、文字或配色。匯出保留 viewBox、標題、說明及具名圖層。"
+}
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const mk = n => `<svg class="i"><use href="#ic-${n}"/></svg>`;
+const IC = { pause: mk('pause'), play: mk('play'), check: mk('check'), clipboard: mk('clipboard'), think: mk('think'), search: mk('search'), smile: mk('smile') };
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+
+/* ---------- 12 selected secondary-school tools (actual files in root) ---------- */
+const TOOLS = [
+  { grp:'A', slug:'A2-英文職技情境對話', short:'口語演練', meta:'英文 · 初中／職技', quote:'透過 AI 扮演角色，協助學生練習外語會話同職場情境。' },
+  { grp:'A', slug:'A3-英文閱讀找證據白板', short:'找證據白板', meta:'英文 · 中學閱讀', quote:'察覺學生偷用 AI 做閱讀功課，想喺堂上訓練佢哋自己搵重點。' },
+  { grp:'A', slug:'A5-中文寫作結構積木', short:'結構積木', meta:'中文 · 中學寫作', quote:'設計更能引起學生參與的活動及提問，幫學生理清寫作結構。' },
+  { grp:'A', slug:'A6-特教IEP三層工作紙', short:'IEP 三層教材', meta:'特殊教育小班 · 特教小／初／高', quote:'設計不同等級的工作紙，以便配合個別化教學計劃（IEP）。' },
+  { grp:'A', slug:'A9-歷史中西文化與世遺史料板', short:'史料與世遺探究', meta:'歷史 · 初中／高中', quote:'想結合澳門本土歷史同史料探究，令歷史課更互動、有代入感。' },
+  { grp:'A', slug:'A10-地理澳門填海與季風氣候板', short:'填海地圖＋氣候圖', meta:'地理 · 初中／高中', quote:'希望將地圖演變同氣候圖變做白板互動工具，幫學生理解人地關係。' },
+  { grp:'B', slug:'B1-數學排列與組合', short:'排列與組合', meta:'數學 · 高中', quote:'用 AI 協助一些切合課題的互動教學，將抽象概念視覺化。' },
+  { grp:'B', slug:'B2-數學線性規劃', short:'線性規劃', meta:'數學 · 高中', quote:'希望用互動動畫幫學生理解立體圖形，取代死記公式。' },
+  { grp:'B', slug:'B3-數學圓錐曲線', short:'圓錐曲線', meta:'數學 · 高中', quote:'每次測驗後整理各班錯題並寫回饋，解釋錯的原因。' },
+  { grp:'B', slug:'B4-科學互動電路實驗室', short:'電路模擬', meta:'科學 · 初中／職技物理', quote:'解決設備限制，用互動教材喺堂上示範物理實驗。' },
+  { grp:'B', slug:'B9-資訊Python編程追蹤與除錯台', short:'Python 追蹤除錯', meta:'資訊科技 · 初中／高中編程', quote:'學生好易叫 AI 直接出程式碼但唔識追蹤變數同 Debug，想喺白板逐行帶佢哋睇清楚。' },
+  { grp:'B', slug:'B10-家政烹調食譜換算與工序板', short:'食譜換算與工序', meta:'家政／烹調 · 初中／職技餐飲', quote:'家政烹調課前講解份量換算、生熟衛生同火候次序，想用互動白板取代靜態食譜紙。' }
+];
+const prompts = JSON.parse(document.getElementById("promptLibrary").textContent);
+
+/* ---------- wall (grouped A / B, 3x2) ---------- */
+const wall = $('wall');
+let wallGrp = 'A';
+let vIdx = -1;
+
+const copyPrompt = async (idx, btn) => {
+  const item = TOOLS[idx]; if (!item) return;
+  const old = btn.innerHTML;
+  try { await navigator.clipboard.writeText(prompts[item.slug]); btn.innerHTML = IC.check + ' 已複製'; }
+  catch (_) { btn.textContent = '請用新分頁再複製'; }
+  setTimeout(() => btn.innerHTML = old, 1800);
+};
+
+const openViewer = idx => {
+  const item = TOOLS[idx]; if (!item) return;
+  vIdx = idx;
+  $('vt').textContent = item.slug.replace(/^[AB]\d+-/, '') + ' · ' + item.meta;
+  $('vq').textContent = item.quote;
+  $('vframe').src = encodeURI(item.slug + '.html');
+  $('vopen').href = encodeURI(item.slug + '.html');
+  $('viewer').classList.add('on');
+  loadWall(false);
+};
+
+const fitFrames = () => {
+  wall.querySelectorAll('.tile').forEach(t => { const f = t.querySelector('iframe'); if (f) f.style.transform = `scale(${t.clientWidth / 1600})`; });
+  const pv = $('preview'), pf = pv && pv.querySelector('iframe');
+  if (pf) pf.style.transform = `scale(${Math.max(pv.clientWidth / 1600, pv.clientHeight / 900)})`;
+};
+
+const renderWall = () => {
+  wall.innerHTML = '';
+  TOOLS.forEach((item, idx) => {
+    if (item.grp !== wallGrp) return;
+    const t = document.createElement('div');
+    t.className = 'tile'; t.dataset.i = idx;
+    t.innerHTML = `<div class="ph">載入中…</div><iframe tabindex="-1" title="${item.slug}"></iframe><button class="cp" type="button" data-cp="${idx}"><svg class="i"><use href="#ic-clipboard"/></svg> 複製 Prompt</button><div class="cap">${item.slug.replace(/^[AB]\d+-/, '')}<small>${item.meta}</small></div>`;
+    wall.appendChild(t);
+  });
+  setTimeout(fitFrames, 20);
+};
+
+const loadWall = on => wall.querySelectorAll('.tile').forEach(t => {
+  const f = t.querySelector('iframe'), idx = +t.dataset.i;
+  if (on && !f.src) {
+    f.src = encodeURI(TOOLS[idx].slug + '.html');
+    f.onload = () => { const p = t.querySelector('.ph'); if (p) p.remove(); try { f.contentWindow.speechSynthesis.cancel(); } catch (_) {} };
+  }
+  if (!on && f.src) { f.removeAttribute('src'); f.src = ''; f.removeAttribute('src'); }
+});
+
+renderWall();
+$('wallTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-grp]'); if (!b) return;
+  e.stopPropagation();
+  wallGrp = b.dataset.grp;
+  $('wallTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  renderWall();
+  if (slides[cur].hasAttribute('data-wall')) loadWall(true);
+});
+
+$('vcp').onclick = () => copyPrompt(vIdx, $('vcp'));
+wall.addEventListener('click', e => {
+  const cp = e.target.closest('.cp'); if (cp) { e.stopPropagation(); copyPrompt(+cp.dataset.cp, cp); return; }
+  const t = e.target.closest('.tile'); if (!t) return;
+  openViewer(+t.dataset.i);
+});
+$('vclose').onclick = () => {
+  $('viewer').classList.remove('on'); $('vframe').src = 'about:blank';
+  if (slides[cur].hasAttribute('data-wall')) loadWall(true);
+};
+
+/* ---------- quote word split ---------- */
+document.querySelectorAll('[data-words]').forEach(p => {
+  const chunks = p.textContent.match(/[^，；。、]+[，；。、]?/g) || [p.textContent];
+  p.innerHTML = chunks.map((c, i) => `<span class="w" style="transition-delay:${.25 + i * .32}s">${c}</span>`).join('');
+});
+
+/* ---------- word cloud ---------- */
+const CLOUD_COLS = ['var(--cyan)','var(--green)','var(--amber)','var(--pink)','var(--violet)','var(--blue)'];
+const KEYS = ['40分鐘課堂','澳門基力','電子白板','防AI代寫','即時回饋','分層鷹架','免登入','單檔離線','錯因分析','互動滑桿','繁體中文','廣東話朗讀','觸控大掣','老師掌握進度','隨機抽組','A4列印','視覺化','運算思維','實作探究','職技英語','特教小班','邏輯大於咒語','自己打都得','先試玩再微調'];
+const cloud = $('cloud');
+let cloudTimers = [];
+function buildCloud(animate) {
+  cloudTimers.forEach(clearTimeout); cloudTimers = []; cloud.innerHTML = '';
+  const W = cloud.clientWidth, H = cloud.clientHeight; if (W < 50 || H < 50) return;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const words = [
+    ...TOOLS.map((it, i) => ({ t: it.short, i, em: 2.55 + (i % 3) * .32, c: CLOUD_COLS[i % CLOUD_COLS.length], idea: true })),
+    ...KEYS.map((k, j) => ({ t: k, em: 1.1 + [.6,.2,.9,.35,.75,.15,.5,.85][j % 8], c: ['var(--ink-2)',...CLOUD_COLS][(j * 3) % 7], idea: false, o: .82, v: j % 4 === 1 }))
+  ];
+  for (let scale = 1; scale > .35; scale -= .05) {
+    cloud.innerHTML = ''; const placed = []; let ok = true; seed = 11;
+    for (const w of words) {
+      const el = document.createElement('span'); el.className = 'cw' + (w.idea ? ' idea' : '');
+      el.textContent = w.t; el.style.fontSize = (w.em * scale) + 'em'; el.style.color = w.c;
+      if (w.v) el.style.writingMode = 'vertical-rl';
+      el.style.rotate = w.v ? '0deg' : ((rnd() - .5) * (w.idea ? 6 : 10)).toFixed(1) + 'deg';
+      if (w.o) el.style.setProperty('--o', w.o);
+      if (w.idea) el.dataset.i = w.i;
+      el.style.setProperty('--d', (6 + rnd() * 5).toFixed(1) + 's'); el.style.setProperty('--dl', (-rnd() * 6).toFixed(1) + 's');
+      cloud.appendChild(el);
+      const bw = el.offsetWidth + 10, bh = el.offsetHeight + 6; let pos = null; const a0 = rnd() * 6.28, sq = .75 + rnd() * .5;
+      for (let a = a0, r = 0; r < Math.max(W, H); a += .25, r += .38) {
+        const x = W / 2 + Math.cos(a) * r * (W / H) * sq - bw / 2, y = H / 2 + Math.sin(a) * r / sq - bh / 2;
+        if (x < 0 || y < 0 || x + bw > W || y + bh > H) continue;
+        if (placed.every(q => x + bw <= q.x || q.x + q.w <= x || y + bh <= q.y || q.y + q.h <= y)) { pos = { x, y, w: bw, h: bh }; break; }
+      }
+      if (!pos) { ok = false; break; }
+      placed.push(pos); el.style.left = (pos.x + 5) + 'px'; el.style.top = (pos.y + 3) + 'px';
+    }
+    if (ok) break;
+  }
+  [...cloud.children].forEach((el, i) => {
+    if (animate) cloudTimers.push(setTimeout(() => el.classList.add('in'), 200 + (el.classList.contains('idea') ? i * 120 : 1800 + i * 50)));
+    else el.classList.add('in');
+  });
+}
+cloud.addEventListener('click', e => {
+  const el = e.target.closest('.idea'); if (!el) return; e.stopPropagation();
+  openViewer(+el.dataset.i);
+});
+
+/* ---------- chat sim ---------- */
+const GUESS = ['初中定高中？','限制條件係乜？','繁體定簡體？','白板定手機？','要唔要登入？','教新課定講錯題？','要唔要畫可行域？','可唔可以重試？','學生程度點？','40 分鐘點編排？'];
+const POS = [[8,6],[50,4],[2,26],[60,24],[10,72],[52,70],[28,86],[0,50],[60,48],[28,12]];
+const gWrap = $('guesses');
+GUESS.forEach((g, i) => { const d = document.createElement('div'); d.className = 'guess'; d.textContent = g; d.style.left = POS[i][0] + '%'; d.style.top = POS[i][1] + '%'; gWrap.appendChild(d); });
+let chatTimers = [];
+const runChat = on => {
+  chatTimers.forEach(clearTimeout); chatTimers = [];
+  const q = $('chatQ'), a = $('chatA'), gs = gWrap.querySelectorAll('.guess');
+  q.textContent = ''; q.classList.remove('typing'); a.style.opacity = 0; a.classList.remove('in'); gs.forEach(g => g.classList.remove('in'));
+  if (!on) return;
+  const text = '做一個線性規劃嘅教學網頁'; q.classList.add('typing');
+  [...text].forEach((c, i) => chatTimers.push(setTimeout(() => { q.textContent += c; }, 450 + i * 110)));
+  const t1 = 450 + text.length * 110 + 350;
+  chatTimers.push(setTimeout(() => q.classList.remove('typing'), t1));
+  gs.forEach((g, i) => chatTimers.push(setTimeout(() => g.classList.add('in'), t1 + 250 + i * 240)));
+  chatTimers.push(setTimeout(() => { a.style.opacity = 1; a.classList.add('in'); }, t1 + 250 + gs.length * 240 + 450));
+};
+
+/* ---------- builder ---------- */
+const SEGS = [
+  '我係澳門中學數學老師，對象係高中學生。',
+  '學生識畫兩條直線，但容易揀到違反其中一個限制嘅頂點。',
+  '請做 40 分鐘白板單檔 HTML（設四階段流程）：畀學生先估最佳頂點，再拖動限制線；同步更新可行域、頂點座標同目標值。',
+  '用繁體中文，字要大，唔使登入，可以離線打開。',
+  '（試玩之後）每個頂點旁寫返座標，揀完先揭目標值；拖線操作照舊。'
+];
+const COLS = ['var(--cyan)','var(--blue)','var(--violet)','var(--pink)','var(--green)'];
+const onK = new Set();
+const renderBuilder = () => {
+  const n = onK.size, box = $('promptbox');
+  box.innerHTML = n ? [...onK].sort().map(k => `<span class="seg" style="--c:${COLS[k]}">${SEGS[k]}</span>`).join('') : '<span class="empty">做一個線性規劃嘅教學網頁。</span>';
+  $('meter').style.width = (n / 5 * 100) + '%'; $('meterV').textContent = n + '/5';
+  const f = $('preview').querySelector('iframe');
+  f.style.filter = `blur(${(5 - n) * 3.2}px) grayscale(${(5 - n) / 5}) saturate(${.6 + n * .08})`;
+  const fog = $('fog'); fog.style.opacity = n >= 4 ? 0 : 1;
+  $('preview').classList.toggle('live', n >= 5);
+  fog.innerHTML = [[IC.think,'AI 估緊……'],[IC.think,'高中數學？然後呢？'],[IC.search,'開始有啲頭緒…'],[IC.smile,'差唔多啦…'],['',''],['','']][n].join(' ');
+};
+document.querySelectorAll('.tg').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation(); const k = +b.dataset.k;
+  onK.has(k) ? onK.delete(k) : onK.add(k); b.classList.toggle('on', onK.has(k)); renderBuilder();
+}));
+$('pvzoom').addEventListener('click', e => { e.stopPropagation(); const i = TOOLS.findIndex(t => t.slug.startsWith('B2-')); if (i >= 0) openViewer(i); });
+$('preview').querySelector('iframe').addEventListener('mouseleave', () => { try { window.focus(); } catch (_) {} });
+const loadPreview = on => { const f = $('preview').querySelector('iframe'); if (on && !f.getAttribute('src')) f.src = encodeURI(f.dataset.src); };
+
+/* ---------- WHY funnel ---------- */
+const onW = new Set();
+const WHY_PCT = [100, 48, 22, 9, 4, 2];
+const WHY_MSG = [
+  '唔講清楚時，AI 要喺幾百萬種可能入面盲估——撳下面每張卡，睇佢點樣幫 AI 刪走錯嘅選項：',
+  '刪走咗一半唔啱嘅方向，但 AI 仲要靠估好多細節…',
+  '範圍大幅收窄！成品已經開始似你要嘅課堂工具…',
+  '仲差少少限制或微調，就唔會踩中學校課室地雷…',
+  '好接近！已經直接出到用得落堂嘅第一版…',
+  '精準命中！唔靠背咒語，只係用邏輯幫 AI 排除晒錯嘅可能。'
+];
+const renderWhy = () => {
+  const n = onW.size;
+  $('whyFill').style.width = WHY_PCT[n] + '%';
+  $('whyFill').classList.toggle('sharp', n >= 4);
+  $('whyPct').textContent = n === 5 ? '精準命中！' : `盲估空間：${WHY_PCT[n]}%`;
+  $('whyDesc').textContent = WHY_MSG[n];
+};
+document.querySelectorAll('.why-card').forEach(c => c.addEventListener('click', e => {
+  e.stopPropagation(); const k = +c.dataset.w;
+  onW.has(k) ? onW.delete(k) : onW.add(k);
+  c.classList.toggle('on', onW.has(k));
+  renderWhy();
+}));
+
+/* ---------- vs & compare key highlight (syncs both sides!) ---------- */
+document.querySelectorAll('.keys').forEach(group => {
+  const targetId = group.dataset.flashGroup;
+  group.querySelectorAll('span[data-k]').forEach(s => s.addEventListener('click', e => {
+    e.stopPropagation();
+    const root = targetId ? $(targetId) : document;
+    root.querySelectorAll(`.e[data-k="${s.dataset.k}"]`).forEach(el => {
+      el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400);
+    });
+  }));
+});
+
+/* ---------- traps ---------- */
+document.querySelectorAll('.trap').forEach(t => t.addEventListener('click', e => { e.stopPropagation(); t.classList.toggle('flip'); }));
+
+/* ---------- reveal pics ---------- */
+document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation(); ['pic1','pic2'].forEach(id => $(id).style.display = id === b.dataset.reveal ? '' : 'none'); $('reveal').classList.add('on');
+}));
+$('reveal').addEventListener('click', () => $('reveal').classList.remove('on'));
+
+/* ---------- overview ---------- */
+const ov = $('ov');
+slides.forEach((s, i) => { const b = document.createElement('button'); b.innerHTML = `<small>${i + 1}</small>${s.dataset.title || ''}`; b.onclick = () => { go(i, 0); toggleOv(false); }; ov.appendChild(b); });
+const toggleOv = on => { $('overview').classList.toggle('on', on); ov.querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === cur)); };
+
+/* ---------- navigation ---------- */
+const frags = s => [...s.querySelectorAll('.f')];
+const enter = (s, on) => {
+  if (s.hasAttribute('data-cloud')) { if (on) setTimeout(() => buildCloud(true), 80); else { cloudTimers.forEach(clearTimeout); cloud.innerHTML = ''; } }
+  if (s.hasAttribute('data-chat')) runChat(on);
+  if (s.hasAttribute('data-wall')) { loadWall(on); if (on) setTimeout(fitFrames, 50); }
+  if (s.hasAttribute('data-builder') && on) { loadPreview(true); setTimeout(fitFrames, 50); renderBuilder(); }
+  if (s.hasAttribute('data-why') && on) renderWhy();
+  if (!on) s.querySelectorAll('.trap.flip').forEach(t => t.classList.remove('flip'));
+};
+function go(i, fragState) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  const prev = cur; cur = i;
+  slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); });
+  const fs = frags(slides[i]); fs.forEach(f => f.classList.toggle('in', fragState === 'all'));
+  if (prev !== i) enter(slides[prev], false);
+  enter(slides[i], true);
+  $('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+  $('pageno').textContent = (i + 1) + ' / ' + slides.length;
+  try { history.replaceState(null, '', '#' + (i + 1)); } catch (_) {}
+}
+const next = () => { const f = frags(slides[cur]).find(x => !x.classList.contains('in')); if (f) f.classList.add('in'); else if (cur < slides.length - 1) go(cur + 1, 0); };
+const prev = () => { const fs = frags(slides[cur]).filter(x => x.classList.contains('in')); if (fs.length) fs[fs.length - 1].classList.remove('in'); else if (cur > 0) go(cur - 1, 'all'); };
+const overlayOpen = () => $('viewer').classList.contains('on') || $('reveal').classList.contains('on');
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (e.key === 'Escape') { if ($('viewer').classList.contains('on')) $('vclose').click(); $('reveal').classList.remove('on'); toggleOv(false); return; }
+  if (overlayOpen()) return;
+  if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'o' || e.key === 'O') toggleOv(!$('overview').classList.contains('on'));
+  else if (e.key === 'f' || e.key === 'F') fsToggle();
+  else if (e.key === 'Home') go(0, 0); else if (e.key === 'End') go(slides.length - 1, 'all');
+});
+$('navr').onclick = next; $('navl').onclick = prev;
+const fsToggle = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen && document.exitFullscreen(); };
+$('bfs').onclick = fsToggle; $('bov').onclick = () => toggleOv(true);
+let tx = null; document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => { if (tx === null || overlayOpen()) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 60) (dx < 0 ? next : prev)(); tx = null; });
+window.addEventListener('resize', () => { fitFrames(); if (slides[cur] && slides[cur].hasAttribute('data-cloud')) buildCloud(false); });
+
+/* ---------- starfield ---------- */
+const cv = $('stars'), cx = cv.getContext('2d'); let W, H, stars = [], mx = .5, my = .5;
+const resize = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; stars = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .8 + .2, p: Math.random() * 6.28 })); };
+addEventListener('resize', resize); resize();
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; });
+const draw = t => { cx.clearRect(0, 0, W, H); for (const s of stars) { const ox = (mx - .5) * 40 * s.z * devicePixelRatio, oy = (my - .5) * 40 * s.z * devicePixelRatio; cx.globalAlpha = .25 + .55 * s.z * (.6 + .4 * Math.sin(t / 900 + s.p)); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x + ox, s.y + oy, s.z * 1.6 * devicePixelRatio, 0, 6.29); cx.fill(); } requestAnimationFrame(draw); };
+requestAnimationFrame(draw);
+
+addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (Number.isFinite(n) && n - 1 !== cur) go(n - 1, 0); });
+const start = parseInt(location.hash.slice(1), 10);
+go(Number.isFinite(start) ? start - 1 : 0, 0);
+})();
+</script>
+</body>
+</html>

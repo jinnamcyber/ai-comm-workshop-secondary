@@ -13,7 +13,7 @@
   --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html{font-size:clamp(20px,1.25vw,26px);background:var(--bg);color:var(--ink);font-family:var(--font);}
+html{font-size:clamp(24px,1.6vw,32px);background:var(--bg);color:var(--ink);font-family:var(--font);}
 body{min-height:100vh;display:flex;flex-direction:column;padding:14px 22px 12px;gap:12px;}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
@@ -22,15 +22,6 @@ body{min-height:100vh;display:flex;flex-direction:column;padding:14px 22px 12px;
 h1{font-size:1.12rem;font-weight:900;}
 .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 
-.timer-box{
-  display:inline-flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);
-  border-radius:16px;padding:4px 8px;box-shadow:0 4px 0 rgba(30,41,59,.09);min-height:56px;
-}
-.timer-readout{font-size:.76rem;font-weight:900;color:var(--ink);min-width:68px;text-align:center;cursor:pointer;padding:4px 6px;border-radius:10px;font-variant-numeric:tabular-nums;}
-.timer-readout.running{background:var(--primary-soft);color:var(--primary);}
-.timer-readout.done{background:var(--accent-soft);color:var(--accent);animation:pop .4s ease infinite alternate;}
-.t-btn{min-width:40px;min-height:42px;border:none;border-radius:10px;background:#F1F5F9;color:var(--ink-2);font:inherit;font-size:.66rem;font-weight:800;cursor:pointer;touch-action:manipulation;padding:0 6px;}
-.t-btn.active{background:var(--primary);color:#fff;}
 
 .btn{
   min-height:56px;padding:8px 16px;border-radius:16px;border:2px solid var(--line);
@@ -145,7 +136,6 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
   html{font-size:clamp(16px,1.08vw,20px);}
   body{padding:8px 14px;gap:8px;}
   .btn,.stage-tab{min-height:46px;}
-  .timer-box{min-height:46px;}
   .card{padding:12px;gap:8px;}
   .stage-box{min-height:220px;}
   .view-card svg{height:92px;}
@@ -154,6 +144,13 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
   .pacing-bar{grid-template-columns:1fr 1fr;}
   .stage-panel.show{grid-template-columns:1fr;}
   .net-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media screen and (min-width: 901px) and (max-height: 800px) {
+  html { font-size: 24px; }
+}
+@media screen {
+  button:focus-visible, input:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .pacing-bar button { min-height: 64px; }
 }
 </style>
 </head>
@@ -164,29 +161,23 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
     <h1>立體幾何展開圖與三視圖透視板</h1>
   </div>
   <div class="top-actions">
-    <div class="timer-box" title="白板課堂計時器">
-      <span class="timer-readout" id="timerReadout">⏱ 00:00</span>
-      <button class="t-btn" data-min="1">1'</button>
-      <button class="t-btn" data-min="3">3'</button>
-      <button class="t-btn" data-min="5">5'</button>
-    </div>
     <button class="btn" id="btnReset">↺ 重新開始</button>
     <button class="btn" id="btnFullscreen">⛶ 全螢幕</button>
   </div>
 </header>
 
 <nav class="pacing-bar" aria-label="40分鐘課堂四階段">
-  <button class="stage-tab" data-stage="1">① 導入暖身 (5')</button>
-  <button class="stage-tab active" data-stage="2">② 互動探索 (15')</button>
-  <button class="stage-tab" data-stage="3">③ 實作挑戰 (15')</button>
-  <button class="stage-tab" data-stage="4">④ 總結檢核 (5')</button>
+  <button class="stage-tab" data-stage="1">① 導入暖身</button>
+  <button class="stage-tab active" data-stage="2">② 互動探索</button>
+  <button class="stage-tab" data-stage="3">③ 實作挑戰</button>
+  <button class="stage-tab" data-stage="4">④ 總結檢核</button>
 </nav>
 
 <!-- Stage 1: Warm-up -->
 <section class="stage-panel" id="panelWarmup">
   <div class="card">
     <div class="hero-q">
-      <div class="hero-tag">① 課堂導入（5 分鐘）· 包裝紙盒思考</div>
+      <div class="hero-tag">① 課堂導入· 包裝紙盒思考</div>
       <div class="hero-text">設計一個「圓柱形」飲品罐嘅包裝貼紙，將側面標籤撕開鋪平之後，會變成咩幾何圖形？如果由正上方俯視個飲品罐，又會見到咩形狀？</div>
       <div class="hero-sub">👨‍🏫 老師引導：先請同學在腦海想像「展開」與「三視圖」，再點選右邊答案驗證！</div>
     </div>
@@ -259,7 +250,7 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
   </section>
 </main>
 
-<!-- Stage 3: Cube Net Challenge (15') -->
+<!-- Stage 3: Cube Net Challenge -->
 <section class="stage-panel single" id="panelChallenge">
   <div class="card" style="flex:1;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -274,7 +265,7 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
   </div>
 </section>
 
-<!-- Stage 4: Summary & Exit Ticket (5') -->
+<!-- Stage 4: Summary & Exit Ticket -->
 <section class="stage-panel" id="panelSummary">
   <div class="card">
     <div style="font-size:.88rem;font-weight:900;color:var(--good);">📌 本課立體幾何重點整理</div>
@@ -330,32 +321,6 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
       }
     } catch (_) {}
   }
-
-  // ---- Timer ----
-  let timerSec = 0, timerInt = null;
-  const timerReadout = document.getElementById("timerReadout");
-  function renderTimer() {
-    timerReadout.textContent = `⏱ ${String(Math.floor(timerSec / 60)).padStart(2, "0")}:${String(timerSec % 60).padStart(2, "0")}`;
-  }
-  function startTimer(min) {
-    clearInterval(timerInt); timerSec = min * 60;
-    timerReadout.classList.remove("done"); timerReadout.classList.add("running");
-    document.querySelectorAll(".t-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.min) === min));
-    renderTimer();
-    timerInt = setInterval(() => {
-      if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
-    }, 1000);
-  }
-  document.querySelectorAll(".t-btn").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.min))));
-  timerReadout.addEventListener("click", () => {
-    if (timerInt) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); }
-    else if (timerSec > 0) {
-      timerReadout.classList.add("running");
-      timerInt = setInterval(() => {
-        if (timerSec > 0) { timerSec--; renderTimer(); if (timerSec === 0) { clearInterval(timerInt); timerInt = null; timerReadout.classList.remove("running"); timerReadout.classList.add("done"); playDing(true); } }
-      }, 1000);
-    }
-  });
 
   // Face palette
   const COLORS = { bottom: "#FDE68A", top: "#93C5FD", front: "#FCA5A5", back: "#C4B5FD", left: "#6EE7B7", right: "#FDBA74", side: "#FCA5A5" };
@@ -627,8 +592,6 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
   }));
 
   document.getElementById("btnReset").addEventListener("click", () => {
-    clearInterval(timerInt); timerInt = null; timerSec = 0; renderTimer(); timerReadout.className = "timer-readout";
-    document.querySelectorAll(".t-btn").forEach(b => b.classList.remove("active"));
     state.animating = false; cancelAnimationFrame(rafId); state.t = 0;
     document.getElementById("unfoldRange").value = 0; state.foundValid.clear();
     document.getElementById("quizScore").textContent = "已搵出 0 / 3 張";
